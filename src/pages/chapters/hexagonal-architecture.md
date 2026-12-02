@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Hexagonal Architecture / Ports and Adapters'
+description: "Follow the same booking through input and output ports, with web, JPA and in-memory adapters."
 ---
 
 A receptionist at the pet clinic uses a web form to book a vaccination for tomorrow. How could a developer check the same booking rule without opening the form or starting a database? In our working copy of [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), the form and a test can both ask the application to book a visit. **Hexagonal Architecture**, also called **Ports and Adapters**, explains how to keep this possible as the application grows. <sup><a href="#ref-1">[1]</a></sup>
@@ -14,6 +15,19 @@ A **port** defines an interaction in terms the application understands. An **ada
 Start with the question **who asks whom to do something?** The receptionist starts a booking. The web controller reads the form and calls the application. This makes the controller a **driving** (or **primary**) adapter. On the other side, the application asks for stored information. The adapter that answers that request is **driven** (or **secondary**). Even when it sends information back, it is still on the driven side because the application started the interaction. <sup><a href="#ref-1">[1]</a></sup>
 
 The hexagon gives us room to draw several interactions around one application. Its six sides leave the number of ports open. A port can be as simple as a callable operation. In our Java example, the booking core expresses its two ports as interfaces. <sup><a href="#ref-1">[1]</a></sup>
+
+<aside class="chapter-fun-fact" aria-label="Fun fact">
+
+![](../../assets/cat-sitting.webp)
+
+<div class="chapter-speech-bubble framed-card">
+
+**Did you know?** Bees use hexagons to save wax. Hexagons fit together without gaps and need less wax than other shapes to build cells of the same size.
+
+Want to learn more about hexagons in nature? [Watch CGP Grey’s *Hexagons are the Bestagons*](https://www.youtube.com/watch?v=thOifuHs6eY).
+
+</div>
+</aside>
 
 ## The same code seen as ports and adapters
 
@@ -30,7 +44,7 @@ Start with the top row of the diagram. The web controller asks the application t
 
 On the right, the arrows point back to `VisitStore` because both adapters implement that interface. During a booking, the interactor calls whichever adapter it was given.
 
-The diagram covers submitting a booking. Opening the form or showing it again after an error also needs the owner and pet for display. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper for that lookup. This part of the web adapter still depends on the repository. The [Visit use case](../visit-use-case/#our-refactorings) explains the choice.
+The diagram covers submitting a booking. Opening the form or showing it again after an error also needs the owner and pet for display. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper for that lookup. This part of the web adapter still depends on the repository.
 
 ## A second driving adapter, a test
 
@@ -53,7 +67,7 @@ void booksVisitForTomorrow() {
 }
 ```
 
-The test checks that the booking adds one entry. The <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L51-L63" target="_blank" rel="noopener noreferrer">rejection tests</a> make one change at a time, either booking for today or using the wrong owner. In both cases the store stays empty. These tests cover the rules in the interactor. Form validation and the JPA mapping are checked separately in the [shared cases](../visit-use-case/#the-same-cases-for-every-variant).
+The test checks that the booking adds one entry. The <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L51-L63" target="_blank" rel="noopener noreferrer">rejection tests</a> make one change at a time, either booking for today or using the wrong owner. In both cases the store stays empty. These tests cover the rules in the interactor. Form validation and the JPA mapping are checked separately in the [shared cases](../architecture-comparison/#what-the-shared-tests-establish).
 
 ## A second driven adapter, memory instead of a database
 

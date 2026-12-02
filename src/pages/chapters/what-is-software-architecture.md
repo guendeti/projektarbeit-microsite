@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'What is software architecture?'
+description: "Use a visit booking rule to see how responsibilities, boundaries and dependencies shape software architecture."
 ---
 
 Software architecture is about how a software system is organised. It describes how responsibilities are divided and how different parts work together. These choices affect more than the appearance of the code. They influence how well the system meets its requirements and how much work future changes require. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
@@ -39,7 +40,7 @@ So far, we have looked at responsibilities and dependencies within one applicati
 
 Spring PetClinic is an open-source sample application for a pet clinic. In our examples, a receptionist opens an owner's page, chooses a pet and records a visit with a date and a short description. The original application checks the visit date and saves the visit. The rule about clinic opening days above is a hypothetical change. <sup><a href="#ref-5">[5]</a></sup>
 
-Throughout the site, **Original Spring PetClinic** identifies code from the [official project](https://github.com/spring-projects/spring-petclinic). **Our refactoring** and **Our tests** identify code we added. The code links open the matching revision in <a href="https://github.com/guendeti/spring-petclinic" target="_blank" rel="noopener noreferrer">our PetClinic fork</a>. A **proposed design** shows how the pet clinic could work with different boundaries, for example if booking ran as a separate application. You can follow the [original booking from form to database](../visit-use-case/) for more detail.
+Throughout the site, **Original Spring PetClinic** identifies code from the [official project](https://github.com/spring-projects/spring-petclinic). **Our refactoring** and **Our tests** identify code we added. The code links open the matching revision in <a href="https://github.com/guendeti/spring-petclinic" target="_blank" rel="noopener noreferrer">our PetClinic fork</a>. A **proposed design** shows how the pet clinic could work with different boundaries, for example if booking ran as a separate application. You can follow the [booking across the original and refactored versions](../architecture-comparison/#following-the-same-booking-through-the-code) for more detail.
 
 ## References
 

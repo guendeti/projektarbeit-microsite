@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Monolith'
+description: "Explore how Spring PetClinic packages booking and the vet directory into a single deployable application."
 ---
 
 A monolith is an application that is built and deployed as a single unit. Take [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), where receptionists use one application to book visits and look up vets. Suppose they want to record how long they expect each visit to last. Even if only the booking feature changes, the team still deploys a new version of the whole application, including the vet directory. <sup><a href="#ref-1">[1]</a></sup>
@@ -24,7 +25,7 @@ Follow a request from the browser in the diagram below to see which parts run to
 
 ## How the application records a visit
 
-When a receptionist submits the form, `VisitController` handles the request and calls `OwnerRepository` to save the updated owner. Both run inside the same application instance. In the setup shown above, PostgreSQL runs separately, and PetClinic connects to it to store the visit. You can follow the booking [through the original Java code](../visit-use-case/#what-happens-in-the-code). <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
+When a receptionist submits the form, `VisitController` handles the request and calls `OwnerRepository` to save the updated owner. Both run inside the same application instance. In the setup shown above, PostgreSQL runs separately, and PetClinic connects to it to store the visit. You can compare the [original booking with the refactorings](../architecture-comparison/#following-the-same-booking-through-the-code). <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
 ## What one release boundary means
 

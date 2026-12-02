@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'System vs. application architecture'
+description: "See how system deployment and dependencies within application code answer different architectural questions."
 ---
 
 When examining software architecture, we can distinguish between two perspectives. **System architecture** looks at how applications and data stores are arranged and interact, while **application architecture** focuses on how responsibilities and dependencies are organised within an application.
@@ -44,13 +45,27 @@ Understanding both perspectives helps us evaluate architectural decisions more c
 
 ## Applying both perspectives to the pet clinic
 
-Consider a simplified design for recording visits at the pet clinic. At the system level, a browser sends a request to the clinic application, which accesses a data store. Looking inside the application, a web controller handles the request, a booking operation applies the rules and a persistence adapter provides access to stored data.
+Consider a simplified design for recording visits at the pet clinic. At the system level, a browser sends a request to the clinic application, which accesses a data store. Open the clinic application in the diagram to follow the request inside it.
 
-<figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/architecture-scales.svg" alt="In a proposed clinic system, a browser calls one clinic application, which accesses a data store. Inside the application, a web controller calls a booking operation, which calls a persistence adapter." style="max-width:100%;height:auto" />
+<figure class="architecture-figure architecture-drilldown">
+<div class="architecture-flow" role="group" aria-label="System view: the browser sends a request to the clinic application, which reads and writes data in the data store.">
+  <span class="flow-node">Browser</span>
+  <span class="flow-connection" aria-hidden="true">HTTP <span>→</span></span>
+  <strong class="flow-node flow-focus">Clinic application</strong>
+  <span class="flow-connection" aria-hidden="true">Read and write <span>→</span></span>
+  <span class="flow-node">Data store</span>
 </div>
-<figcaption>Two views of a simplified clinic system. This is an illustrative example, not the actual Spring PetClinic implementation.</figcaption>
+<details class="architecture-detail">
+  <summary>Look inside the clinic application</summary>
+  <div class="architecture-flow" role="group" aria-label="Application view: the web controller calls the booking operation, which calls the persistence adapter.">
+    <span class="flow-node">Web controller</span>
+    <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
+    <span class="flow-node">Booking operation</span>
+    <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
+    <span class="flow-node">Persistence adapter</span>
+  </div>
+</details>
+<figcaption>Two views of a simplified clinic system. The arrows show interactions at runtime.</figcaption>
 </figure>
 
 We could change how these responsibilities are organised without affecting the overall system structure. However, moving visit booking into a separate service would introduce a new application that needs to communicate with the rest of the system. We would also need to consider how it accesses the required data and how communication failures are handled. <sup><a href="#ref-2">[2]</a></sup>

@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Onion Architecture'
+description: "See how the PetOwner domain model makes booking decisions and how outer adapters depend on its repository interface."
 ---
 
 Suppose a receptionist at the pet clinic wants to book a vaccination for tomorrow. The date is valid, but the selected pet belongs to another owner. Which part of the application should refuse the booking? **Onion Architecture** puts the domain model at the centre. In our version of [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), an owner object answers that question using the pet IDs it already holds. The same decision can be tested without loading a web form or connecting to a database. <sup><a href="#ref-1">[1]</a></sup>
@@ -13,12 +14,54 @@ The application service loads a `PetOwner` and asks it to book a visit. If the d
 
 Start in the centre of the diagram. The **domain model** represents the business concepts and rules. The application ring coordinates a task that uses those rules. The outer ring contains the web interface, the code that talks to the database, and the tests. The arrows describe dependencies in the source code. Code in an outer ring can refer directly to any ring further in. <sup><a href="#ref-1">[1]</a></sup>
 
-<figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/onion-architecture.svg" alt="Three rings. In the centre the domain with PetOwner, NewVisit and the PetOwnerRepository interface. Around it the application ring with VisitBookingService. In the outer ring the user interface with OnionVisitController, the infrastructure with JpaPetOwnerRepository and the tests. Arrows point toward the centre." style="max-width:100%;height:auto" />
+<aside class="chapter-fun-fact" aria-labelledby="chopping-the-onion">
+
+![](../../assets/cat-laying.webp)
+
+<div class="chapter-speech-bubble framed-card onion-note">
+  <svg viewBox="0 0 32 24" width="112" height="84" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <path fill="var(--color-ink)" d="M13 0h6v4h2v2h3v2h3v3h2v8h-2v2h-3v2H8v-2H5v-2H3v-8h2V8h3V6h3V4h2z" />
+    <path fill="var(--color-honey)" d="M15 2h2v3h3v2h3v2h3v3h2v6h-2v2h-3v2H9v-2H6v-2H4v-6h2V9h3V7h3V5h3z" />
+    <path fill="var(--color-paper)" d="M14 7h4v2h4v2h3v3h2v3h-2v2h-3v2H10v-2H7v-2H5v-3h2v-3h3V9h4z" />
+    <path fill="var(--color-honey)" d="M15 9h2v2h4v2h3v4h-2v2h-3v1h-6v-1h-3v-2H8v-4h3v-2h4z" />
+    <path fill="var(--color-paper)" d="M15 12h2v1h3v2h2v2h-3v2h-6v-2h-3v-2h2v-2h3z" />
+    <path fill="var(--color-honey)" d="M15 14h2v1h2v2h-2v1h-2v-1h-2v-2h2z" />
+  </svg>
+  <p><strong id="chopping-the-onion">Chopping the Onion</strong><br />
+    Cut an onion in half and you can see its layers around the centre. In Onion Architecture, the domain model sits at the centre, and source code dependencies point inward.</p>
 </div>
-<figcaption>Selected source code dependencies in our booking variant. The controller uses the application service. The repository implementation and the domain test can depend directly on types in the centre.</figcaption>
+</aside>
+
+<figure class="architecture-figure onion-build">
+<fieldset>
+  <legend>Build up the rings</legend>
+  <input id="onion-domain" type="radio" name="onion-ring" checked />
+  <label for="onion-domain">Domain model</label>
+  <input id="onion-service" type="radio" name="onion-ring" />
+  <label for="onion-service">Application service</label>
+  <input id="onion-full" type="radio" name="onion-ring" />
+  <label for="onion-full">Web, storage and tests</label>
+  <div class="onion-build-views" id="onion-build-views">
+    <div class="diagram-scroll" data-ring="domain" tabindex="0" role="region" aria-label="Domain model diagram">
+      <img src="../../diagrams/onion-architecture.svg#domain-view" width="760" height="700" alt="The domain contains PetOwner, NewVisit and the PetOwnerRepository interface." />
+    </div>
+    <div class="diagram-scroll" data-ring="service" tabindex="0" role="region" aria-label="Application ring diagram">
+      <img src="../../diagrams/onion-architecture.svg#application-view" width="760" height="700" alt="The application ring adds VisitBookingService. Its dependency arrow points inward to the domain." />
+    </div>
+    <div class="diagram-scroll" data-ring="full" tabindex="0" role="region" aria-label="Complete Onion Architecture diagram">
+      <img src="../../diagrams/onion-architecture.svg" width="760" height="700" alt="The outer ring adds OnionVisitController, JpaPetOwnerRepository and PetOwnerTests. The controller depends on the application service. The adapter implements the repository interface in the domain, and the tests exercise the domain directly." />
+    </div>
+  </div>
+  <div class="onion-step-controls" role="group" aria-label="Diagram steps" hidden>
+    <button class="navigation-action" type="button" data-onion-step="-1" aria-controls="onion-build-views">Back</button>
+    <span class="onion-step-status" role="status"></span>
+    <button class="navigation-action" type="button" data-onion-step="1" aria-controls="onion-build-views">Next</button>
+  </div>
+</fieldset>
+<figcaption>Selected source code dependencies in our booking variant. Each step adds detail around the same domain model.</figcaption>
 </figure>
+
+<script type="module" src="../../interactions/onion-steps.js"></script>
 
 The original Spring PetClinic checks the date in its web controller and saves the updated owner through `OwnerRepository`. <sup><a href="#ref-2">[2]</a></sup> In our Onion variant, `PetOwnerRepository` sits beside `PetOwner` in the `domain` package. In Palermo's description, repository interfaces typically sit in the ring around the domain model. <sup><a href="#ref-1">[1]</a></sup> `PetOwnerRepository` describes what booking needs, while the existing Spring Data `OwnerRepository` gives the outer implementation access to stored owners.
 
@@ -104,7 +147,7 @@ public Optional<PetOwner> findOwner(int ownerId) {
 
 The adapter asks Spring Data for an owner and copies the pet IDs into a set. If an owner was found, the domain gets a `PetOwner` with the information available at lookup time. When `add` runs, the adapter looks up the stored owner again, builds a JPA `Visit`, attaches it to the selected pet and saves the owner. The two repository operations have no shared transaction in this variant. The domain test below can tell us which bookings the model accepts. Checking that a visit was actually saved requires exercising the mapping against a database.
 
-The diagram follows the booking operation. To open the form or show it again after an error, `OnionVisitController` also passes the Spring Data repository to the shared form helper. The [Visit use case](../visit-use-case/#our-refactorings) explains that separate read path.
+The diagram follows the booking operation. To open the form or show it again after an error, `OnionVisitController` also passes the Spring Data repository to the shared form helper.
 
 ## Testing the centre on its own
 

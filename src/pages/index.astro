@@ -1,20 +1,25 @@
 ---
+import ArchitectureZoom from '../components/ArchitectureZoom.astro';
+import { base, siteName, siteNameAccent, siteNameLead } from '../data/navigation';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { base } from '../data/navigation';
 ---
-<SiteLayout title="Software architecture">
-  <p>Explore software architecture through Spring PetClinic. Compare how applications are deployed, how their code is organised, and what a change to a boundary means for the same Visit operation.</p>
-  <p>Start with <a href={`${base}/chapters/what-is-software-architecture/`}>the foundations</a> for an introduction to both topics.</p>
-  <h2>System architecture</h2>
-  <p>Follow the same booking across four designs to see what changes when parts of the application run together or separately.</p>
-  <ul>
-    <li><a href={`${base}/chapters/monolith/`}>Start with Monolith</a></li>
-    <li><a href={`${base}/chapters/scs-and-isa/#comparing-the-system-architectures`}>Compare the four system architectures</a></li>
-  </ul>
-  <h2>Application architecture</h2>
-  <p>See where the date rule lives and how the code saves a visit in each design.</p>
-  <ul>
-    <li><a href={`${base}/chapters/visit-use-case/`}>Follow a visit through the application</a></li>
-    <li><a href={`${base}/chapters/architecture-comparison/`}>Compare Layered, Clean, Hexagonal and Onion Architecture</a></li>
-  </ul>
+<SiteLayout title={siteName} prominentTitle description="Explore system architecture and application architecture.">
+  <Fragment slot="heading">{siteNameLead}{' '}<span class="heading-accent">{siteNameAccent}</span></Fragment>
+  <p>Software architecture can be described at different levels of detail. Using the Spring PetClinic application as an example, this site explores how a system is organised and deployed, then zooms in to show how responsibilities and dependencies are organised within an application.</p>
+  <ArchitectureZoom />
+  <footer><a href={`${base}/about/`}>About this project</a></footer>
 </SiteLayout>
+
+<style>
+  .heading-accent { color: var(--color-accent); }
+
+  footer {
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+    font-size: var(--text-small);
+  }
+
+  footer a { font-weight: 700; }
+  footer a:hover { color: var(--color-accent-dark); }
+</style>

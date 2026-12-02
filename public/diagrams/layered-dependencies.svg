@@ -18,7 +18,7 @@
     <text x="160" y="128" font-size="16" text-anchor="middle" font-weight="bold">LayeredVisitController</text>
     <text x="160" y="152" font-size="14" text-anchor="middle">reads the form, shows errors</text>
 
-    <rect x="345" y="90" width="270" height="90" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="345" y="90" width="270" height="90" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="480" y="128" font-size="16" text-anchor="middle" font-weight="bold">VisitService</text>
     <text x="480" y="152" font-size="14" text-anchor="middle">checks the date and pet</text>
 

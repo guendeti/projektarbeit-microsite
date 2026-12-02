@@ -20,15 +20,15 @@
     <rect x="300" y="60" width="400" height="345" rx="8" fill="#fffaf0" stroke="#8a6d1f" stroke-width="2"/>
     <text x="500" y="86" font-size="18" text-anchor="middle" font-weight="bold">Core, without Spring or JPA</text>
 
-    <rect x="330" y="105" width="340" height="65" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="105" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="500" y="133" font-size="19" text-anchor="middle" font-weight="bold">BookVisitUseCase</text>
     <text x="500" y="155" font-size="15" text-anchor="middle">input port (interface)</text>
 
-    <rect x="330" y="215" width="340" height="65" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="215" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="500" y="243" font-size="19" text-anchor="middle" font-weight="bold">BookVisitInteractor</text>
     <text x="500" y="265" font-size="15" text-anchor="middle">use case with the booking rules</text>
 
-    <rect x="330" y="325" width="340" height="65" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="325" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="500" y="353" font-size="19" text-anchor="middle" font-weight="bold">VisitStore</text>
     <text x="500" y="375" font-size="15" text-anchor="middle">output port (interface)</text>
 

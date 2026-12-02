@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Modular Monolith'
+description: "Compare two reminder designs to see how module interfaces hide implementation details in a single deployable system."
 ---
 
 In the [Monolith chapter](../monolith/), we saw how booking visits and looking up vets can run in the same application. Now imagine adding reminders to our clinic example. To send a reminder, the application needs the owner's contact details. One way to get them is to load the owner's record and read the relevant fields. That works while the details are stored there. But what happens if the clinic starts keeping contact details separately?
@@ -23,6 +24,16 @@ To see what a change in storage would mean for our reminder, let's trace how it 
 On the left, the reminder relies on the fields it finds in the owner's record. If those fields move, the reminder code has to change too. On the right, the reminder passes an owner ID and receives the contact details it needs. As long as that lookup stays the same, the owner module can fetch the details from wherever it keeps them. This is **information hiding**. The module keeps a decision about storage to itself. <sup><a href="#ref-1">[1]</a></sup>
 
 From the owner module's point of view, the lookup is part of its **provided interface**. From the reminder module's point of view, it is part of its **required interface**. Both modules run in one application, so the reminder can make the request through an ordinary Java method call. <sup><a href="#ref-2">[2]</a></sup>
+
+<aside class="chapter-fun-fact" aria-label="Modular monolith analogy">
+
+![](../../assets/cat-walking.webp)
+
+<div class="chapter-speech-bubble framed-card bento-note">
+  <span class="bento-box" aria-hidden="true"><span></span><span></span></span>
+  <p>Think of a lunchbox with separate compartments. Each compartment holds a different type of food, but everything is carried in one box. A modular monolith works the same way: the code is organised into separate modules, but they are all deployed together as one application.</p>
+</div>
+</aside>
 
 ## Where the boundaries fall in Spring PetClinic
 

@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Self-contained Systems and ISA'
+description: "Explore a PetClinic design using Self-contained Systems and see what a delayed ownership update means for booking."
 ---
 
 Suppose a receptionist opens the booking form just as the system that manages owner records goes offline. Can the pet clinic still book the visit? We use [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example) to explore that question. In the [microservices example](../microservices/), Visits asks Owners to check the pet during every booking. A **self-contained system (SCS)** takes a different approach. One team owns a business area, from its web pages to its data, so the system can do its main work even when another system is down. <sup><a href="#ref-1">[1]</a></sup>
@@ -115,7 +116,7 @@ The table compares the four **pet clinic designs** used in this part of the site
 | What if the original owner records are unavailable? | Booking needs the application's owner records | The module boundary still leaves booking dependent on those records | A timeout stops the booking | Known pets can still be booked if the local copy is available |
 | What must the team look after? | One release for all features | The interfaces between modules | Network calls and failures during a request | Delivery of updates and the effect of older data on bookings |
 
-These choices describe where the clinic draws boundaries between running applications. Inside any one of them, the team still has to decide where to put the controller, booking rules and database access. The [Visit use case](../visit-use-case/) follows those decisions inside the application.
+These choices describe where the clinic draws boundaries between running applications. Inside any one of them, the team still has to decide where to put the controller, booking rules and database access. The [architecture comparison](../architecture-comparison/#following-the-same-booking-through-the-code) follows those decisions inside the application.
 
 ## References
 

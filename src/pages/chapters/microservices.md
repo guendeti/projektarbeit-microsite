@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Microservices'
+description: "Follow a booking across proposed PetClinic services and explore what happens when an ownership check fails."
 ---
 
 In [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), receptionists book visits and look up vets. Suppose the booking team wants to release a new field for the expected length of a visit while the vet directory stays on its current version. In a monolith, the clinic releases the booking form and the vet directory together. With booking and the directory in separate **microservices**, the booking team can release the new form on its own. Each service runs in its own process and provides an interface that other parts of the application can use. <sup><a href="#ref-1">[1]</a></sup>
@@ -29,7 +30,7 @@ In our proposed design, each team's pages are reached through a shared API gatew
 
 <figure class="architecture-figure">
 <div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/microservices-structure.svg" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." style="max-width:100%;height:auto" />
+<img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." style="max-width:100%;height:auto" />
 </div>
 <figcaption>Proposed design for Spring PetClinic. Each dashed frame shows what one team owns. Arrows show requests and database access at runtime. The service split is an example developed for this chapter. <sup><a href="#ref-2">[2]</a></sup></figcaption>
 </figure>

@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Clean Architecture'
+description: "Switch between runtime calls and source dependencies to see how the booking core uses a persistence port."
 ---
 
 Suppose a receptionist at the pet clinic tries to book a visit for today. The original [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example) controller rejects today and earlier dates. A web form, a file import and an automated test could all ask the same question: can this visit be booked? Clean Architecture puts that decision in a use case that can run independently of the web framework and the database. <sup><a href="#ref-1">[1]</a></sup>
@@ -15,7 +16,7 @@ Read the diagram from the centre outward. **Entities** hold business rules that 
 
 <figure class="architecture-figure">
   <div class="diagram-scroll" tabindex="0" role="region" aria-label="Clean Architecture layers and inward source dependencies">
-    <img src="../../diagrams/clean-architecture-layers.svg" alt="Nested areas from outside to inside. Frameworks and drivers surround interface adapters, use cases and entities. Source dependency arrows point inward toward business rules." />
+    <img src="../../diagrams/clean-architecture-layers.svg" width="800" height="555" alt="Four concentric circles. Frameworks and drivers surround interface adapters, use cases and entities. Source dependency arrows point inward toward business rules." />
   </div>
   <figcaption>The responsibility areas of Clean Architecture. Arrows show the permitted direction of source code dependencies. Own diagram based on the original description. <sup><a href="#ref-1">[1]</a></sup></figcaption>
 </figure>
@@ -124,13 +125,13 @@ public class BookVisitInteractor implements BookVisitUseCase {
 }
 ```
 
-For today, a past date or a `null` date, the interactor throws `InvalidVisitDateException` before calling `VisitStore`. The web controller still loads the owner and pet when it shows the form again. For tomorrow, the interactor asks the store whether the selected pet belongs to the owner. Only a positive answer reaches `addVisit`. The [Visit use case](../visit-use-case/#what-if-the-request-has-no-date) explains what produces a `null` date at the form and how the original behaves.
+For today, a past date or a `null` date, the interactor throws `InvalidVisitDateException` before calling `VisitStore`. The web controller still loads the owner and pet when it shows the form again. For tomorrow, the interactor asks the store whether the selected pet belongs to the owner. Only a positive answer reaches `addVisit`.
 
 The description follows a different path. The web adapter checks that it contains text and is at most 255 characters long. The interactor passes it to the store. A caller using the input port directly gets the date and ownership checks, but must arrange description validation if it needs the same feedback as the form.
 
 ## How the adapters carry out the booking
 
-`CleanVisitController` receives a `VisitForm` and passes its date and description, together with the IDs from the URL, to the input port. If the interactor rejects the date, the controller attaches an error to the date field and shows the form again. A successful call returns normally, so the controller can redirect to the owner's page with a confirmation. Opening or redisplaying the form takes a separate path: the controller passes `OwnerRepository` to the shared form helper to load the owner and pet. The [Visit use case](../visit-use-case/#our-refactorings) explains this choice across the variants.
+`CleanVisitController` receives a `VisitForm` and passes its date and description, together with the IDs from the URL, to the input port. If the interactor rejects the date, the controller attaches an error to the date field and shows the form again. A successful call returns normally, so the controller can redirect to the owner's page with a confirmation. Opening or redisplaying the form takes a separate path: the controller passes `OwnerRepository` to the shared form helper to load the owner and pet.
 
 On the storage side, <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L33-L46" target="_blank" rel="noopener noreferrer"><code>JpaVisitStore</code></a> implements both operations. For the ownership check it loads the owner and looks for the pet. To save, it loads the owner again, creates a JPA `Visit` from the values supplied by the core and saves the updated owner. That second lookup is a cost of this implementation. The check and save run without a shared transaction, so ownership can change between them.
 

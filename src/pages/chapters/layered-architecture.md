@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Layered Architecture'
+description: "See how moving the PetClinic booking logic into a service layer changes who can reuse it and what it depends on."
 ---
 
 A layered architecture groups code by the work it does. <sup><a href="#ref-1">[1]</a></sup> Take [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), where a receptionist books a visit through a web form. Suppose the clinic also wants to import visits from a file. Both callers need to check the visit date. Where can that rule live so that changing it once changes it for both?
@@ -28,7 +29,7 @@ To see how the layers work together in our variant, follow the solid arrows from
 
 ## Refactoring the booking into a service layer
 
-In the [original booking code](../visit-use-case/#what-happens-in-the-code), the controller checks the visit date and adds a field error when the date is too early. <sup><a href="#ref-2">[2]</a></sup> In our variant, `VisitService.bookVisit` gives both the form and a possible import job the same operation to call. The caller supplies the booking details, and the service coordinates the checks and the save. That is the role of the **service layer**. <sup><a href="#ref-3">[3]</a></sup>
+In the original booking code, the controller checks the visit date and adds a field error when the date is too early. <sup><a href="#ref-2">[2]</a></sup> In our variant, `VisitService.bookVisit` gives both the form and a possible import job the same operation to call. The caller supplies the booking details, and the service coordinates the checks and the save. That is the role of the **service layer**. <sup><a href="#ref-3">[3]</a></sup>
 
 <p class="code-source"><span><strong>VisitService.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/layered/VisitService.java#L34-L46" target="_blank" rel="noopener noreferrer" aria-label="View VisitService.java on GitHub (opens in a new tab)">View on GitHub</a></p>
 
@@ -48,7 +49,7 @@ public void bookVisit(int ownerId, int petId, Visit visit) {
 }
 ```
 
-The first check rejects a `null` date, today's date or an earlier date before the service reads any owner records. For the behaviour of the original form, see [what happens when the request has no date](../visit-use-case/#what-if-the-request-has-no-date). For a future date, the service loads the owner and looks for the pet among that owner's pets. Once both checks pass, `addVisit` updates the pet in memory and `save` asks the repository to store the updated owner.
+The first check rejects a `null` date, today's date or an earlier date before the service reads any owner records. For a future date, the service loads the owner and looks for the pet among that owner's pets. Once both checks pass, `addVisit` updates the pet in memory and `save` asks the repository to store the updated owner.
 
 The <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/layered/LayeredVisitController.java#L74-L85" target="_blank" rel="noopener noreferrer">controller</a> calls the service and turns a date exception into an error beside the date field. An import job could catch the same exception and report which row in the file needs fixing.
 
@@ -56,7 +57,7 @@ The <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882
 
 The import job can use the date and ownership checks by calling `bookVisit` directly. One detail still needs attention. The web form uses `@Valid` to check the description against the constraints on `Visit`: it must contain text and can be at most 255 characters long. A direct call to `bookVisit` does not run that form validation. If every entry point must give the same feedback for a blank description, the import job needs an explicit validation step or the service must take responsibility for that check too. <sup><a href="#ref-2">[2]</a></sup>
 
-The same distinction helps with testing. A test can call the service with today's date and check for `InvalidVisitDateException` without starting a web server or reading a database. A test that also needs to check whether the visit was actually stored must exercise the repository and its database mapping. The [Visit use case](../visit-use-case/#the-same-cases-for-every-variant) lists the booking cases used to compare the variants.
+The same distinction helps with testing. A test can call the service with today's date and check for `InvalidVisitDateException` without starting a web server or reading a database. A test that also needs to check whether the visit was actually stored must exercise the repository and its database mapping. The [architecture comparison](../architecture-comparison/#what-the-shared-tests-establish) describes the checks shared by the variants.
 
 ## What still depends on storage?
 

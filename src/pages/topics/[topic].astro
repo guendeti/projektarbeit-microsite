@@ -1,0 +1,126 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import TopicDiagram from '../../components/TopicDiagram.astro';
+import { base, chapterGroups } from '../../data/navigation';
+
+export function getStaticPaths() {
+  return chapterGroups.map(group => ({ params: { topic: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props;
+const title = group.title;
+const hasDiagrams = group.chapters.some(chapter => chapter.diagram);
+---
+<SiteLayout title={title} description={group.description}>
+  <p>{group.description}</p>
+  <nav class:list={['chapter-nav', { 'comparison-board': hasDiagrams }]} aria-label={`${title} chapters`}>
+    {group.slug === 'system-architecture' && (
+      <ul class="diagram-key framed-card" aria-label="Diagram key" role="list">
+        <li><strong>A · B</strong> Business capabilities</li>
+        <li><span class="key-unit" aria-hidden="true"></span> Deployable unit</li>
+        <li><span class="key-module" aria-hidden="true"></span> Module boundary</li>
+        <li><span class="key-call" aria-hidden="true"></span> Network call</li>
+      </ul>
+    )}
+    <ul class:list={['cards', { 'has-diagram-captions': group.slug === 'application-architecture' }]} role="list">
+      {group.chapters.map(chapter => (
+        <li class:list={{ comparison: chapter.slug === 'architecture-comparison' }}>
+          <a
+            class="navigation-action framed-card topic-link"
+            href={`${base}/chapters/${chapter.slug}/`}
+            aria-labelledby={`${chapter.slug}-title`}
+            aria-describedby={`${chapter.slug}-summary`}
+          >
+            <h2 id={`${chapter.slug}-title`}>
+              {chapter.slug === 'architecture-comparison' ? 'Compare application architectures' : chapter.title}
+            </h2>
+            {chapter.diagram && <div class="preview"><TopicDiagram kind={chapter.diagram} /></div>}
+            <p id={`${chapter.slug}-summary`}>{chapter.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <a href={`${base}/#topic-map`}>Back to the overview</a>
+</SiteLayout>
+
+<style>
+  .chapter-nav { container-type: inline-size; }
+
+  .cards {
+    display: grid;
+    gap: var(--space-4);
+    margin-block: var(--space-6) var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards li { display: grid; min-width: 0; }
+  .comparison { grid-column: 1 / -1; }
+
+  .comparison-board {
+    margin-block: var(--space-6) var(--space-8);
+  }
+
+  .comparison-board .cards { margin: 0; }
+
+  .diagram-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    list-style: none;
+  }
+
+  .diagram-key li { display: flex; align-items: center; gap: var(--space-2); }
+  .diagram-key span[aria-hidden='true'] { inline-size: 1rem; flex: none; }
+  .key-unit, .key-module { block-size: .75rem; border: 2px solid var(--color-ink); }
+  .key-module { border-style: dashed; }
+  .key-call { border-block-start: 2px solid var(--color-ink); }
+
+  .topic-link {
+    --nav-edge: var(--color-ink);
+    --nav-hover: color-mix(in srgb, var(--color-paper) 85%, var(--color-honey));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    font-weight: 400;
+  }
+
+  .topic-link h2 {
+    margin: 0;
+    font-size: var(--text-subsection);
+    text-wrap: wrap;
+  }
+
+  .topic-link p { margin: 0; color: var(--color-text); }
+
+  @container (min-width: 36rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .cards > li {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+
+    .cards > li:has(.preview) { grid-row: span 3; }
+    .has-diagram-captions > li:has(.preview) { grid-row: span 4; }
+
+    .topic-link {
+      display: grid;
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+    }
+
+    .has-diagram-captions .preview {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+  }
+
+</style>

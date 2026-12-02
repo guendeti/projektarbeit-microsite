@@ -1,0 +1,290 @@
+---
+import { base, chapterGroups } from '../data/navigation';
+---
+<nav id="topic-map" class="atlas framed-card" aria-label="Architecture topics">
+  <div class="views">
+    {chapterGroups.filter(group => group.slug !== 'foundations').map(group => (
+      <section class:list={['panel', { 'application-panel': group.slug === 'application-architecture' }]}>
+        {group.slug === 'system-architecture' ? (
+          <div class="panel-picture">
+            <span>System view</span>
+            <span class="system-outline" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span class="selected-application"></span>
+            </span>
+          </div>
+        ) : (
+          <button class="panel-picture cutaway-toggle" type="button" aria-label="Keep the zoom into the highlighted application open" aria-pressed="false">
+            <span aria-hidden="true">Application view</span>
+            <span class="application-window" aria-hidden="true">
+              <span class="application-outline"><span></span><span></span><span></span></span>
+            </span>
+          </button>
+        )}
+        <h2><a class="navigation-action" href={`${base}/topics/${group.slug}/`}>{group.title}</a></h2>
+        <ul class="chapters">
+          {group.chapters.map(chapter => (
+            <li><a class="navigation-action" href={`${base}/chapters/${chapter.slug}/`}>
+              {chapter.slug === 'hexagonal-architecture' ? 'Hexagonal Architecture' : chapter.title}
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <span class="cutaway-lines" aria-hidden="true"></span>
+  </div>
+</nav>
+
+<script>
+  const zoomButton = document.querySelector<HTMLButtonElement>('.cutaway-toggle');
+  const applicationPanel = zoomButton?.closest('.application-panel');
+
+  zoomButton?.addEventListener('click', function (event) {
+    const touch = event instanceof PointerEvent && event.pointerType === 'touch';
+    if (event.detail > 0 && !touch && matchMedia('(hover: hover)').matches) {
+      this.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const isOpen = this.getAttribute('aria-pressed') === 'true';
+    this.setAttribute('aria-pressed', String(!isOpen));
+  });
+
+  applicationPanel?.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && applicationPanel?.contains(event.relatedTarget)) return;
+    zoomButton?.setAttribute('aria-pressed', 'false');
+  });
+</script>
+
+<style>
+  @property --atlas-zoom {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .atlas {
+    container-type: inline-size;
+    margin-block: 2.8125rem 2rem;
+    padding: clamp(.75rem, 2.5vw, 1.5rem);
+    background-image: conic-gradient(
+      at 2px 2px,
+      transparent 75%,
+      color-mix(in srgb, var(--color-honey) 16%, transparent) 0
+    );
+    background-size: 12px 12px;
+  }
+  .views {
+    --atlas-zoom: 0;
+    --outline-padding: .75rem;
+    --outline-inset: calc(var(--outline-padding) * 2 + var(--space-2) + 4px);
+    --detail-size: 6.5rem;
+    --selection-height: calc(var(--detail-size) / 3);
+    --application-fill: color-mix(in srgb, var(--color-honey) 25%, var(--color-paper));
+    --small-scale: .9;
+    --scale-range: calc(1 - var(--small-scale));
+    --system-scale: calc(1 - var(--scale-range) * var(--atlas-zoom));
+    --application-scale: calc(var(--small-scale) + var(--scale-range) * var(--atlas-zoom));
+    --starting-window-height: calc(var(--selection-height) / var(--application-scale));
+    --window-height: calc(var(--starting-window-height) + (var(--detail-size) - var(--starting-window-height)) * var(--atlas-zoom));
+    display: grid;
+    gap: var(--space-6);
+    min-block-size: 46rem;
+    align-content: center;
+  }
+
+  .views:has(.application-panel :focus-visible, .cutaway-toggle[aria-pressed='true']) { --atlas-zoom: 1; }
+
+  @media (hover: hover) {
+    .views:has(.application-panel:hover) { --atlas-zoom: 1; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .views { transition: --atlas-zoom 160ms ease-out; }
+  }
+
+  .panel {
+    --panel-scale: var(--system-scale);
+    display: grid;
+    gap: .85rem;
+    min-width: 0;
+    align-content: start;
+    zoom: var(--panel-scale);
+  }
+
+  .application-panel {
+    --selection-width: calc((100% - var(--outline-inset)) / (2 * var(--application-scale)));
+    --compact-width: min(100%, max(14.5rem, var(--selection-width)));
+    --application-width: calc(var(--compact-width) + (100% - var(--compact-width)) * var(--atlas-zoom));
+    --panel-scale: var(--application-scale);
+  }
+
+  .application-panel > :is(.cutaway-toggle, h2, .chapters) {
+    box-sizing: border-box;
+    justify-self: center;
+    inline-size: var(--application-width);
+    min-inline-size: 0;
+  }
+
+  .panel-picture {
+    display: grid;
+    grid-template-rows: 1.25rem var(--detail-size);
+    gap: var(--space-2);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: start;
+  }
+
+  .cutaway-toggle {
+    grid-template-rows: 1.25rem var(--window-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    cursor: zoom-in;
+  }
+
+  .cutaway-toggle[aria-pressed='true'] { cursor: zoom-out; }
+
+  .system-outline,
+  .application-outline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    box-sizing: border-box;
+    block-size: var(--detail-size);
+    padding: var(--outline-padding);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+  }
+
+  .system-outline > span,
+  .application-outline > span {
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--space-1);
+    background: var(--color-surface);
+  }
+
+  .system-outline > .selected-application,
+  .application-outline {
+    border: 2px solid var(--color-accent);
+    background: var(--application-fill);
+  }
+
+  .selected-application {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    box-sizing: border-box;
+    block-size: var(--selection-height);
+  }
+
+  .cutaway-lines { display: none; }
+
+  .application-window { display: grid; align-items: center; }
+
+  .application-outline {
+    block-size: var(--window-height);
+    overflow: hidden;
+  }
+
+  .application-outline > span { opacity: var(--atlas-zoom); }
+  .application-outline > :first-child { grid-row: span 2; }
+
+  h2 { font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.22; margin: 0; }
+  h2 a {
+    --nav-surface: var(--color-accent);
+    --nav-hover: var(--color-accent-dark);
+    --nav-text: var(--color-on-accent);
+    display: flex;
+    align-items: center;
+    min-block-size: 3.25rem;
+  }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chapters li { display: grid; min-width: 0; }
+  .chapters li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .chapters a {
+    --nav-edge: var(--color-accent);
+    display: grid;
+    place-items: center;
+    padding: var(--space-2);
+    text-align: center;
+    font-size: var(--text-small);
+    line-height: 1.25;
+  }
+
+  @container (max-width: 25rem) {
+    .views { min-block-size: 48rem; }
+  }
+
+  @container (max-width: 20rem) {
+    .views { min-block-size: 52rem; }
+  }
+
+  @container (min-width: 33rem) {
+    .views {
+      --small-scale: .8;
+      --connector-width: clamp(2rem, 9cqi, 5.5rem);
+      --panel-width: calc((100cqi - var(--connector-width)) / (1 + var(--small-scale)));
+      --selection-inline-size: calc((var(--panel-width) - var(--outline-inset)) / 2);
+      --application-inset: calc((var(--panel-width) * var(--application-scale) - var(--selection-inline-size)) * (1 - var(--atlas-zoom)) / 2);
+      --centring-offset: calc(var(--application-inset) / 2);
+      --picture-offset: calc(1.25rem + var(--space-2));
+      --picture-centre: calc(var(--picture-offset) + var(--detail-size) / 2);
+      --application-picture-centre: calc(var(--picture-offset) + var(--window-height) / 2);
+      --application-offset: calc(var(--picture-centre) - var(--application-picture-centre) * var(--application-scale));
+      grid-template-columns: calc(var(--panel-width) * var(--system-scale)) var(--connector-width)
+        calc(var(--panel-width) * var(--application-scale));
+      gap: 0;
+      min-block-size: 29rem;
+    }
+
+    .panel {
+      grid-area: 1 / 1;
+      translate: calc(var(--centring-offset) / var(--panel-scale));
+    }
+    .application-panel {
+      --compact-width: var(--selection-width);
+      grid-column: 3;
+      margin-block-start: calc(var(--application-offset) / var(--application-scale));
+      z-index: 1;
+    }
+
+    .cutaway-lines {
+      --line-inset: var(--radius);
+      --line-span: calc(var(--connector-width) + var(--application-inset) + (var(--outline-padding) + 2px) * var(--system-scale));
+      --start-top: calc((var(--picture-centre) - var(--selection-height) / 2) * var(--system-scale) + var(--line-inset));
+      --start-bottom: calc((var(--picture-centre) + var(--selection-height) / 2) * var(--system-scale) - var(--line-inset));
+      --end-top: calc(var(--picture-centre) - var(--window-height) * var(--application-scale) / 2 + var(--line-inset));
+      --end-bottom: calc(var(--picture-centre) + var(--window-height) * var(--application-scale) / 2 - var(--line-inset));
+      display: block;
+      grid-area: 1 / 2;
+      align-self: start;
+      block-size: calc(var(--picture-offset) + var(--detail-size));
+      margin-inline-start: calc((var(--outline-padding) + 2px) * var(--system-scale) * -1 - 1px);
+      margin-inline-end: calc(-1 * var(--application-inset) - 5px - var(--line-span) * .03);
+      translate: var(--centring-offset);
+      background: var(--color-accent);
+      clip-path: polygon(
+        0 var(--start-top), 100% var(--end-top),
+        100% calc(var(--end-top) + 2px), 0 calc(var(--start-top) + 2px),
+        0 calc(var(--start-bottom) - 2px), 100% calc(var(--end-bottom) - 2px),
+        100% var(--end-bottom), 0 var(--start-bottom)
+      );
+      pointer-events: none;
+    }
+  }
+
+  @container (min-width: 48rem) {
+    .views { min-block-size: 25rem; }
+  }
+</style>

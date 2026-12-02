@@ -13,12 +13,12 @@
     <rect x="20" y="55" width="920" height="335" rx="6" fill="#ffffff" stroke="#42566b" stroke-width="2"/>
     <text x="40" y="82" font-size="16" font-weight="bold">Original Spring PetClinic application</text>
 
-    <rect x="45" y="100" width="270" height="140" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="45" y="100" width="270" height="140" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="180" y="130" font-size="16" text-anchor="middle" font-weight="bold">owner</text>
     <text x="180" y="156" font-size="14" text-anchor="middle">Owner, Pet, Visit</text>
     <text x="180" y="178" font-size="14" text-anchor="middle">Visit booking</text>
 
-    <rect x="345" y="100" width="270" height="140" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="345" y="100" width="270" height="140" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="480" y="130" font-size="16" text-anchor="middle" font-weight="bold">vet</text>
     <text x="480" y="156" font-size="14" text-anchor="middle">Vet directory</text>
 

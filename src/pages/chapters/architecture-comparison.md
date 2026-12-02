@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
 title: 'Architecture comparison'
+description: "Compare where Layered, Clean, Hexagonal and Onion put validation and storage in the same PetClinic booking."
 ---
 
 Suppose a receptionist at the pet clinic tries to book a visit for today. The form should show a date error. Now suppose the clinic adds a file import for future visits. Which code could the import call to apply the same rule? This chapter compares the original [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example) with three ways we reorganised that booking operation. All run in one application. The [system architecture comparison](../scs-and-isa/#comparing-the-system-architectures) covers a separate question: which parts could run and be released independently?
@@ -15,16 +16,16 @@ Follow the same booking for an existing owner, first in the original application
 
 | Implementation | What happens when the date is today? | What happens with a future date and the right pet? |
 | --- | --- | --- |
-| [Original Spring PetClinic](../visit-use-case/#what-happens-in-the-code) | Spring MVC has already loaded the owner and pet. The controller adds an error to the date field and returns the form. | The controller calls `owner.addVisit` and saves the owner through `OwnerRepository`. |
+| [Original Spring PetClinic](#ref-1) | Spring MVC has already loaded the owner and pet. The controller adds an error to the date field and returns the form. | The controller calls `owner.addVisit` and saves the owner through `OwnerRepository`. |
 | [Layered](../layered-architecture/#reading-the-dependencies) | `VisitService` rejects the date before it looks up the owner. The controller turns the exception into a form error. | The service loads the owner, checks the pet, adds the visit and saves the owner. |
 | [Clean](../clean-architecture/#where-the-boundary-falls-in-spring-petclinic) and [Hexagonal](../hexagonal-architecture/#the-same-code-seen-as-ports-and-adapters) | `BookVisitInteractor` rejects the date before it calls `VisitStore`. | The interactor asks the store whether the pet belongs to the owner, then calls `addVisit`. The JPA adapter does the database work. |
 | [Onion](../onion-architecture/#reading-the-rings) | `VisitBookingService` first loads a `PetOwner`. The domain object rejects the date, so the service never asks the repository to add the visit. | The domain object returns a `NewVisit`. The service hands that value to the repository to be stored. |
 
 Look at the successful booking in Layered and Clean. Both reach the database, but the layered service names a Spring Data repository, while the Clean adapter names an interface defined in the booking core. The call still reaches storage at runtime. The source dependency across that boundary has changed direction. Clean, Hexagonal and Onion use that idea to keep rules independent of web and database code. Martin draws on both Cockburn and Palermo. <sup><a href="#ref-3">[3]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
 
-These are differences you can observe in our code. For example, a date-only **domain test** in the Onion variant can construct an owner and supply a fixed value for today. Calling the full Onion **service** for the same date still requires an owner lookup. In the layered and Clean variants, a bad date stops the service or interactor before its first lookup. In all three web variants, showing the form again after an error can still read owner and pet details. This is why it matters whether a test starts at the form, the booking operation or the domain object. [How the variants prepare the form](../visit-use-case/#our-refactorings)
+These are differences you can observe in our code. For example, a date-only **domain test** in the Onion variant can construct an owner and supply a fixed value for today. Calling the full Onion **service** for the same date still requires an owner lookup. In the layered and Clean variants, a bad date stops the service or interactor before its first lookup. In all three web variants, showing the form again after an error can still read owner and pet details. This is why it matters whether a test starts at the form, the booking operation or the domain object.
 
-All three refactorings reject a `null` date. The [Visit use case](../visit-use-case/#what-if-the-request-has-no-date) explains how the original and the variants handle an omitted or empty date field. The refactorings keep the description constraints on the form object. A caller that invokes a booking method directly must arrange that validation if it needs the same feedback as the receptionist.
+All three refactorings reject a `null` date. The refactorings keep the description constraints on the form object. A caller that invokes a booking method directly must arrange that validation if it needs the same feedback as the receptionist.
 
 ## What the shared tests establish
 
@@ -40,7 +41,7 @@ void rejectsPetOfAnotherOwner(String name) {
 }
 ```
 
-For each variant, the <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L87-L92" target="_blank" rel="noopener noreferrer">shared test helper</a> expects a runtime exception and checks that the number of stored visits stays the same. Because the assertion accepts any `RuntimeException`, the exact reason for the rejection remains open. The [controller tests](../visit-use-case/#the-same-cases-for-every-variant) separately check what the form shows for today's date.
+For each variant, the <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L87-L92" target="_blank" rel="noopener noreferrer">shared test helper</a> expects a runtime exception and checks that the number of stored visits stays the same. Because the assertion accepts any `RuntimeException`, the exact reason for the rejection remains open. The [controller tests](#trying-the-variants-yourself) separately check what the form shows for today's date.
 
 There is a limit to what the passing tests tell us. The shared tests run inside test transactions. None of the three booking operations defines a transaction around the whole operation in production. In the Clean and Onion variants, the adapter looks up the owner again when saving. If the clinic needs a guarantee about two people changing the same record at once, that is a storage and transaction decision in its own right.
 

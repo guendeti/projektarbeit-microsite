@@ -18,11 +18,11 @@
     <text x="500" y="190" font-size="15" text-anchor="middle">BookVisitInteractor</text>
     <text x="500" y="390" font-size="14" text-anchor="middle">date and ownership rules</text>
 
-    <rect x="270" y="255" width="160" height="70" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="270" y="255" width="160" height="70" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="350" y="284" font-size="15" text-anchor="middle" font-weight="bold">BookVisitUseCase</text>
     <text x="350" y="306" font-size="13" text-anchor="middle">driving port</text>
 
-    <rect x="570" y="255" width="160" height="70" rx="5" fill="#fff5dc" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="570" y="255" width="160" height="70" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
     <text x="650" y="284" font-size="15" text-anchor="middle" font-weight="bold">VisitStore</text>
     <text x="650" y="306" font-size="13" text-anchor="middle">driven port</text>
 
