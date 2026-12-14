@@ -145,5 +145,8 @@ vite.config.ts.timestamp-*
 # Astro generated types
 .astro/
 
+# Playwright test output
+/test-results/
+
 # Turbo Repo
 .turbo

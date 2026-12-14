@@ -27,8 +27,8 @@ The official Spring PetClinic already has an **Add Visit** link on the owner pag
 In our proposed design, there are three web applications. Owners manages owners and pets, Visits manages bookings, and Vets manages the vet directory. Follow the two arrows between Owners and Visits in the diagram. The receptionist follows the solid arrow by clicking **Add Visit**. The dashed arrow carries changes to pet records independently of that click.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/scs-structure.svg" alt="Owners, Visits and Vets each own their pages, rules and records. A browser link opens Visits from Owners. Separately, Owners sends pet updates to a local copy in Visits." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
+<img src="../../diagrams/scs-structure.svg" alt="Owners, Visits and Vets each own their pages, rules and records. A browser link opens Visits from Owners. Separately, Owners sends pet updates to a local copy in Visits." />
 </div>
 <figcaption>Proposed SCS design for the pet clinic. Visits can use a pet update for many later bookings. Clicking the link does not trigger an update. Own diagram based on the SCS characteristics. <sup><a href="#ref-1">[1]</a></sup></figcaption>
 </figure>
@@ -67,23 +67,23 @@ For that to work, Visits needs an initial copy of the pets and a way to keep it 
 
 </div>
 
-<section class="interaction booking-scenario" data-booking-scenario="scs" aria-labelledby="ownership-transfer-title" hidden>
+<section class="interaction booking-scenario surface" data-booking-scenario="scs" aria-labelledby="ownership-transfer-title" hidden>
   <h4 id="ownership-transfer-title">Follow a pet transfer</h4>
   <p>Pet 7 stays active and the booking date is valid. Follow the transfer and see what Visits would do with a booking for each owner.</p>
   <div class="interaction-controls" role="group" aria-label="Stage of the transfer">
-    <button type="button" data-scenario="before" aria-pressed="true">Before transfer</button>
-    <button type="button" data-scenario="transferred" aria-pressed="false">Update pending</button>
-    <button type="button" data-scenario="applied" aria-pressed="false">Update applied</button>
+    <button type="button" class="choice-control" data-scenario="before" aria-pressed="true">Before transfer</button>
+    <button type="button" class="choice-control" data-scenario="transferred" aria-pressed="false">Update pending</button>
+    <button type="button" class="choice-control" data-scenario="applied" aria-pressed="false">Update applied</button>
   </div>
   <div class="interaction-result" role="status" aria-atomic="true">
     <dl class="booking-scenario-state">
-      <div><dt>Owners record</dt><dd data-field="owners"></dd></div>
-      <div><dt>Visits copy</dt><dd data-field="visits"></dd></div>
+      <div class="surface"><dt>Owners record</dt><dd data-field="owners"></dd></div>
+      <div class="surface"><dt>Visits copy</dt><dd data-field="visits"></dd></div>
     </dl>
     <p data-field="delivery"></p>
     <dl class="booking-scenario-state">
-      <div><dt>Book for owner 42</dt><dd data-field="owner42"></dd></div>
-      <div><dt>Book for owner 56</dt><dd data-field="owner56"></dd></div>
+      <div class="surface"><dt>Book for owner 42</dt><dd data-field="owner42"></dd></div>
+      <div class="surface"><dt>Book for owner 56</dt><dd data-field="owner56"></dd></div>
     </dl>
   </div>
 </section>

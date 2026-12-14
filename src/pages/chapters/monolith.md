@@ -17,8 +17,8 @@ Spring PetClinic, the sample application used throughout this site, shows what a
 Follow a request from the browser in the diagram below to see which parts run together. Whether a receptionist opens the booking form or looks up a vet, the request reaches the same application instance. In the PostgreSQL configuration shown here, that instance reads and writes clinic records in a separate database. <sup><a href="#ref-3">[3]</a></sup>
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/monolith-structure.svg" alt="A browser sends HTTP requests to one Spring PetClinic instance containing visit booking and the vet directory. The application accesses a separate PostgreSQL database." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
+<img src="../../diagrams/monolith-structure.svg" alt="A browser sends HTTP requests to one Spring PetClinic instance containing visit booking and the vet directory. The application accesses a separate PostgreSQL database." />
 </div>
 <figcaption>Visit booking and the vet directory run in the same application instance and are released together. Arrows show HTTP requests and database access at runtime. Own diagram based on Spring PetClinic. <sup><a href="#ref-3">[3]</a></sup> <sup><a href="#ref-2">[2]</a></sup></figcaption>
 </figure>

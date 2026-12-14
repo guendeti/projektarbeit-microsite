@@ -21,8 +21,8 @@ In a strictly layered design, a caller goes through the next layer to reach the 
 To see how the layers work together in our variant, follow the solid arrows from the controller through the booking service to the repository. Each arrow means “uses in its code”. The dashed arrow shows why the controller also holds an `OwnerRepository`. When it opens the form or shows it again after an error, it passes the repository to `VisitFormModel`, which loads the owner and pet for display.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/layered-dependencies.svg" alt="For booking, LayeredVisitController uses VisitService, which uses OwnerRepository. For form display the controller also depends on OwnerRepository and passes it to VisitFormModel." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
+<img src="../../diagrams/layered-dependencies.svg" alt="For booking, LayeredVisitController uses VisitService, which uses OwnerRepository. For form display the controller also depends on OwnerRepository and passes it to VisitFormModel." />
 </div>
 <figcaption>Code dependencies in our layered PetClinic variant. The controller and the service run in the same application. The repository provides the data access operations.</figcaption>
 </figure>

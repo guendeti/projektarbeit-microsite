@@ -3,24 +3,24 @@
   <desc id="clean-layers-desc">Four concentric circles show frameworks and drivers on the outside, then interface adapters, use cases and entities. Arrows across the rings point inward and show the permitted direction of source code dependencies.</desc>
   <defs>
     <marker id="clean-layers-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#142f46"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
     </marker>
   </defs>
-  <g stroke="#142f46" stroke-width="2">
-    <circle cx="400" cy="277" r="250" fill="#f0f3f5"/>
-    <circle cx="400" cy="277" r="194" fill="#dbe6e5"/>
-    <circle cx="400" cy="277" r="136" fill="#e7f0ec"/>
-    <circle cx="400" cy="277" r="75" fill="#fbf0d9"/>
+  <g stroke="var(--color-ink)" stroke-width="2">
+    <circle cx="400" cy="277" r="250" fill="var(--diagram-adapter)"/>
+    <circle cx="400" cy="277" r="194" fill="var(--color-soft)"/>
+    <circle cx="400" cy="277" r="136" fill="var(--diagram-application)"/>
+    <circle cx="400" cy="277" r="75" fill="var(--diagram-core)"/>
   </g>
 
-  <g font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#142f46" text-anchor="middle">
+  <g font-family="var(--font-diagram)" font-size="19" font-weight="bold" fill="var(--color-ink)" text-anchor="middle">
     <text x="400" y="73" font-size="18">Frameworks and drivers</text>
     <text x="400" y="126">Interface adapters</text>
     <text x="400" y="179">Use cases</text>
     <text x="400" y="284">Entities</text>
   </g>
 
-  <g fill="none" stroke="#142f46" stroke-width="2" marker-end="url(#clean-layers-arrow)">
+  <g fill="none" stroke="var(--color-ink)" stroke-width="2" marker-end="url(#clean-layers-arrow)">
     <path d="M635 277 H582"/>
     <path d="M571 277 H523"/>
     <path d="M512 277 H462"/>

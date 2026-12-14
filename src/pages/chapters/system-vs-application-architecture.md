@@ -50,36 +50,36 @@ The following questions help distinguish the two perspectives.
 The C4 levels describe structure at different scales. This view shows PetClinic with a separate database, as in the [PostgreSQL setup](../monolith/#what-one-release-boundary-means). The local demo uses embedded H2 in the web application process. The booking component sits inside the web application in both setups. <sup><a href="#ref-1">[1]</a></sup>
 
 <figure class="architecture-figure">
-<div class="c4-boundary" role="group" aria-label="Spring PetClinic structure">
+<div class="c4-boundary surface" role="group" aria-label="Spring PetClinic structure">
   <strong>Spring PetClinic</strong>
   <small>Software system</small>
   <div class="c4-containers">
-    <div class="c4-boundary c4-application">
+    <div class="c4-boundary c4-application surface surface-accent">
       <strong>Clinic web application</strong>
       <small>Container</small>
-      <div class="c4-boundary">
+      <div class="c4-boundary surface">
         <strong>Visit booking</strong>
         <small>Component</small>
         <a href="../monolith/#how-the-application-records-a-visit">Find <code>VisitController</code> in the original booking</a>
         <small>Code</small>
       </div>
     </div>
-    <div class="c4-boundary">
+    <div class="c4-boundary surface">
       <strong>Data store</strong>
       <small>Container</small>
       <p>The web application reads owner and pet records from this store and writes new visits to it.</p>
     </div>
   </div>
 </div>
-<details class="architecture-detail">
-  <summary>Follow a booking at runtime</summary>
+<details class="architecture-detail surface surface-paper">
+  <summary class="disclosure-control">Follow a booking at runtime</summary>
   <p>In the refactored clinic web application, the controller hands the request to the booking operation, which calls the persistence adapter. The arrows trace those calls.</p>
-  <div class="architecture-flow" role="group" aria-label="Application view: the web controller calls the booking operation, which calls the persistence adapter.">
-    <span class="flow-node">Web controller</span>
+  <div class="architecture-flow surface surface-accent" role="group" aria-label="Application view: the web controller calls the booking operation, which calls the persistence adapter.">
+    <span class="flow-node surface">Web controller</span>
     <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
-    <span class="flow-node">Booking operation</span>
+    <span class="flow-node surface">Booking operation</span>
     <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
-    <span class="flow-node">Persistence adapter</span>
+    <span class="flow-node surface">Persistence adapter</span>
   </div>
 </details>
 <figcaption>The boxes show what belongs inside each boundary. The runtime view follows calls within the clinic web application. The <a href="../clean-architecture/#where-the-boundary-falls-in-spring-petclinic">Clean example</a> compares those calls with dependencies in the source code.</figcaption>

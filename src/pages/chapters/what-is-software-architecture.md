@@ -28,7 +28,7 @@ A **dependency** exists when one part of an application relies on another. In ou
 
 <aside class="chapter-fun-fact" aria-labelledby="when-less-detail">
   <img src="../../clinic/bird.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card">
+  <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="when-less-detail">When less detail makes a better map</strong><br />
     Harry Beck's London Underground map, first published in 1933, prioritised connections over geographical accuracy. By leaving out unnecessary details, the map made it easier to navigate the network. <sup><a href="#ref-6">[6]</a></sup></p>
     <p>Software architecture diagrams follow a similar idea. What you leave out can be just as important as what you include.</p>
@@ -57,7 +57,7 @@ So far, we have looked at responsibilities and dependencies within one applicati
 
 Spring PetClinic is an open-source sample application for a pet clinic. The receptionist opens an owner’s page, chooses a pet and records a visit with a date and a short description. When a date is present, the original application checks that it is later than today. <sup><a href="#ref-5">[5]</a></sup>
 
-[See the original booking in the walkthrough](../../demo/#at-reception), from the form to the saved visit on the owner’s page.
+[See the original booking in Foundations](../../topics/foundations/#booking-recording), from the form to the saved visit on the owner’s page.
 
 Throughout the site, **Original Spring PetClinic** identifies code from the [official project](https://github.com/spring-projects/spring-petclinic). **Our refactoring** and **Our tests** identify code we added. The code links open the matching revision in <a href="https://github.com/guendeti/spring-petclinic" target="_blank" rel="noopener noreferrer">our PetClinic fork</a>. A **proposed design** shows how the pet clinic could work with different boundaries, for example if booking ran as a separate application. You can follow the [booking across the original and refactored versions](../architecture-comparison/#following-the-same-booking-through-the-code) for more detail.
 

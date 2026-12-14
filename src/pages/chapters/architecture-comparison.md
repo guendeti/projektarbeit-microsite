@@ -60,8 +60,8 @@ The description constraints remain on the form object. A caller that invokes a b
 
 Suppose the clinic now accepts bookings from the day after tomorrow. In the Clean and Onion variants, which class would you change? Which test would show that tomorrow is rejected and the day after tomorrow is accepted?
 
-<details class="architecture-detail">
-  <summary>Compare your answer</summary>
+<details class="architecture-detail surface surface-paper">
+  <summary class="disclosure-control">Compare your answer</summary>
   <ul>
     <li>In Clean and Hexagonal, change the <a href="../clean-architecture/#following-one-booking-through-the-use-case">date check in <code>BookVisitInteractor</code></a>. Use <a href="../hexagonal-architecture/#a-second-driving-adapter-a-test"><code>BookVisitInteractorTests</code></a> as the starting point. Call the booking port with a known owner and pet in the in-memory store. Check that tomorrow raises <code>InvalidVisitDateException</code> and leaves the store unchanged. Check that the day after tomorrow adds the expected visit. This exercises the use case without Spring or JPA.</li>
     <li>In Onion, change the <a href="../onion-architecture/#how-the-domain-decides-whether-to-accept-a-visit">date check in <code>PetOwner</code></a>. Use <a href="../onion-architecture/#testing-the-centre-on-its-own"><code>PetOwnerTests</code></a> as the starting point. Pass a fixed value for <code>today</code> to the domain object. Check that tomorrow is rejected and that the day after tomorrow returns the expected <code>NewVisit</code>. This exercises the rule without a repository.</li>
@@ -69,7 +69,7 @@ Suppose the clinic now accepts bookings from the day after tomorrow. In the Clea
   <p>These tests cover the rule. If the change also applies to the form, check its suggested date, minimum and error message separately. <code>VisitFormModel</code> sets the minimum for all three variants, so a change for Clean and Onion needs to account for Layered separately.</p>
 </details>
 
-[Return to the walkthrough](../../demo/#inside-the-application).
+[Watch the original booking in Foundations](../../topics/foundations/#booking-recording).
 
 ## What the shared tests establish
 
@@ -124,13 +124,13 @@ The clinic now has twelve locations. The Visits team needs independent releases 
 
 Choose a deployment boundary and a place to test the rule without a database. Explain what staff can do during the outage, which drawback you accept and what would change your decision.
 
-<details class="architecture-detail">
-  <summary>If the clinic requires a fresh ownership check</summary>
+<details class="architecture-detail surface surface-paper">
+  <summary class="disclosure-control">If the clinic requires a fresh ownership check</summary>
   <p>Deploy Visits separately. Keep the date rule in a Clean use case and test it with an in-memory store. Save a pending request during the outage and check with Owners before confirming. Staff can keep taking requests, but a receptionist must follow up if ownership changed. If immediate confirmation matters more, ask how old the ownership data may be.</p>
 </details>
 
-<details class="architecture-detail">
-  <summary>If the clinic accepts a limited delay</summary>
+<details class="architecture-detail surface surface-paper">
+  <summary class="disclosure-control">If the clinic accepts a limited delay</summary>
   <p>Let Visits own its booking screen and a local copy of ownership data, as in the <a href="../scs-and-isa/#booking-a-visit-in-the-pet-clinic">SCS example</a>. Test the date rule directly on the Onion domain object. If the clinic allows a day of delay, confirm only while the last verified synchronisation is within that limit. A recent transfer can still go unnoticed. If that risk becomes unacceptable, defer confirmation until Owners responds.</p>
 </details>
 

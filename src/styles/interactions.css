@@ -2,9 +2,6 @@
   container-type: inline-size;
   margin-block: var(--space-8);
   padding: clamp(var(--space-4), 3vw, var(--space-6));
-  border: var(--content-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .interaction > :first-child:is(h3, h4) {
@@ -16,26 +13,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.interaction-controls button {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.interaction-controls button:hover {
-  background: var(--color-accent-soft);
-}
-
-.interaction-controls button[aria-pressed='true'] {
-  border-color: var(--color-accent-dark);
-  background: var(--color-accent-dark);
-  color: var(--color-on-accent);
 }
 
 .interaction-result {
@@ -62,24 +39,14 @@
 .clean-visit-core,
 .clean-visit-adapter {
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
-
-.clean-visit-core {
-  border-color: var(--diagram-core-edge);
-  background: var(--diagram-core);
-}
-
-.clean-visit-adapter { background: var(--diagram-adapter); }
 
 .clean-visit-region {
   display: block;
   margin-block-end: var(--space-2);
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .clean-visit-core-flow {
@@ -92,9 +59,6 @@
 .clean-visit code.clean-visit-node {
   display: block;
   padding: var(--space-2) var(--space-1);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-code);
   text-align: center;
@@ -115,11 +79,9 @@
 
 .clean-visit-crossing {
   margin-block-end: var(--space-3);
-  font-weight: 600;
-  color: var(--diagram-visits-edge);
+  font-weight: 700;
+  color: var(--color-ink);
 }
-
-.clean-visit[data-view='dependency'] .clean-visit-crossing { color: var(--diagram-owners-edge); }
 
 .clean-visit[data-view='dependency'] .clean-visit-crossing::before { content: '←'; }
 
@@ -174,42 +136,37 @@
 .booking-scenario-track li,
 .booking-scenario-state > div {
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-soft);
   color: var(--color-ink);
 }
 
 .booking-scenario-track li:first-child,
 .booking-scenario-state > div:has([data-field='visits']) {
   background: var(--diagram-visits);
-  border-color: var(--diagram-visits-edge);
 }
 
 .booking-scenario-track li:nth-child(2),
 .booking-scenario-state > div:has([data-field='owners']) {
   background: var(--diagram-owners);
-  border-color: var(--diagram-owners-edge);
 }
 
 .booking-scenario-track span { display: block; }
 
 .booking-scenario-track li:last-child {
-  background: var(--color-success-soft);
+  background: var(--color-accent-soft);
   min-block-size: 7.5em;
 }
 
 .booking-scenario:is([data-active-scenario='notFound'], [data-active-scenario='timeout']) .booking-scenario-track li:last-child,
 .booking-scenario-state > div:has([data-result='rejected']) {
-  background: var(--color-error-soft);
+  background: var(--color-soft);
 }
 
 .booking-scenario[data-active-scenario='transferred'] .booking-scenario-state > div:has([data-field='visits']) {
   border-style: dashed;
-  background: var(--color-warning-soft);
+  background: var(--color-paper);
 }
 
-.booking-scenario-state > div:has([data-result='accepted']) { background: var(--color-success-soft); }
+.booking-scenario-state > div:has([data-result='accepted']) { background: var(--color-accent-soft); }
 
 .booking-scenario-state dt { font-weight: 700; }
 .booking-scenario-state dd { margin: 0; }

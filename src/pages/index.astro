@@ -7,54 +7,40 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 <SiteLayout title={siteName} prominentTitle description={siteSubtitle + '. Compare system boundaries, booking code and tests.'}>
   <Fragment slot="heading">{siteNameLead}{' '}<span class="heading-accent">{siteNameAccent}</span></Fragment>
   <div class="home-intro">
-    <div>
-      <p class="home-subtitle">{siteSubtitle}.</p>
-      <p>Follow a visit through Spring PetClinic, from the booking form to the saved record. Then see where the date is checked and what changes when booking depends on another service.</p>
-      <div class="home-links">
-        <a class="start-link" href={`${base}/demo/`}>Follow a booking</a>
-        <a href={`${base}/chapters/architecture-comparison/#following-the-same-booking-through-the-code`}>Compare the implementations</a>
-      </div>
+    <div class="home-copy">
+      <p>Software architecture is about how the parts of a system fit together. Where should each responsibility sit? Which parts can work independently, and what happens when one of them changes or stops working?</p>
+      <p>Throughout this site, the Spring PetClinic application gives those questions a concrete setting. System architecture looks at how applications and services interact, while application architecture focuses on how code and responsibilities are organised within an application. Both perspectives help explain why a design works well in one situation and why a different approach might make sense in another.</p>
     </div>
-    <ClinicCutaway />
+    <div class="home-illustration">
+      <ClinicCutaway />
+    </div>
   </div>
   <ArchitectureZoom />
-  <footer>
-    <a href={`${base}/chapters/architecture-comparison/#trying-the-variants-yourself`}>Run the PetClinic examples</a>
-    <a href={`${base}/topics/foundations/`}>Start with the foundations</a>
-    <a href={`${base}/about/`}>About this project</a>
-  </footer>
+  <div class="foundations-start navigation-end">
+    <a class="navigation-action" href={`${base}/topics/foundations/`}>Start with the foundations</a>
+  </div>
 </SiteLayout>
 
 <style>
   .heading-accent { color: var(--color-accent); }
 
-  .start-link { font-weight: 700; }
-
   .home-intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-    align-items: start;
-    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .home-intro p:first-child { margin-block-start: 0; }
-  .home-subtitle { color: var(--color-ink); font-weight: 700; }
-  .home-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .home-copy { max-width: 64ch; }
+  .home-copy p { margin: 0; }
+  .home-copy p + p { margin-block-start: var(--space-4); }
 
-  @media (max-width: 58rem) {
-    .home-intro { grid-template-columns: minmax(0, 1fr); }
+  .home-illustration {
+    inline-size: min(100%, 28rem);
+    justify-self: center;
   }
 
-  footer {
+  .foundations-start {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
-    margin-block-start: var(--space-12);
-    padding-block-start: var(--space-4);
-    border-block-start: 1px solid var(--color-border);
-    font-size: var(--text-small);
   }
-
-  footer a { font-weight: 700; }
-  footer a:hover { color: var(--color-accent-dark); }
 </style>

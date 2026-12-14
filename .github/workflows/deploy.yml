@@ -20,6 +20,12 @@ jobs:
       - name: Build Astro site
         uses: withastro/action@v6
 
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check page layouts
+        run: npm run test:layout
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

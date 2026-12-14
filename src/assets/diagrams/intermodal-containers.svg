@@ -2,38 +2,38 @@
   <title id="title">One standard container type carried by ship, train and truck</title>
   <desc id="desc">Three distinct vehicles carry identically sized orange containers.</desc>
   <defs>
-    <g id="container" stroke="#142f46" stroke-width="2.5" stroke-linecap="round">
+    <g id="container" stroke="var(--color-ink)" stroke-width="2.5" stroke-linecap="round">
       <rect width="106" height="45" rx="3" fill="#f2a26d"/>
       <path d="M14 8v29m13-29v29m13-29v29m13-29v29m13-29v29m13-29v29m13-29v29" stroke="#985122"/>
     </g>
   </defs>
-  <g fill="#f6f4ec" stroke="#d7dce1">
+  <g fill="var(--color-paper)" stroke="var(--color-ink)">
     <rect x="1" y="1" width="190" height="186" rx="12"/>
     <rect x="205" y="1" width="190" height="186" rx="12"/>
     <rect x="409" y="1" width="190" height="186" rx="12"/>
   </g>
-  <g stroke="#142f46" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M22 103h14V78h23v25h118l-18 24H41z" fill="#9fbed7"/>
+  <g stroke="var(--color-ink)" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M22 103h14V78h23v25h118l-18 24H41z" fill="var(--color-ink)"/>
     <path d="M41 78v-9h12v9M42 88h11" fill="none"/>
-    <path d="M31 136q9-5 18 0t18 0t18 0t18 0t18 0t18 0t18 0" fill="none" stroke="#0064a6" stroke-linecap="round"/>
+    <path d="M31 136q9-5 18 0t18 0t18 0t18 0t18 0t18 0t18 0" fill="none" stroke="var(--color-accent)" stroke-linecap="round"/>
 
-    <path d="M224 103h29V88h18v15h102v12H224z" fill="#9fbed7"/>
+    <path d="M224 103h29V88h18v15h102v12H224z" fill="var(--color-ink)"/>
     <path d="M223 135h149m-142 5h13m15 0h13m15 0h13m15 0h13m15 0h13" fill="none" stroke-linecap="round"/>
-    <g fill="#142f46">
+    <g fill="var(--color-ink)">
       <circle cx="240" cy="122" r="7"/><circle cx="259" cy="122" r="7"/>
       <circle cx="336" cy="122" r="7"/><circle cx="354" cy="122" r="7"/>
     </g>
 
-    <path d="M427 103h108V76h25l18 21v24H427z" fill="#9fbed7"/>
-    <path d="M543 83h13l11 13h-24z" fill="#edf5fc"/>
-    <g fill="#142f46">
+    <path d="M427 103h108V76h25l18 21v24H427z" fill="var(--color-ink)"/>
+    <path d="M543 83h13l11 13h-24z" fill="var(--color-accent-soft)"/>
+    <g fill="var(--color-ink)">
       <circle cx="446" cy="124" r="8"/><circle cx="467" cy="124" r="8"/><circle cx="560" cy="124" r="8"/>
     </g>
   </g>
   <use href="#container" x="64" y="57"/>
   <use href="#container" x="265" y="57"/>
   <use href="#container" x="427" y="57"/>
-  <g fill="#142f46" font-family="system-ui,sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+  <g fill="var(--color-ink)" font-family="var(--font-diagram)" font-size="21" font-weight="700" text-anchor="middle">
     <text x="96" y="166">Ship</text>
     <text x="300" y="166">Train</text>
     <text x="504" y="166">Truck</text>

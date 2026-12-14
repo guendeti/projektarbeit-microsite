@@ -3,49 +3,49 @@
   <desc id="clean-dependencies-desc">The core contains the input port BookVisitUseCase, the use case BookVisitInteractor and the output port VisitStore. The web adapter CleanVisitController uses the input port. BookVisitInteractor implements the input port and uses the output port. The persistence adapter JpaVisitStore implements the output port and uses OwnerRepository and the JPA entities. Every dependency that crosses the core boundary points into the core.</desc>
   <defs>
     <marker id="clean-dependencies-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#24364a"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
     </marker>
     <marker id="clean-dependencies-hollow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
-      <path d="M1 1 L11 6 L1 11 Z" fill="white" stroke="#24364a" stroke-width="1.2"/>
+      <path d="M1 1 L11 6 L1 11 Z" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="1.2"/>
     </marker>
   </defs>
-  <rect width="1000" height="580" fill="white"/>
-  <g font-family="Arial, sans-serif" fill="#172638">
+  <rect width="1000" height="580" fill="var(--color-surface)"/>
+  <g font-family="var(--font-diagram)" fill="var(--color-ink)">
     <text x="24" y="32" font-size="23" font-weight="bold">Clean variant: dependencies point into the core</text>
 
-    <rect x="25" y="140" width="230" height="80" rx="5" fill="#f0f3f5" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="25" y="140" width="230" height="80" rx="5" fill="var(--diagram-adapter)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="140" y="174" font-size="19" text-anchor="middle" font-weight="bold">CleanVisitController</text>
     <text x="140" y="198" font-size="16" text-anchor="middle">web adapter</text>
 
-    <rect x="300" y="60" width="400" height="345" rx="8" fill="#fbf0d9" stroke="#8a682d" stroke-width="2"/>
+    <rect x="300" y="60" width="400" height="345" rx="8" fill="var(--diagram-core)" stroke="var(--color-ink)" stroke-width="2"/>
     <text x="500" y="86" font-size="18" text-anchor="middle" font-weight="bold">Core, without Spring or JPA</text>
 
-    <rect x="330" y="105" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="105" width="340" height="65" rx="5" fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="500" y="133" font-size="19" text-anchor="middle" font-weight="bold">BookVisitUseCase</text>
     <text x="500" y="155" font-size="15" text-anchor="middle">input port (interface)</text>
 
-    <rect x="330" y="215" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="215" width="340" height="65" rx="5" fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="500" y="243" font-size="19" text-anchor="middle" font-weight="bold">BookVisitInteractor</text>
     <text x="500" y="265" font-size="15" text-anchor="middle">use case with the booking rules</text>
 
-    <rect x="330" y="325" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="330" y="325" width="340" height="65" rx="5" fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="500" y="353" font-size="19" text-anchor="middle" font-weight="bold">VisitStore</text>
     <text x="500" y="375" font-size="15" text-anchor="middle">output port (interface)</text>
 
-    <rect x="745" y="320" width="230" height="75" rx="5" fill="#f0f3f5" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="745" y="320" width="230" height="75" rx="5" fill="var(--diagram-adapter)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="860" y="352" font-size="19" text-anchor="middle" font-weight="bold">JpaVisitStore</text>
     <text x="860" y="376" font-size="16" text-anchor="middle">persistence adapter</text>
 
-    <rect x="745" y="440" width="230" height="70" rx="5" fill="#f7f7f7" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="745" y="440" width="230" height="70" rx="5" fill="var(--color-soft)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="860" y="470" font-size="18" text-anchor="middle">OwnerRepository and</text>
     <text x="860" y="492" font-size="18" text-anchor="middle">JPA entities</text>
 
-    <g fill="none" stroke="#24364a" stroke-width="1.6" marker-end="url(#clean-dependencies-arrow)">
+    <g fill="none" stroke="var(--color-ink)" stroke-width="1.6" marker-end="url(#clean-dependencies-arrow)">
       <path d="M255 170 L330 140"/>
       <path d="M500 280 V325"/>
       <path d="M860 395 V440"/>
     </g>
-    <g fill="none" stroke="#24364a" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#clean-dependencies-hollow)">
+    <g fill="none" stroke="var(--color-ink)" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#clean-dependencies-hollow)">
       <path d="M500 215 V170"/>
       <path d="M745 357 H670"/>
     </g>

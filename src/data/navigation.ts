@@ -16,17 +16,17 @@ export const chapterGroups: ChapterGroup[] = [
   {
     title: 'Foundations',
     slug: 'foundations',
-    description: 'Software architecture describes how software is organised and how its parts work together. These chapters explain how to divide responsibilities, where to draw boundaries and what each part relies on. They also show how the questions change when you look inside one application.',
+    description: 'The Spring PetClinic application helps a veterinary clinic keep track of owners, pets and visits. The recording below shows a receptionist adding a visit for Leo. Both chapters return to that booking to explore how the software behind the form is organised.',
     chapters: [
       {
         slug: 'what-is-software-architecture',
         title: 'What is software architecture?',
-        summary: 'Software architecture describes how software is organised and what its parts depend on. These decisions affect how easy the software is to change, test and extend.',
+        summary: 'Start with a booking rule and see what happens when it has to work in more than one place. The example shows how to spot responsibilities, boundaries and dependencies in everyday code.',
       },
       {
         slug: 'system-vs-application-architecture',
         title: 'System vs. application architecture',
-        summary: 'System architecture looks at how applications and data stores work together. Application architecture looks at how responsibilities and dependencies are organised inside one application. The same system can be described from both perspectives.',
+        summary: 'Look at the same booking from two perspectives. See how to tell when a change affects what the clinic deploys and when it affects the way the application’s code is organised.',
       },
     ],
   },

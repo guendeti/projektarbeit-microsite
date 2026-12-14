@@ -29,8 +29,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <div class="page-layout">
       <Sidebar />
       <main id="main-content" tabindex="-1">
-        <h1 class:list={{ 'page-title--prominent': prominentTitle }}><slot name="heading">{title}</slot></h1>
-        <slot />
+        <div class="page-content">
+          <h1 class:list={{ 'page-title--prominent': prominentTitle }}><slot name="heading">{title}</slot></h1>
+          <slot />
+        </div>
       </main>
     </div>
   </body>
@@ -47,9 +49,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
   main {
     min-width: 0;
-    max-width: var(--measure);
     padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3.5rem);
   }
+
+  .page-content { max-inline-size: var(--content-width); }
 
   @media (max-width: 56rem) {
     .page-layout {

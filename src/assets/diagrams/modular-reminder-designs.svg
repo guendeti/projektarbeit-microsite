@@ -3,12 +3,12 @@
   <desc id="desc">In the first design, the reminder fetches an owner record and reads its contact fields. In the second, it calls a contact lookup and the owner module retrieves the details from its own storage.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#42566b"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
     </marker>
   </defs>
-  <rect width="860" height="306" fill="white"/>
-  <g font-family="Arial, sans-serif" fill="#172638">
-    <g fill="#fbfcfd" stroke="#94a4b6">
+  <rect width="860" height="306" fill="var(--color-surface)"/>
+  <g font-family="var(--font-diagram)" fill="var(--color-ink)">
+    <g fill="var(--color-soft)" stroke="var(--color-ink)">
       <rect x="12" y="12" width="410" height="282" rx="6"/>
       <rect x="438" y="12" width="410" height="282" rx="6"/>
     </g>
@@ -17,11 +17,11 @@
       <text x="643" y="46" text-anchor="middle">Ask for contact details</text>
     </g>
 
-    <g fill="#eaf1f8" stroke="#42566b">
+    <g fill="var(--color-accent-soft)" stroke="var(--color-ink)">
       <rect x="61" y="64" width="312" height="63" rx="4"/>
       <rect x="487" y="64" width="312" height="63" rx="4"/>
     </g>
-    <g fill="#f6f4ec" stroke="#42566b">
+    <g fill="var(--color-paper)" stroke="var(--color-ink)">
       <rect x="61" y="186" width="312" height="63" rx="4"/>
       <rect x="487" y="186" width="312" height="63" rx="4"/>
     </g>
@@ -35,11 +35,11 @@
       <text x="643" y="212" font-weight="bold">Owner module</text>
       <text x="643" y="233">Finds and returns the contact details</text>
     </g>
-    <g fill="none" stroke="#42566b" stroke-width="1.6" marker-end="url(#arrow)">
+    <g fill="none" stroke="var(--color-ink)" stroke-width="1.6" marker-end="url(#arrow)">
       <path d="M217 127 V186"/>
       <path d="M643 127 V186"/>
     </g>
-    <g font-size="15" fill="#35495e">
+    <g font-size="15">
       <text x="228" y="161">Load owner</text>
       <text x="654" y="161">Look up contacts</text>
       <text x="217" y="275" text-anchor="middle">The reminder knows the record structure.</text>

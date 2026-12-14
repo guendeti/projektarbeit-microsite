@@ -27,6 +27,7 @@
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-heading: 'Bricolage Grotesque', var(--font-body);
   --font-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-diagram: Arial, sans-serif;
   --text-body: 1.125rem;
   --text-small: 1rem;
   --text-control: 1.0625rem;
@@ -36,39 +37,30 @@
   --text-section: clamp(1.625rem, 1.4rem + 0.5vw, 1.875rem);
   --text-subsection: 1.3rem;
   --line-body: 1.55;
-  --measure: 64rem;
+  --content-width: 74ch;
 
   --color-page: #fff;
   --color-surface: #fff;
   --color-paper: #f6f4ec;
-  --color-ink: #142f46;
-  --color-text: #212b2e;
-  --color-text-muted: #45585d;
+  --color-ink: #000000;
+  --color-text: var(--color-ink);
   --color-accent: #0064a6;
   --color-on-accent: #fff;
   --color-accent-dark: #004e84;
   --color-accent-soft: #edf5fc;
-  --color-accent-highlight: #d2e8fa;
-  --color-accent-border: #9fbed7;
-  --color-honey: #ffb930;
-  --color-success-soft: #edf5ef;
-  --color-warning-soft: #fff2d9;
-  --color-error-soft: #faece7;
-
-  --diagram-owners: #e1f1eb;
-  --diagram-owners-edge: #346b5c;
-  --diagram-visits: #fae8d9;
-  --diagram-visits-edge: #8c4b2d;
-  --diagram-vets: #eee6f5;
-  --diagram-vets-edge: #705582;
-  --diagram-core: #fbf0d9;
-  --diagram-core-edge: #8a682d;
-  --diagram-application: #e7f0ec;
-  --diagram-adapter: #f0f3f5;
-  --color-border: #d7dce1;
-  --color-control-border: #657585;
   --color-soft: #f4f5f6;
-  --content-border: 1px solid #525252;
+
+  --diagram-owners: var(--color-paper);
+  --diagram-visits: var(--color-accent-soft);
+  --diagram-vets: var(--color-soft);
+  --diagram-core: var(--color-paper);
+  --diagram-application: var(--color-accent-soft);
+  --diagram-adapter: var(--color-soft);
+  --frame-width: 1px;
+  --content-border: var(--frame-width) solid var(--color-ink);
+  --callout-border: 3px solid var(--color-accent);
+  --card-link-border: var(--frame-width) solid color-mix(in srgb, var(--color-accent-dark) 25%, var(--color-surface));
+  --control-height: 2.75rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

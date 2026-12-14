@@ -39,8 +39,8 @@ In our proposed design, each team's pages are reached through a shared API gatew
 </ol>
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Microservices diagram">
-<img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Microservices diagram">
+<img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." />
 </div>
 <figcaption>Proposed design for Spring PetClinic. Each dashed frame shows what one team owns. Arrows show requests and database access at runtime. The service split is an example developed for this chapter. <sup><a href="#ref-2">[2]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
 </figure>
@@ -67,24 +67,24 @@ In our proposed split, Visits still needs to answer the same question. The simul
 
 <figure class="chapter-fun-fact" aria-label="A fictional conversation about an Owners timeout">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <figcaption class="chapter-speech-bubble framed-card">
+  <figcaption class="chapter-speech-bubble surface surface-paper">
     <p><strong>Mara</strong><br />“The form is valid. Can I still book the visit if Owners doesn't reply?”</p>
   </figcaption>
 </figure>
 
-<section class="interaction booking-scenario" data-booking-scenario="microservices" data-scenario-fallback="ownership-lookup-results" aria-labelledby="ownership-lookup-title" hidden>
+<section class="interaction booking-scenario surface" data-booking-scenario="microservices" data-scenario-fallback="ownership-lookup-results" aria-labelledby="ownership-lookup-title" hidden>
   <h3 id="ownership-lookup-title">What happens when Visits checks ownership?</h3>
   <p>Choose what happens to the lookup. The booking form and the selected owner and pet stay the same.</p>
   <div class="interaction-controls" role="group" aria-label="Result of the Owners lookup">
-    <button type="button" data-scenario="found" aria-pressed="true">200 OK</button>
-    <button type="button" data-scenario="notFound" aria-pressed="false">404 Not Found</button>
-    <button type="button" data-scenario="timeout" aria-pressed="false">Timeout</button>
+    <button type="button" class="choice-control" data-scenario="found" aria-pressed="true">200 OK</button>
+    <button type="button" class="choice-control" data-scenario="notFound" aria-pressed="false">404 Not Found</button>
+    <button type="button" class="choice-control" data-scenario="timeout" aria-pressed="false">Timeout</button>
   </div>
   <div class="interaction-result" role="status" aria-atomic="true">
     <ol class="booking-scenario-track" aria-label="Booking request path">
-      <li><strong>Visits</strong><span>Asks Owners about pet 7 and owner 42.</span></li>
-      <li><strong>Owners</strong><span data-field="lookup"></span></li>
-      <li><strong data-field="outcome"></strong><span data-field="message"></span></li>
+      <li class="surface"><strong>Visits</strong><span>Asks Owners about pet 7 and owner 42.</span></li>
+      <li class="surface"><strong>Owners</strong><span data-field="lookup"></span></li>
+      <li class="surface"><strong data-field="outcome"></strong><span data-field="message"></span></li>
     </ol>
   </div>
 </section>
@@ -120,7 +120,7 @@ The clinic also has a choice about how much booking should depend on Owners bein
 
 The [chapter on Self-contained Systems](../scs-and-isa/) explores the second option. Owners publishes changes and Visits updates its local copy as those changes arrive. If ownership stops changing and all updates are applied correctly, the copies agree. This is **eventual consistency**. Keeping an owner ID on a historical visit serves a different purpose. It records which owner the visit was booked for. <sup><a href="#ref-1">[1]</a></sup>
 
-[Return to the walkthrough to change the date rule](../../demo/#inside-the-application).
+[See how Clean and Onion handle a change to the date rule](../architecture-comparison/#where-would-you-change-the-booking-rule).
 
 ## Combining data for the owner page
 
@@ -128,7 +128,7 @@ Suppose a receptionist opens an owner's page to check a pet's last visit. In our
 
 <aside class="chapter-fun-fact" aria-labelledby="breaking-things-on-purpose">
   <img src="../../clinic/dog.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card">
+  <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="breaking-things-on-purpose">Breaking things on purpose</strong><br />
     Netflix developed Chaos Monkey, a tool that deliberately terminates running instances. Introducing failures on purpose lets the team check whether its systems can keep working when an instance goes away. <sup><a href="#ref-6">[6]</a></sup></p>
   </div>

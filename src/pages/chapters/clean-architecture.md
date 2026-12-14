@@ -15,7 +15,7 @@ The booking code defines the storage operations it needs. A database adapter imp
 Read the diagram from the centre outward. **Entities** hold business rules that can apply across applications. **Use cases** carry out tasks in a particular application, such as booking a visit. **Interface adapters** translate between the use case and a particular way of entering, displaying or storing data. **Frameworks and drivers** include the web framework, the database and the code that connects these tools to the application. <sup><a href="#ref-1">[1]</a></sup>
 
 <figure class="architecture-figure">
-  <div class="diagram-scroll" tabindex="0" role="region" aria-label="Clean Architecture layers and inward source dependencies">
+  <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Clean Architecture layers and inward source dependencies">
     <img src="../../diagrams/clean-architecture-layers.svg" width="800" height="555" alt="Four concentric circles. Frameworks and drivers surround interface adapters, use cases and entities. Source dependency arrows point inward toward business rules." />
   </div>
   <figcaption>The responsibility areas of Clean Architecture. Arrows show the permitted direction of source code dependencies. Own diagram based on the original description. <sup><a href="#ref-1">[1]</a></sup></figcaption>
@@ -32,26 +32,26 @@ In the official application, the controller checks the date and saves an updated
 Suppose we want to change how visits are stored. Which part of the booking code would need to change? Follow the call to the JPA adapter, then look at which types the booking code actually names.
 
 <div data-clean-booking-views>
-  <section class="interaction clean-visit" data-clean-visit aria-labelledby="clean-visit-title" data-view="runtime" hidden>
+  <section class="interaction clean-visit surface" data-clean-visit aria-labelledby="clean-visit-title" data-view="runtime" hidden>
     <h3 id="clean-visit-title">One booking, two views</h3>
     <p>Suppose the receptionist books a visit for tomorrow. Follow the call that saves the visit, then compare it with what each class needs to know in the source code.</p>
     <div class="interaction-controls" role="group" aria-label="Diagram view">
-      <button type="button" data-show-view="runtime" aria-pressed="true">Runtime call</button>
-      <button type="button" data-show-view="dependency" aria-pressed="false">Source dependencies</button>
+      <button type="button" class="choice-control" data-show-view="runtime" aria-pressed="true">Runtime call</button>
+      <button type="button" class="choice-control" data-show-view="dependency" aria-pressed="false">Source dependencies</button>
     </div>
     <div class="clean-visit-graph" aria-hidden="true">
-      <div class="clean-visit-core">
+      <div class="clean-visit-core surface surface-paper">
         <span class="clean-visit-region">Booking core</span>
         <div class="clean-visit-core-flow">
-          <code class="clean-visit-node">BookVisitInteractor</code>
+          <code class="clean-visit-node surface">BookVisitInteractor</code>
           <span class="clean-visit-edge"><span data-core-relation>calls through</span></span>
-          <code class="clean-visit-node">VisitStore</code>
+          <code class="clean-visit-node surface">VisitStore</code>
         </div>
       </div>
       <span class="clean-visit-edge clean-visit-crossing"><span data-boundary-relation>dispatches to</span></span>
-      <div class="clean-visit-adapter">
+      <div class="clean-visit-adapter surface surface-neutral">
         <span class="clean-visit-region">Persistence adapter</span>
-        <code class="clean-visit-node">JpaVisitStore</code>
+        <code class="clean-visit-node surface">JpaVisitStore</code>
       </div>
     </div>
     <div class="interaction-result" role="status">
@@ -65,10 +65,10 @@ Suppose we want to change how visits are stored. Which part of the booking code 
       </div>
     </div>
   </section>
-  <details class="architecture-detail" data-clean-details open>
-    <summary>View the full dependency diagram</summary>
+  <details class="architecture-detail surface surface-paper" data-clean-details open>
+    <summary class="disclosure-control">View the full dependency diagram</summary>
     <figure class="architecture-figure" id="clean-visit-fallback">
-      <div class="diagram-scroll" tabindex="0" role="region" aria-label="Source dependencies in the Clean booking variant">
+      <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Source dependencies in the Clean booking variant">
         <img src="../../diagrams/clean-dependencies.svg" width="1000" height="580" alt="CleanVisitController uses the input port BookVisitUseCase. BookVisitInteractor implements it and uses the output port VisitStore. JpaVisitStore implements VisitStore and uses OwnerRepository and the JPA entities. All dependencies that cross the core boundary point into it." />
       </div>
       <figcaption>Source code dependencies in our Clean variant. Every arrow that crosses the boundary of the core points into it.</figcaption>
@@ -103,7 +103,7 @@ When the use case asks whether the pet belongs to the owner, it receives a boole
 
 <figure class="chapter-fun-fact" aria-label="A fictional conversation about visit dates">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <figcaption class="chapter-speech-bubble framed-card">
+  <figcaption class="chapter-speech-bubble surface surface-paper">
     <p><strong>Dr. Helen Leary</strong><br />“Suppose we only take bookings from the day after tomorrow. Where would we change that rule?”</p>
   </figcaption>
 </figure>
@@ -137,7 +137,7 @@ public class BookVisitInteractor implements BookVisitUseCase {
 
 For a missing, current or past date, `InvalidVisitDateException` returns control to the caller. In the web flow, the controller still loads the owner and pet when it shows the form again. For a future date, only a positive ownership check reaches `addVisit`.
 
-<aside class="chapter-note" aria-label="Booking detail">
+<aside class="chapter-note callout" aria-label="Booking detail">
   <p><strong>From the booking desk.</strong> In the original PetClinic, a <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/Visit.java#L47-L52">new <code>Visit</code></a> starts with tomorrow's date. The date suggested by the form and the rule that accepts a submitted date are two decisions. For Helen's example, the Clean interactor is where we would change the rule. We would also check what date the form suggests.</p>
 </aside>
 
@@ -166,8 +166,8 @@ In our test, an in-memory store knows that pet 7 belongs to owner 1. Booking tha
 
 For a small clinic with one form, the [layered service](../layered-architecture/) already gives a second caller a way to reuse the date rule. What the extra interfaces buy here is independence from the storage model. If the clinic changes how visits are stored, the interactor can stay the same as long as the new store honours the same contract. The team still has to implement and wire that store and account for any changes to the data or the pages that read it.
 
-<details class="architecture-detail">
-  <summary>How could a test catch a dependency pointing outwards?</summary>
+<details class="architecture-detail surface surface-paper">
+  <summary class="disclosure-control">How could a test catch a dependency pointing outwards?</summary>
   <p>Imagine changing <code>VisitStore</code> to return a Spring Data <code>Page</code>. A booking test might still pass, but the core would now need Spring Data. The ArchUnit rule in the local fork's <code>CleanArchitectureTests</code> checks the compiled core for references to <code>org.springframework.data</code> and <code>jakarta.persistence</code>, including their subpackages. A passing test only rules out these direct dependencies.</p>
 </details>
 

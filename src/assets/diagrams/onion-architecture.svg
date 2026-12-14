@@ -3,24 +3,24 @@
   <desc id="desc">The domain is in the centre, surrounded by the application and then web, infrastructure and tests. The controller uses VisitBookingService. The service uses the domain model and its repository interface. The JPA adapter implements the interface. PetOwnerTests exercises the domain directly.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#24364a"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
     </marker>
   </defs>
-  <rect width="760" height="565" fill="white"/>
-  <g stroke="#42566b" stroke-width="1.5">
-    <ellipse cx="380" cy="281" rx="355" ry="257" fill="#f0f3f5"/>
-    <ellipse id="application-view" cx="380" cy="281" rx="270" ry="177" fill="#e7f0ec"/>
-    <ellipse id="domain-view" cx="380" cy="281" rx="173" ry="101" fill="#fbf0d9"/>
+  <rect width="760" height="565" fill="var(--color-surface)"/>
+  <g stroke="var(--color-ink)" stroke-width="1.5">
+    <ellipse cx="380" cy="281" rx="355" ry="257" fill="var(--diagram-adapter)"/>
+    <ellipse id="application-view" cx="380" cy="281" rx="270" ry="177" fill="var(--diagram-application)"/>
+    <ellipse id="domain-view" cx="380" cy="281" rx="173" ry="101" fill="var(--diagram-core)"/>
   </g>
 
-  <g fill="none" stroke="#24364a" stroke-width="2" marker-end="url(#arrow)">
+  <g fill="none" stroke="var(--color-ink)" stroke-width="2" marker-end="url(#arrow)">
     <path d="M380 84 V143"/>
     <path d="M380 170 V223"/>
     <path d="M380 480 V346"/>
     <path d="M147 408 V261 Q147 244 164 244 H327"/>
   </g>
 
-  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#172638" font-size="17">
+  <g font-family="var(--font-diagram)" text-anchor="middle" fill="var(--color-ink)" font-size="17">
     <text x="380" y="55" font-weight="bold">Web, infrastructure and tests</text>
     <text x="380" y="77">OnionVisitController</text>
     <text x="464" y="145" font-weight="bold">Application</text>

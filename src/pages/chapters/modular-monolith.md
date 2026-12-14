@@ -15,8 +15,8 @@ A modular monolith is organised into modules that run and ship as one applicatio
 To see what a change in storage would mean for our reminder, let's trace how it gets the owner's contact details. In both designs the reminder needs the same information. The difference is which part of the application needs to know where to find it.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Two reminder designs. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/modular-reminder-designs.svg" alt="Two possible reminder designs. On the left, the reminder gets an owner record and reads its contact fields. On the right, the reminder asks the owner module for contact details, and the owner module reads them from storage." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Two reminder designs. Scroll horizontally to see the complete figure.">
+<img src="../../diagrams/modular-reminder-designs.svg" alt="Two possible reminder designs. On the left, the reminder gets an owner record and reads its contact fields. On the right, the reminder asks the owner module for contact details, and the owner module reads them from storage." />
 </div>
 <figcaption>Two possible designs for the same reminder feature.</figcaption>
 </figure>
@@ -27,7 +27,7 @@ From the owner module's point of view, the lookup is part of its **provided inte
 
 <aside class="chapter-fun-fact" aria-label="Modular monolith analogy">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card bento-note">
+  <div class="chapter-speech-bubble surface surface-paper bento-note">
     <span class="bento-box" aria-hidden="true"><span></span><span></span></span>
     <p>Think of a lunchbox with separate compartments. Each compartment holds a different type of food, but everything is carried in one box. A modular monolith works the same way: the code is organised into separate modules, but they are all deployed together as one application.</p>
   </div>
@@ -40,8 +40,8 @@ With that example in mind, let's look at how the [original Spring PetClinic](../
 Read each arrow in the diagram as “uses code from”. All four packages run in the same application.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/modular-structure.svg" alt="Four packages in the original Spring PetClinic. Arrows from owner and vet point to model. There are no imports between owner and vet, or between system and the other three packages." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
+<img src="../../diagrams/modular-structure.svg" alt="Four packages in the original Spring PetClinic. Arrows from owner and vet point to model. There are no imports between owner and vet, or between system and the other three packages." />
 </div>
 <figcaption>Imports between the four packages directly below the main application package. Each arrow points to the package whose code is used. Own diagram based on the original Spring PetClinic code. <sup><a href="#ref-3">[3]</a></sup></figcaption>
 </figure>
@@ -56,7 +56,7 @@ Back in our clinic example, the team can change how it stores contact details an
 
 <aside class="chapter-fun-fact" aria-labelledby="shopify-monolith-example">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card">
+  <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="shopify-monolith-example">A real-world example: Shopify</strong><br />
     Shopify invested in clearer module boundaries within its Rails monolith. Its engineering team developed Packwerk to detect unwanted static references between packages and flag them during code review. <sup><a href="#ref-5">[5]</a></sup></p>
   </div>

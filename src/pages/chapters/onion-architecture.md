@@ -16,14 +16,14 @@ Start in the centre of the diagram. The **domain model** represents the business
 
 <aside class="chapter-fun-fact" aria-labelledby="chopping-the-onion">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card">
+  <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="chopping-the-onion">Chopping the Onion</strong><br />
       Cut an onion in half and you can see its layers around the centre. In Onion Architecture, the domain model sits at the centre, and source code dependencies point inward.</p>
   </div>
 </aside>
 
 <figure class="architecture-figure">
-  <div class="diagram-scroll" id="onion-build-views" tabindex="0" role="region" aria-label="Complete Onion Architecture diagram">
+  <div class="diagram-scroll surface" id="onion-build-views" tabindex="0" role="region" aria-label="Complete Onion Architecture diagram">
     <img src="../../diagrams/onion-architecture.svg" width="760" height="565" alt="PetOwner and its repository interface are in the centre. The application service uses the domain, the controller uses the service, the JPA adapter implements the repository interface, and the tests exercise the domain directly." />
   </div>
   <figcaption>Source code dependencies in our booking variant. Follow the arrows from the controller, storage adapter and tests towards the domain.</figcaption>

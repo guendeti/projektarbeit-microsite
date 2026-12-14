@@ -8,7 +8,7 @@ const architectureSuffix = ' architecture';
     {siteName}
   </a>
   <details class="chapter-menu">
-    <summary>Chapters</summary>
+    <summary class="menu-control">Chapters</summary>
     <nav id="site-navigation" aria-label="Site navigation">
       {chapterGroups.map(group => (
         <section>
@@ -148,7 +148,7 @@ const architectureSuffix = ' architecture';
       inset-block-end: var(--space-1);
       inline-size: var(--space-6);
       block-size: 2px;
-      background: var(--color-honey);
+      background: var(--color-on-accent);
     }
   }
 
@@ -166,17 +166,6 @@ const architectureSuffix = ' architecture';
   }
 
   :is(a, summary):focus-visible { outline-color: var(--color-on-accent); }
-
-  summary {
-    width: fit-content;
-    min-block-size: 2.75rem;
-    box-sizing: border-box;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid currentColor;
-    border-radius: var(--radius);
-    font-weight: 700;
-    cursor: pointer;
-  }
 
   .chapter-menu[data-desktop] > summary { display: none; }
 
@@ -196,7 +185,7 @@ const architectureSuffix = ' architecture';
     .site-name {
       display: grid;
       align-content: center;
-      min-block-size: 2.75rem;
+      min-block-size: var(--control-height);
       margin: 0;
       padding: 0 7rem 0 0;
       font-size: var(--text-control);

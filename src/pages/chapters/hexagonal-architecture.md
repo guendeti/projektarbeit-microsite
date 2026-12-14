@@ -18,7 +18,7 @@ The hexagon gives us room to draw several interactions around one application. I
 
 <aside class="chapter-fun-fact" aria-labelledby="why-a-hexagon">
 <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-<div class="chapter-speech-bubble framed-card">
+<div class="chapter-speech-bubble surface surface-paper">
 
 <strong id="why-a-hexagon">Why a hexagon?</strong> Honeybees build hexagonal cells that fit together without gaps. When tiling a plane with equal-area cells, a regular hexagonal grid minimises the boundary length per cell. <sup><a href="#ref-3">[3]</a></sup>
 
@@ -36,8 +36,8 @@ We use the same booking code as in the [Clean Architecture chapter](../clean-arc
 Start with the top row of the diagram. The web controller asks the application to book a visit, and the interactor uses the JPA adapter to store it. Now follow the bottom row. A test makes the same request, this time with an in-memory store.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Ports and adapters diagram">
-<img src="../../diagrams/hexagonal-ports.svg" width="1000" height="600" alt="A hexagon contains the application. On the left, the web controller and a test drive the port BookVisitUseCase. On the right, a JPA adapter and an in-memory adapter implement the port VisitStore." style="max-width:100%;height:auto" />
+<div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Ports and adapters diagram">
+<img src="../../diagrams/hexagonal-ports.svg" width="1000" height="600" alt="A hexagon contains the application. On the left, the web controller and a test drive the port BookVisitUseCase. On the right, a JPA adapter and an in-memory adapter implement the port VisitStore." />
 </div>
 <figcaption>Two ways to run the same booking in our working copy. Solid arrows show which port the callers use. Dashed arrows point from each storage adapter to the interface it implements. <a href="../../diagrams/hexagonal-ports.svg">Open the full diagram</a>.</figcaption>
 </figure>

@@ -36,7 +36,7 @@ The nine ISA principles below use *must* for requirements and *should* where the
 
 <aside class="chapter-fun-fact" aria-labelledby="standardise-the-boundary">
   <img src="../../clinic/bird.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble framed-card">
+  <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="standardise-the-boundary">Standardise the boundary, not the inside</strong><br />
     A shipping container can travel by ship, train and truck because these transport systems agree on common standards. <sup><a href="#ref-2">[2]</a></sup></p>
     <p>Similarly, independently developed software systems can agree on shared interfaces without having to follow the same internal architecture. <sup><a href="#ref-1">[1]</a></sup></p>

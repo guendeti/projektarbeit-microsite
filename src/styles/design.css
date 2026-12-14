@@ -1,0 +1,125 @@
+/* Shared appearance for the same kind of element on every page. */
+.surface {
+  --surface-fill: var(--color-surface);
+  border: var(--content-border);
+  border-radius: var(--radius);
+  background: var(--surface-fill);
+}
+
+.surface-paper { --surface-fill: var(--color-paper); }
+.surface-neutral { --surface-fill: var(--color-soft); }
+.surface-accent { --surface-fill: var(--color-accent-soft); }
+
+.callout,
+.chapter #tldr,
+.chapter #tldr + p {
+  background: var(--color-paper);
+  border-inline-start: var(--callout-border);
+}
+
+:where(button, summary, .navigation-action, .card-link, .quiet-link, .choice-control) {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.navigation-action,
+.choice-control {
+  box-sizing: border-box;
+  min-block-size: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--text-control);
+}
+
+.navigation-action {
+  display: block;
+  border: 2px solid var(--color-accent-dark);
+  box-shadow: 0 3px 0 var(--color-accent-dark);
+  color: var(--color-accent-dark);
+  text-decoration: none;
+}
+
+.navigation-action:hover,
+.choice-control:hover { background: var(--color-accent-soft); }
+
+.navigation-action:active { box-shadow: 0 1px 0 var(--color-accent-dark); }
+
+.navigation-end { margin-block-start: var(--space-12); }
+
+.card-link,
+.quiet-link {
+  align-items: center;
+  min-block-size: var(--control-height);
+  color: var(--color-accent-dark);
+  font-size: var(--text-small);
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.card-link {
+  display: grid;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border: var(--card-link-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.quiet-link {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.card-link:is(:hover, :focus-visible),
+.quiet-link:is(:hover, :focus-visible),
+.linked-surface a:is(:hover, :focus-visible),
+.disclosure-control:is(:hover, :focus-visible),
+.plain-control:hover {
+  text-decoration: underline;
+}
+
+.linked-surface { position: relative; }
+.linked-surface a { color: var(--color-accent-dark); text-decoration: none; }
+.linked-surface a::after { content: ''; position: absolute; inset: 0; }
+.linked-surface:is(:hover, :focus-within) { background: var(--color-accent-soft); }
+.linked-surface:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.choice-control {
+  border: var(--content-border);
+  color: var(--color-ink);
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.choice-control[aria-pressed='true'] {
+  border-color: var(--color-accent-dark);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent);
+}
+
+.disclosure-control {
+  color: var(--color-accent-dark);
+  cursor: pointer;
+}
+
+.menu-control {
+  inline-size: fit-content;
+  min-block-size: var(--control-height);
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: var(--frame-width) solid currentColor;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.plain-control {
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--text-small);
+  line-height: inherit;
+  cursor: pointer;
+}

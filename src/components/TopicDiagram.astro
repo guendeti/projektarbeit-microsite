@@ -67,9 +67,9 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
     background: var(--diagram-fill);
   }
 
-  [data-team="Owners"] { --diagram-fill: var(--diagram-owners); --diagram-edge: var(--diagram-owners-edge); }
-  [data-team="Visits"] { --diagram-fill: var(--diagram-visits); --diagram-edge: var(--diagram-visits-edge); }
-  [data-team="Vets"] { --diagram-fill: var(--diagram-vets); --diagram-edge: var(--diagram-vets-edge); }
+  [data-team="Owners"] { --diagram-fill: var(--diagram-owners); }
+  [data-team="Visits"] { --diagram-fill: var(--diagram-visits); }
+  [data-team="Vets"] { --diagram-fill: var(--diagram-vets); }
 
   .monolith .boundary,
   .modular .boundary,
@@ -110,7 +110,7 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   .diagram.scs .boundary span { border: 0; background: transparent; padding-block: 1px; }
 
   .diagram-caption {
-    color: var(--color-text-muted);
+    color: var(--color-text);
     font-size: var(--text-small);
     text-align: center;
   }
@@ -138,7 +138,7 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   }
 
   .rings::before { inline-size: 93%; background: var(--diagram-fill); }
-  .rings::after { inline-size: 40%; background: var(--diagram-core); border: 1px solid var(--diagram-core-edge); }
+  .rings::after { inline-size: 40%; background: var(--diagram-core); border: var(--content-border); }
 
   .inward {
     z-index: 1;

@@ -9,9 +9,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test:layout": "playwright test",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
   }
 }
