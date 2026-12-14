@@ -3,7 +3,7 @@ import { base, chapterGroups } from '../data/navigation';
 
 export const GET: APIRoute = ({ site }) => {
   const chapters = chapterGroups.flatMap(group => group.chapters);
-  const paths = ['/', '/about/', ...chapterGroups.map(group => `/topics/${group.slug}/`),
+  const paths = ['/', '/about/', '/demo/', ...chapterGroups.map(group => `/topics/${group.slug}/`),
     ...chapters.map(chapter => `/chapters/${chapter.slug}/`)];
   const entries = paths.map(path => {
     const url = new URL(`${base}${path}`, site);

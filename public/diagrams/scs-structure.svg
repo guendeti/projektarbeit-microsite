@@ -4,19 +4,21 @@
 <rect width="1120" height="350" fill="white"/>
 <g font-family="Arial, sans-serif" fill="#172638">
 <text x="24" y="32" font-size="22" text-anchor="start" font-weight="bold">Each SCS owns its interface, logic and data</text>
-<rect x="20" y="70" width="300" height="215" rx="5" fill="#edf5ef" stroke="#42566b" stroke-width="1.5"/>
+<rect x="20" y="70" width="300" height="215" rx="5" fill="#e1f1eb" stroke="#346b5c" stroke-width="1.5"/>
 <text x="170.0" y="123" font-size="18" font-weight="bold" text-anchor="middle">Owners</text>
-<text x="170.0" y="211.0" font-size="16" text-anchor="middle">Owner and pet pages</text>
-<text x="170.0" y="235.0" font-size="16" text-anchor="middle">Manages owner and pet records</text>
-<rect x="410" y="70" width="300" height="215" rx="5" fill="#edf5ef" stroke="#42566b" stroke-width="1.5"/>
+<text x="44" y="177" font-size="16"><tspan font-weight="bold">UI</tspan> · Owner and pet pages</text>
+<text x="44" y="211" font-size="16"><tspan font-weight="bold">Logic</tspan> · Manages ownership</text>
+<text x="44" y="245" font-size="16"><tspan font-weight="bold">Data</tspan> · Owner and pet records</text>
+<rect x="410" y="70" width="300" height="215" rx="5" fill="#fae8d9" stroke="#8c4b2d" stroke-width="1.5"/>
 <text x="560.0" y="123" font-size="18" font-weight="bold" text-anchor="middle">Visits</text>
-<text x="560.0" y="199.0" font-size="16" text-anchor="middle">Booking form and rules</text>
-<text x="560.0" y="223.0" font-size="16" text-anchor="middle">Saves visit records</text>
-<text x="560.0" y="247.0" font-size="16" text-anchor="middle">Checks its local copy of pet details</text>
-<rect x="800" y="70" width="300" height="215" rx="5" fill="#edf5ef" stroke="#42566b" stroke-width="1.5"/>
+<text x="434" y="177" font-size="16"><tspan font-weight="bold">UI</tspan> · Booking form</text>
+<text x="434" y="211" font-size="16"><tspan font-weight="bold">Logic</tspan> · Checks local pet details</text>
+<text x="434" y="245" font-size="16"><tspan font-weight="bold">Data</tspan> · Visits and a local pet copy</text>
+<rect x="800" y="70" width="300" height="215" rx="5" fill="#eee6f5" stroke="#705582" stroke-width="1.5"/>
 <text x="950.0" y="123" font-size="18" font-weight="bold" text-anchor="middle">Vets</text>
-<text x="950.0" y="211.0" font-size="16" text-anchor="middle">Vet directory pages</text>
-<text x="950.0" y="235.0" font-size="16" text-anchor="middle">Manages vet records</text>
+<text x="824" y="177" font-size="16"><tspan font-weight="bold">UI</tspan> · Vet directory pages</text>
+<text x="824" y="211" font-size="16"><tspan font-weight="bold">Logic</tspan> · Manages vet profiles</text>
+<text x="824" y="245" font-size="16"><tspan font-weight="bold">Data</tspan> · Vet records</text>
 <path d="M320 160 H410" fill="none" stroke="#24364a" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="365" y="146" font-size="14" text-anchor="middle">Add Visit link</text>
 <path d="M320 255 H410" fill="none" stroke="#24364a" stroke-width="1.6" marker-end="url(#arrow)" stroke-dasharray="7 5"/>

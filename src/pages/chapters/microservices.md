@@ -18,21 +18,31 @@ In the [modular monolith](../modular-monolith/), modules have clear boundaries i
 
 A common way to draw service boundaries is to look at what people need to do. In the official Spring PetClinic, the `owner` package already groups owners, pets and visits, while the `vet` package contains the vet directory. <sup><a href="#ref-2">[2]</a></sup> Suppose the clinic now has a team that looks after booking and regularly changes the form and the rules behind it. That gives us a reason to consider moving visits into their own service.
 
+<div class="table-scroll">
+
 | In our proposed design | What the team looks after |
 | --- | --- |
 | Owners | Owner and pet records, including which pets belong to each owner, and the pages that show them |
 | Visits | The booking form, visit records and the visit history shown on the owner page |
 | Vets | Vet profiles, their specialties and the directory where receptionists look them up |
 
+</div>
+
 Here each team owns its pages, its service and its data, and runs its service in production. Giving the Visits team the booking form means it can add the duration field without waiting for another team to update the page. Each service controls access to the records it owns. The services could use separate databases or share a database server with private schemas. In either setup, Visits asks Owners for pet information through its API. <sup><a href="#ref-1">[1]</a></sup>
 
 In our proposed design, each team's pages are reached through a shared API gateway. Follow the arrows from the browser. Looking up a vet takes one call from the gateway to Vets. Booking a visit adds a call from Visits to Owners.
 
+<ol class="compact-booking-path">
+  <li>The browser sends the booking through the gateway to <strong>Visits</strong>.</li>
+  <li><strong>Visits</strong> waits for <strong>Owners</strong> to verify the owner and pet.</li>
+  <li>After a match, <strong>Visits</strong> saves the booking in its own database.</li>
+</ol>
+
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
+<div class="diagram-scroll" tabindex="0" role="region" aria-label="Microservices diagram">
 <img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." style="max-width:100%;height:auto" />
 </div>
-<figcaption>Proposed design for Spring PetClinic. Each dashed frame shows what one team owns. Arrows show requests and database access at runtime. The service split is an example developed for this chapter. <sup><a href="#ref-2">[2]</a></sup></figcaption>
+<figcaption>Proposed design for Spring PetClinic. Each dashed frame shows what one team owns. Arrows show requests and database access at runtime. The service split is an example developed for this chapter. <sup><a href="#ref-2">[2]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
 </figure>
 
 The **API gateway** gives the browser one address and forwards each request to the right service. For example, requests under `/visits` go to Visits. <sup><a href="#ref-3">[3]</a></sup>
@@ -41,7 +51,7 @@ The **API gateway** gives the browser one address and forwards each request to t
 
 In the official application, the controller first loads the owner. It then looks for the selected pet among that owner's pets. This matters because finding a pet somewhere in the clinic would answer a different question. <sup><a href="#ref-2">[2]</a></sup>
 
-<p class="code-source"><span><strong>VisitController.java</strong><small>Original Spring PetClinic</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L70-L74" target="_blank" rel="noopener noreferrer" aria-label="View VisitController.java on GitHub (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>VisitController.java</strong><small>Original Spring PetClinic</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L70-L74" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitController.java (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 Pet pet = owner.getPet(petId);
@@ -53,7 +63,14 @@ if (pet == null) {
 
 Excerpt from `VisitController.java`, copyright 2012–2025 the original authors, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-In our proposed split, Visits still needs to answer the same question. Suppose the receptionist selects pet 7 for owner 42 and submits a valid booking form. Visits asks Owners for `GET /owners/42/pets/7` and waits for a reply. This is a **synchronous call**. The outcome determines what Visits does next.
+In our proposed split, Visits still needs to answer the same question. The simulated booking uses pet 7 and owner 42. Assume the receptionist submits a valid booking form. Visits asks Owners for `GET /owners/42/pets/7` and waits for a reply. This is a **synchronous call**. The outcome determines what Visits does next.
+
+<figure class="chapter-fun-fact" aria-label="A fictional conversation about an Owners timeout">
+  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
+  <figcaption class="chapter-speech-bubble framed-card">
+    <p><strong>Mara</strong><br />“The form is valid. Can I still book the visit if Owners doesn't reply?”</p>
+  </figcaption>
+</figure>
 
 <section class="interaction booking-scenario" data-booking-scenario="microservices" data-scenario-fallback="ownership-lookup-results" aria-labelledby="ownership-lookup-title" hidden>
   <h3 id="ownership-lookup-title">What happens when Visits checks ownership?</h3>
@@ -75,6 +92,8 @@ In our proposed split, Visits still needs to answer the same question. Suppose t
 
 <div id="ownership-lookup-results">
 
+<div class="table-scroll">
+
 | Result of the lookup | What the receptionist sees |
 | --- | --- |
 | Owners returns `200 OK` for the owner and pet together. | Visits saves the visit with the owner and pet IDs, then confirms the booking. |
@@ -83,9 +102,13 @@ In our proposed split, Visits still needs to answer the same question. Suppose t
 
 </div>
 
+</div>
+
 The lookup tells Visits who owns the pet **at the time of the check**. The check and the later save happen in separate services. If the clinic needs to guarantee that ownership cannot change between those steps, this design alone cannot give that guarantee. That requirement would be a reason to reconsider where the booking boundary belongs. <sup><a href="#ref-1">[1]</a></sup>
 
 The clinic also has a choice about how much booking should depend on Owners being available.
+
+<div class="table-scroll">
 
 | Booking design | What happens when Owners is down? | What the clinic must decide |
 | --- | --- | --- |
@@ -93,19 +116,35 @@ The clinic also has a choice about how much booking should depend on Owners bein
 | Keep a local copy of the ownership data in Visits | Visits can check its copy, but a recent transfer may be missing. | Is it acceptable to book using older information? |
 | Accept the request and check later | Visits records a pending request. Confirmation comes after the check succeeds. | How will the receptionist learn that a request was declined? |
 
+</div>
+
 The [chapter on Self-contained Systems](../scs-and-isa/) explores the second option. Owners publishes changes and Visits updates its local copy as those changes arrive. If ownership stops changing and all updates are applied correctly, the copies agree. This is **eventual consistency**. Keeping an owner ID on a historical visit serves a different purpose. It records which owner the visit was booked for. <sup><a href="#ref-1">[1]</a></sup>
+
+[Return to the walkthrough to change the date rule](../../demo/#inside-the-application).
 
 ## Combining data for the owner page
 
 Suppose a receptionist opens an owner's page to check a pet's last visit. In our design, the browser first loads the owner and pets from Owners through the gateway. It then requests the visit history from Visits through the same gateway. If Visits is down, the owner details are still available. The history section should say “Visit history is currently unavailable.” An empty list would suggest the pet has never had a visit. Compare that with an outage in Owners during booking. A missing visit history can be shown as a gap on the page. A missing ownership check stops the receptionist from confirming the visit.
 
+<aside class="chapter-fun-fact" aria-labelledby="breaking-things-on-purpose">
+  <img src="../../clinic/dog.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
+  <div class="chapter-speech-bubble framed-card">
+    <p><strong id="breaking-things-on-purpose">Breaking things on purpose</strong><br />
+    Netflix developed Chaos Monkey, a tool that deliberately terminates running instances. Introducing failures on purpose lets the team check whether its systems can keep working when an instance goes away. <sup><a href="#ref-6">[6]</a></sup></p>
+  </div>
+</aside>
+
 The community version of PetClinic shows another way to put that information on the same page. The browser can ask for both in one request. In <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L65" target="_blank" rel="noopener noreferrer"><code>getOwnerDetails</code></a>, the gateway loads the owner and their pets, fetches the visits for those pets and returns the combined result. <sup><a href="#ref-4">[4]</a></sup> This is **gateway aggregation**. <sup><a href="#ref-3">[3]</a></sup>
+
+If fetching visits fails, that gateway falls back to an empty list. The response can then look the same as it does for a pet with no visits. To show that the history could not be loaded, the client needs a response that distinguishes those cases. <sup><a href="#ref-4">[4]</a></sup>
 
 ## Evaluating the trade-off
 
 For a small clinic with one development team, separate releases may solve little. Booking would now depend on a network call, and someone would have to deploy, monitor and troubleshoot three services and a gateway. Starting with a well-structured monolith gives the team time to learn which features change together before choosing service boundaries. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-5">[5]</a></sup>
 
 The case for a split gets stronger if the Visits team regularly has to wait for an unrelated directory release, or if directory traffic repeatedly forces the clinic to scale the whole application. Those are two separate reasons to split. The booking example gives the team an equally concrete reason to keep some features together. If receptionists always need a current ownership check, separating Visits from Owners adds a dependency to every booking.
+
+[Independent Systems Architecture](../independent-systems-architecture/) describes the agreements teams still need when their services can be released separately.
 
 ## References
 
@@ -123,3 +162,6 @@ The case for a split gets stronger if the Visits team regularly has to wait for 
 
 <a id="ref-5"></a>
 **[5]** Martin Fowler, "[Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)," martinfowler.com, 3 June 2015. Accessed 17 November 2026.
+
+<a id="ref-6"></a>
+**[6]** Netflix TechBlog, “[5 Lessons We’ve Learned Using AWS](https://netflixtechblog.com/5-lessons-weve-learned-using-aws-1f2a28588e4c),” 16 December 2010. Accessed 13 December 2026.

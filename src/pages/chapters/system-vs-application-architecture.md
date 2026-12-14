@@ -4,7 +4,7 @@ title: 'System vs. application architecture'
 description: "See how system deployment and dependencies within application code answer different architectural questions."
 ---
 
-When examining software architecture, we can distinguish between two perspectives. **System architecture** looks at how applications and data stores are arranged and interact, while **application architecture** focuses on how responsibilities and dependencies are organised within an application.
+Moving the visit-date check from the web controller into a booking service lets a file import use the same rule. PetClinic can still ship as one application. Moving booking into a separately deployed service also changes how it runs. If it needs current owner records, it now has to handle the case where it cannot reach Owners. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
 ## TL;DR
 
@@ -34,6 +34,8 @@ For example, a monolith can use Clean Architecture to organise its code, while a
 
 The following questions help distinguish the two perspectives.
 
+<div class="table-scroll">
+
 | Question | Architectural view |
 | --- | --- |
 | Which functions belong in the same application or in separate services? | System architecture |
@@ -41,22 +43,37 @@ The following questions help distinguish the two perspectives.
 | How are responsibilities divided within an application? | Application architecture |
 | How do different parts of the code depend on one another? | Application architecture |
 
-Understanding both perspectives helps us evaluate architectural decisions more carefully. A change that simplifies the code inside an application may introduce additional complexity elsewhere in the system. Considering both views allows us to recognise these trade-offs and make decisions based on their overall consequences.
+</div>
 
 ## Applying both perspectives to the pet clinic
 
-Consider a simplified design for recording visits at the pet clinic. At the system level, a browser sends a request to the clinic application, which accesses a data store. Open the clinic application in the diagram to follow the request inside it.
+The C4 levels describe structure at different scales. This view shows PetClinic with a separate database, as in the [PostgreSQL setup](../monolith/#what-one-release-boundary-means). The local demo uses embedded H2 in the web application process. The booking component sits inside the web application in both setups. <sup><a href="#ref-1">[1]</a></sup>
 
-<figure class="architecture-figure architecture-drilldown">
-<div class="architecture-flow" role="group" aria-label="System view: the browser sends a request to the clinic application, which reads and writes data in the data store.">
-  <span class="flow-node">Browser</span>
-  <span class="flow-connection" aria-hidden="true">HTTP <span>→</span></span>
-  <strong class="flow-node flow-focus">Clinic application</strong>
-  <span class="flow-connection" aria-hidden="true">Read and write <span>→</span></span>
-  <span class="flow-node">Data store</span>
+<figure class="architecture-figure">
+<div class="c4-boundary" role="group" aria-label="Spring PetClinic structure">
+  <strong>Spring PetClinic</strong>
+  <small>Software system</small>
+  <div class="c4-containers">
+    <div class="c4-boundary c4-application">
+      <strong>Clinic web application</strong>
+      <small>Container</small>
+      <div class="c4-boundary">
+        <strong>Visit booking</strong>
+        <small>Component</small>
+        <a href="../monolith/#how-the-application-records-a-visit">Find <code>VisitController</code> in the original booking</a>
+        <small>Code</small>
+      </div>
+    </div>
+    <div class="c4-boundary">
+      <strong>Data store</strong>
+      <small>Container</small>
+      <p>The web application reads owner and pet records from this store and writes new visits to it.</p>
+    </div>
+  </div>
 </div>
 <details class="architecture-detail">
-  <summary>Look inside the clinic application</summary>
+  <summary>Follow a booking at runtime</summary>
+  <p>In the refactored clinic web application, the controller hands the request to the booking operation, which calls the persistence adapter. The arrows trace those calls.</p>
   <div class="architecture-flow" role="group" aria-label="Application view: the web controller calls the booking operation, which calls the persistence adapter.">
     <span class="flow-node">Web controller</span>
     <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
@@ -65,12 +82,8 @@ Consider a simplified design for recording visits at the pet clinic. At the syst
     <span class="flow-node">Persistence adapter</span>
   </div>
 </details>
-<figcaption>Two views of a simplified clinic system. The arrows show interactions at runtime.</figcaption>
+<figcaption>The boxes show what belongs inside each boundary. The runtime view follows calls within the clinic web application. The <a href="../clean-architecture/#where-the-boundary-falls-in-spring-petclinic">Clean example</a> compares those calls with dependencies in the source code.</figcaption>
 </figure>
-
-We could change how these responsibilities are organised without affecting the overall system structure. However, moving visit booking into a separate service would introduce a new application that needs to communicate with the rest of the system. We would also need to consider how it accesses the required data and how communication failures are handled. <sup><a href="#ref-2">[2]</a></sup>
-
-As we can see, separating functionality into services involves more than reorganising code. It also introduces new ways for the system to communicate and fail.
 
 ## References
 

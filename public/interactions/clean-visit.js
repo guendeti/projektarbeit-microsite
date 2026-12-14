@@ -1,10 +1,10 @@
 const example = document.querySelector('[data-clean-booking-views]');
 const exercise = example?.querySelector('[data-clean-visit]');
-const fallback = example?.querySelector('#clean-visit-fallback');
+const details = example?.querySelector('[data-clean-details]');
 const coreRelation = exercise?.querySelector('[data-core-relation]');
 const boundaryRelation = exercise?.querySelector('[data-boundary-relation]');
 
-if (exercise && fallback && coreRelation && boundaryRelation) {
+if (exercise && details && coreRelation && boundaryRelation) {
   const buttons = exercise.querySelectorAll('[data-show-view]');
   const evidence = exercise.querySelectorAll('[data-evidence]');
 
@@ -25,6 +25,6 @@ if (exercise && fallback && coreRelation && boundaryRelation) {
     });
   }
 
-  fallback.hidden = true;
+  if (location.hash !== '#clean-visit-fallback') details.open = false;
   exercise.hidden = false;
 }

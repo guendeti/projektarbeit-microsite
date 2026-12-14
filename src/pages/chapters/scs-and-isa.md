@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/ChapterLayout.astro
-title: 'Self-contained Systems and ISA'
+title: 'Self-contained Systems'
 description: "Explore a PetClinic design using Self-contained Systems and see what a delayed ownership update means for booking."
 ---
 
@@ -57,19 +57,23 @@ For that to work, Visits needs an initial copy of the pets and a way to keep it 
 
 ### What happens when the copy is behind?
 
+<div class="table-scroll">
+
 | What has happened | What the receptionist can do in this design |
 | --- | --- |
 | Owners is down. Visits already knows the selected owner and pet, and its copy marks the pet as active. | Open Visits directly and book using the local record. |
 | Owners registered a new pet, but Visits has not received the update. | Try the numbers again once the update arrives. Visits cannot confirm a booking for an unknown pet. |
 | Visits has yet to apply the transfer from owner 42 to owner 56. | A booking for owner 42 can still pass the local check. |
 
+</div>
+
 <section class="interaction booking-scenario" data-booking-scenario="scs" aria-labelledby="ownership-transfer-title" hidden>
   <h4 id="ownership-transfer-title">Follow a pet transfer</h4>
   <p>Pet 7 stays active and the booking date is valid. Follow the transfer and see what Visits would do with a booking for each owner.</p>
   <div class="interaction-controls" role="group" aria-label="Stage of the transfer">
     <button type="button" data-scenario="before" aria-pressed="true">Before transfer</button>
-    <button type="button" data-scenario="transferred" aria-pressed="false">Transfer to owner 56</button>
-    <button type="button" data-scenario="applied" aria-pressed="false">Apply update in Visits</button>
+    <button type="button" data-scenario="transferred" aria-pressed="false">Update pending</button>
+    <button type="button" data-scenario="applied" aria-pressed="false">Update applied</button>
   </div>
   <div class="interaction-result" role="status" aria-atomic="true">
     <dl class="booking-scenario-state">
@@ -87,36 +91,64 @@ For that to work, Visits needs an initial copy of the pets and a way to keep it 
 
 The transfer illustrates the choice the clinic has to make. If it accepts a delay in ownership updates, Visits can keep booking through an Owners outage. If every booking must reflect the latest transfer, a local copy alone cannot meet the rule. The team could keep the ownership change and booking check inside the same transaction boundary. Simply sending messages more often would shorten the usual delay without removing it.
 
-## Where Independent Systems Architecture fits
-
-**Independent Systems Architecture (ISA)** describes practices for designing and running independent modules, including microservices and SCS. Take the `version` field above. Both teams must agree on its meaning or Visits could apply an old update. That agreement belongs to the **macro architecture**, the decisions shared across modules. How Visits stores the version is part of its **micro architecture**, the decisions the Visits team can make locally. <sup><a href="#ref-5">[5]</a></sup>
-
-The nine ISA principles below use *must* for requirements and *should* where the authors allow exceptions. The clinic examples illustrate what each principle means in practice. <sup><a href="#ref-5">[5]</a></sup>
-
-| ISA principle | Strength | Example in the pet clinic |
-| --- | --- | --- |
-| 1. Access modules through their interfaces. | Must | Visits receives published pet updates. Owners keeps its tables private. |
-| 2. Separate shared and local design decisions. | Must | Both teams agree on the event fields. Each chooses its own database layout. |
-| 3. Run modules separately. | Must | Owners, Visits and Vets run in separate processes and can be released separately. |
-| 4. Agree on a limited set of ways to communicate. | Must | The teams use web links for navigation and one messaging protocol for updates. |
-| 5. Agree on metadata. | Must | Each system recognises the same information about the signed-in receptionist. |
-| 6. Give each module its own continuous delivery pipeline. | Must | Visits can build, test and release a new booking form on its own. |
-| 7. Use common operating practices. | Should | The teams can find a failed update through familiar logs and alerts. |
-| 8. Apply shared standards at the interface. | Should | The event format is agreed across teams. Each can choose its own JSON library. |
-| 9. Design for failures and recovery. | Must | Visits can use local records during an outage and resume on another host after a crash with its saved bookings intact. |
-
 ## Comparing the system architectures
 
-The table compares the four **pet clinic designs** used in this part of the site. For example, both distributed designs give teams their own pages. The clearest difference between them shows up when the receptionist clicks **Book**. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+The table compares four **pet clinic designs**. Both distributed designs give teams their own pages. Either could check ownership using a local copy. The examples choose different ways to check, so an Owners outage has different effects when the receptionist clicks **Book**. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
 
-| | [Monolith](../monolith/) | [Modular monolith](../modular-monolith/) | [Microservices example](../microservices/) | [SCS example](#booking-a-visit-in-the-pet-clinic) |
-| --- | --- | --- | --- | --- |
-| What gets released together? | The whole clinic application | The whole clinic application, including its modules | Each service has its own release | Each web application has its own release |
-| Where is ownership checked? | In the clinic application | In the same process, using the owner module | Visits calls Owners and waits | Visits checks its local copy |
-| What if the original owner records are unavailable? | Booking needs the application's owner records | The module boundary still leaves booking dependent on those records | A timeout stops the booking | Known pets can still be booked if the local copy is available |
-| What must the team look after? | One release for all features | The interfaces between modules | Network calls and failures during a request | Delivery of updates and the effect of older data on bookings |
+<div class="table-scroll responsive-comparison" data-scroll-label="System architecture comparison">
+  <table role="table" aria-labelledby="comparing-the-system-architectures">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Booking question</th>
+        <th scope="col" role="columnheader"><a href="../monolith/">Monolith</a></th>
+        <th scope="col" role="columnheader"><a href="../modular-monolith/">Modular monolith</a></th>
+        <th scope="col" role="columnheader"><a href="../microservices/">Microservices example</a></th>
+        <th scope="col" role="columnheader"><a href="#booking-a-visit-in-the-pet-clinic">SCS example</a></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <th scope="row" role="rowheader">What gets released together?</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Monolith</span>The whole clinic application</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Modular monolith</span>The whole clinic application, including its modules</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Microservices example</span>Each service has its own release</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">SCS example</span>Each web application has its own release</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Where is ownership checked?</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Monolith</span>In the clinic application</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Modular monolith</span>In the same process, using the owner module</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Microservices example</span>Visits calls Owners and waits</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">SCS example</span>Visits checks its local copy</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">What if the original owner records are unavailable?</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Monolith</span>Booking needs the application's owner records</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Modular monolith</span>The module boundary still leaves booking dependent on those records</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Microservices example</span>A timeout stops the booking</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">SCS example</span>Known pets can still be booked if the local copy is available</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">What must the team look after?</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Monolith</span>One release for all features</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Modular monolith</span>The interfaces between modules</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Microservices example</span>Network calls and failures during a request</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">SCS example</span>Delivery of updates and the effect of older data on bookings</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 These choices describe where the clinic draws boundaries between running applications. Inside any one of them, the team still has to decide where to put the controller, booking rules and database access. The [architecture comparison](../architecture-comparison/#following-the-same-booking-through-the-code) follows those decisions inside the application.
+
+Compare the [Owners timeout in Microservices](../microservices/#booking-a-visit-across-a-service-boundary) with the [delayed ownership update above](#booking-a-visit-in-the-pet-clinic). In which design can Visits continue booking a known pet when it cannot reach Owners? What does Visits give up to make that possible?
+
+## Where Independent Systems Architecture fits
+
+[Independent Systems Architecture](../independent-systems-architecture/) gives broader principles for both SCS and microservices. It explains how teams agree on what crosses a system boundary while choosing how each system works internally.
+
+<a id="standardise-the-boundary"></a>
+The [shipping container analogy](../independent-systems-architecture/#standardise-the-boundary) illustrates that shared boundary.
 
 ## References
 
@@ -131,6 +163,3 @@ These choices describe where the clinic draws boundaries between running applica
 
 <a id="ref-4"></a>
 **[4]** Chris Richardson, “[Pattern: Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html),” sections “Solution” and “Resulting context.” Accessed 18 November 2026.
-
-<a id="ref-5"></a>
-**[5]** ISA contributors, “[Independent Systems Architecture](https://isa-principles.org/),” sections “Terms” and “Principles.” Accessed 18 November 2026.

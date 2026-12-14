@@ -13,11 +13,11 @@
   <g font-family="Arial, sans-serif" fill="#172638">
     <text x="24" y="32" font-size="23" font-weight="bold">Clean variant: dependencies point into the core</text>
 
-    <rect x="25" y="140" width="230" height="80" rx="5" fill="#eaf2fb" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="25" y="140" width="230" height="80" rx="5" fill="#f0f3f5" stroke="#42566b" stroke-width="1.5"/>
     <text x="140" y="174" font-size="19" text-anchor="middle" font-weight="bold">CleanVisitController</text>
     <text x="140" y="198" font-size="16" text-anchor="middle">web adapter</text>
 
-    <rect x="300" y="60" width="400" height="345" rx="8" fill="#fffaf0" stroke="#8a6d1f" stroke-width="2"/>
+    <rect x="300" y="60" width="400" height="345" rx="8" fill="#fbf0d9" stroke="#8a682d" stroke-width="2"/>
     <text x="500" y="86" font-size="18" text-anchor="middle" font-weight="bold">Core, without Spring or JPA</text>
 
     <rect x="330" y="105" width="340" height="65" rx="5" fill="#f6f4ec" stroke="#42566b" stroke-width="1.5"/>
@@ -32,7 +32,7 @@
     <text x="500" y="353" font-size="19" text-anchor="middle" font-weight="bold">VisitStore</text>
     <text x="500" y="375" font-size="15" text-anchor="middle">output port (interface)</text>
 
-    <rect x="745" y="320" width="230" height="75" rx="5" fill="#eaf2fb" stroke="#42566b" stroke-width="1.5"/>
+    <rect x="745" y="320" width="230" height="75" rx="5" fill="#f0f3f5" stroke="#42566b" stroke-width="1.5"/>
     <text x="860" y="352" font-size="19" text-anchor="middle" font-weight="bold">JpaVisitStore</text>
     <text x="860" y="376" font-size="16" text-anchor="middle">persistence adapter</text>
 
@@ -51,7 +51,7 @@
     </g>
     <text x="512" y="198" font-size="15">implements</text>
     <text x="512" y="308" font-size="15">uses</text>
-    <text x="710" y="315" font-size="15" text-anchor="middle">implements</text>
+    <text x="750" y="308" font-size="15">implements</text>
     <text x="290" y="145" font-size="15" text-anchor="middle">uses</text>
 
     <text x="24" y="440" font-size="16">CleanVisitConfiguration, outside the core,</text>

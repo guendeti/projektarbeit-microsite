@@ -1,12 +1,19 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import zhawLogo from '../assets/zhaw-logo.jpg';
 ---
 <SiteLayout title="About this project" description="A ZHAW BSc Computer Science project on system and application architecture using Spring PetClinic.">
-  <p>This site was created in 2026 as part of a project in the BSc Computer Science programme at the ZHAW School of Engineering. It uses Spring PetClinic to explain and compare approaches to system and application architecture.</p>
+  <p>This site was created in 2026 as part of a project in the BSc Computer Science programme at the <a href="https://www.zhaw.ch/en/engineering">ZHAW School of Engineering</a>. It uses Spring PetClinic to explain and compare approaches to system and application architecture.</p>
+  <Image src={zhawLogo} width={140} alt="ZHAW Zurich University of Applied Sciences" />
   <h2>Source code and credits</h2>
+  <p>The project adds three working booking variants and their tests to Spring PetClinic. The chapters use those variants to show where the date rule runs and how each design reaches storage.</p>
   <ul>
     <li><a href="https://github.com/guendeti/projektarbeit-microsite">Microsite source and chapter files</a></li>
     <li><a href="https://github.com/spring-projects/spring-petclinic">Original Spring PetClinic</a>, distributed under the Apache License 2.0.</li>
     <li><a href="https://github.com/guendeti/spring-petclinic/tree/bdd7783bf9c778882b7ec77e0f0a2f402e20b247">PetClinic refactorings used in the chapters</a></li>
   </ul>
+  <h2>Illustrations and examples</h2>
+  <p>The diagrams were created for this project. The clinic and animal illustrations are SVG tracings of artwork supplied for the project. The booking video records the original PetClinic form. The timeout video uses an illustration generated with OpenAI ImageGen to show a proposed design. The ZHAW logo comes from the <a href="https://www.zhaw.ch/en/engineering/about-us/media">School of Engineering media page</a>.</p>
+  <p>The clinic scenes and dialogue are fictional. George, Leo and Dr. Helen Leary take their names from Spring PetClinic's sample data. The application chapters compare original PetClinic code with working refactorings. The proposed Microservices and Self-contained Systems designs are illustrated through browser simulations.</p>
 </SiteLayout>

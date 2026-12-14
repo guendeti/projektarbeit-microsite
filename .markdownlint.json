@@ -4,12 +4,16 @@
   "MD033": {
     "allowed_elements": [
       "a",
+      "aside",
+      "br",
       "button",
       "code",
       "dd",
+      "details",
       "div",
       "dl",
       "dt",
+      "em",
       "figcaption",
       "figure",
       "h3",
@@ -21,10 +25,21 @@
       "script",
       "section",
       "small",
+      "source",
       "span",
       "strong",
+      "summary",
       "sup",
-      "ul"
+      "table",
+      "tbody",
+      "td",
+      "th",
+      "thead",
+      "time",
+      "tr",
+      "track",
+      "ul",
+      "video"
     ]
   }
 }

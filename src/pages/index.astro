@@ -1,19 +1,54 @@
 ---
+import ClinicCutaway from '../components/ClinicCutaway.astro';
 import ArchitectureZoom from '../components/ArchitectureZoom.astro';
-import { base, siteName, siteNameAccent, siteNameLead } from '../data/navigation';
+import { base, siteName, siteNameAccent, siteNameLead, siteSubtitle } from '../data/navigation';
 import SiteLayout from '../layouts/SiteLayout.astro';
 ---
-<SiteLayout title={siteName} prominentTitle description="Explore system architecture and application architecture.">
+<SiteLayout title={siteName} prominentTitle description={siteSubtitle + '. Compare system boundaries, booking code and tests.'}>
   <Fragment slot="heading">{siteNameLead}{' '}<span class="heading-accent">{siteNameAccent}</span></Fragment>
-  <p>Software architecture can be described at different levels of detail. Using the Spring PetClinic application as an example, this site explores how a system is organised and deployed, then zooms in to show how responsibilities and dependencies are organised within an application.</p>
+  <div class="home-intro">
+    <div>
+      <p class="home-subtitle">{siteSubtitle}.</p>
+      <p>Follow a visit through Spring PetClinic, from the booking form to the saved record. Then see where the date is checked and what changes when booking depends on another service.</p>
+      <div class="home-links">
+        <a class="start-link" href={`${base}/demo/`}>Follow a booking</a>
+        <a href={`${base}/chapters/architecture-comparison/#following-the-same-booking-through-the-code`}>Compare the implementations</a>
+      </div>
+    </div>
+    <ClinicCutaway />
+  </div>
   <ArchitectureZoom />
-  <footer><a href={`${base}/about/`}>About this project</a></footer>
+  <footer>
+    <a href={`${base}/chapters/architecture-comparison/#trying-the-variants-yourself`}>Run the PetClinic examples</a>
+    <a href={`${base}/topics/foundations/`}>Start with the foundations</a>
+    <a href={`${base}/about/`}>About this project</a>
+  </footer>
 </SiteLayout>
 
 <style>
   .heading-accent { color: var(--color-accent); }
 
+  .start-link { font-weight: 700; }
+
+  .home-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .home-intro p:first-child { margin-block-start: 0; }
+  .home-subtitle { color: var(--color-ink); font-weight: 700; }
+  .home-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+
+  @media (max-width: 58rem) {
+    .home-intro { grid-template-columns: minmax(0, 1fr); }
+  }
+
   footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
     margin-block-start: var(--space-12);
     padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--color-border);

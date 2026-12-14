@@ -16,3 +16,29 @@ const { frontmatter } = Astro.props;
     <ChapterNavigation />
   </div>
 </SiteLayout>
+
+<script>
+  const tables = document.querySelectorAll<HTMLElement>('.chapter .table-scroll');
+  const updateTableFocus = (scroll: HTMLElement) => {
+    if (scroll.scrollWidth > scroll.clientWidth + 1) {
+      scroll.tabIndex = 0;
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', scroll.dataset.scrollLabel ?? 'Scrollable table');
+    } else {
+      scroll.removeAttribute('tabindex');
+      scroll.removeAttribute('role');
+      scroll.removeAttribute('aria-label');
+    }
+  };
+
+  if (tables.length) {
+    const observer = new ResizeObserver(entries => entries.forEach(({ target }) => {
+      updateTableFocus(target as HTMLElement);
+    }));
+    tables.forEach(table => {
+      updateTableFocus(table);
+      observer.observe(table);
+    });
+    document.fonts.ready.then(() => tables.forEach(updateTableFocus));
+  }
+</script>

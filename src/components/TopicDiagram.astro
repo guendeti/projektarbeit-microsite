@@ -6,59 +6,82 @@ interface Props {
 }
 
 const { kind } = Astro.props;
+const teams = ['Owners', 'Visits', 'Vets'] as const;
 const labels: Partial<Record<TopicDiagram, string>> = {
   layered: 'Responsibilities grouped by layer',
   clean: 'Source dependencies point inward',
   hexagonal: 'Adapters connect to ports',
   onion: 'The domain model at the centre',
 };
+const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
+  monolith: 'Owners, Visits and Vets within one deployable application.',
+  modular: 'One deployment contains two modules. Owners and Visits share one module, and Vets has its own.',
+  microservices: 'Owners, Visits and Vets can be deployed separately. Visits sends an HTTP request to Owners to check pet ownership.',
+  scs: 'Owners, Visits and Vets are three web applications. Each contains its own user interface, logic and data.',
+};
 ---
-<div class:list={['diagram', kind]} aria-hidden="true">
-  {(kind === 'monolith' || kind === 'modular') && <div class="boundary"><span>A</span><span>B</span></div>}
-  {kind === 'microservices' && <><span>A</span><span>B</span></>}
-  {kind === 'scs' && <>
-    <div class="boundary"><strong>A</strong><span>UI</span><span>Logic</span><span>Data</span></div>
-    <div class="boundary"><strong>B</strong><span>UI</span><span>Logic</span><span>Data</span></div>
-  </>}
+<div class:list={['diagram', kind]} role={systemDiagrams[kind] ? 'img' : undefined}
+  aria-label={systemDiagrams[kind]} aria-hidden={systemDiagrams[kind] ? undefined : 'true'}>
+  {kind === 'monolith' && (
+    <div class="boundary">{teams.map(team => <span data-team={team}>{team}</span>)}</div>
+  )}
+  {kind === 'modular' && (
+    <div class="boundary">
+      <div class="module"><span data-team="Owners">Owners</span><span data-team="Visits">Visits</span></div>
+      <div class="module"><span data-team="Vets">Vets</span></div>
+    </div>
+  )}
+  {kind === 'microservices' && (
+    <>
+      <span class="boundary" data-team="Owners">Owners</span>
+      <svg width="32" height="16" viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H2m6-6L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="boundary" data-team="Visits">Visits</span>
+      <span class="boundary" data-team="Vets">Vets</span>
+    </>
+  )}
+  {kind === 'scs' && teams.map(team => (
+    <div class="boundary" data-team={team}><strong>{team}</strong><span>UI</span><span>Logic</span><span>Data</span></div>
+  ))}
   {kind === 'layered' && <><span></span><span></span><span></span></>}
   {kind === 'clean' && <><div class="rings"></div><span class="inward"></span></>}
   {kind === 'hexagonal' && <><span></span><div class="hexagon"></div><span></span></>}
   {kind === 'onion' && <div class="rings"></div>}
 </div>
-{labels[kind] && <div class="diagram-caption" aria-hidden="true">{labels[kind]}</div>}
+{labels[kind] && <div class="diagram-caption">{labels[kind]}</div>}
 
 <style>
   .diagram {
-    --pixel-edge: var(--color-ink);
-    --pixel-shadow: var(--color-accent-border);
-    --pixel-fill: color-mix(in srgb, var(--color-accent-border) 35%, var(--color-paper));
+    --diagram-edge: var(--color-ink);
+    --diagram-fill: var(--diagram-application);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
     min-block-size: 5.5rem;
-    padding: var(--space-2);
+    padding-block: var(--space-2);
   }
 
   .boundary,
   .diagram:not(.clean) span {
-    border: 2px solid var(--pixel-edge);
-    background: var(--pixel-fill);
+    border: 1px solid var(--diagram-edge);
+    background: var(--diagram-fill);
   }
 
-  .boundary,
-  .microservices span,
-  .layered span { box-shadow: 2px 2px 0 var(--pixel-shadow); }
+  [data-team="Owners"] { --diagram-fill: var(--diagram-owners); --diagram-edge: var(--diagram-owners-edge); }
+  [data-team="Visits"] { --diagram-fill: var(--diagram-visits); --diagram-edge: var(--diagram-visits-edge); }
+  [data-team="Vets"] { --diagram-fill: var(--diagram-vets); --diagram-edge: var(--diagram-vets-edge); }
 
   .monolith .boundary,
-  .modular .boundary {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+  .modular .boundary,
+  .module {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-1);
     padding: var(--space-1);
-    inline-size: 7.5rem;
-    block-size: 2.75rem;
   }
+
+  .module { border: 1px dashed var(--diagram-edge); }
 
   :is(.monolith, .modular, .microservices, .scs) span {
     display: grid;
@@ -67,44 +90,24 @@ const labels: Partial<Record<TopicDiagram, string>> = {
     font-weight: 700;
   }
 
-  .modular .boundary,
-  .scs .boundary {
-    background: var(--color-surface);
-  }
+  :is(.monolith, .modular) .boundary { background: var(--color-surface); }
+  :is(.monolith, .modular) .boundary span { border: 0; }
+  :is(.monolith, .modular, .microservices) span { padding: var(--space-1); }
 
-  .monolith .boundary span { border: 0; }
-  .modular .boundary span { border-style: dashed; }
-
-  .microservices { gap: 0; }
-  .microservices span {
-    position: relative;
-    inline-size: 2.75rem;
-    block-size: 2.25rem;
-  }
-
-  .microservices span + span { margin-inline-start: var(--space-2); }
-  .microservices span + span::before {
-    content: '';
-    position: absolute;
-    inset-inline-end: 100%;
-    inset-block-start: 50%;
-    inline-size: var(--space-2);
-    border-block-start: 2px solid var(--pixel-edge);
-  }
+  .microservices svg { min-inline-size: 1.25rem; color: var(--diagram-edge); }
 
   .scs .boundary {
     display: grid;
     gap: 2px;
     padding: var(--space-1);
-    inline-size: 3.5rem;
+    min-inline-size: 2.75rem;
     color: var(--color-ink);
-    font-size: .75rem;
+    font-size: .875rem;
     line-height: 1.2;
     text-align: center;
   }
 
-  .scs .boundary span { border-width: 1px; }
-  .scs .boundary span:first-of-type { background: var(--color-paper); }
+  .diagram.scs .boundary span { border: 0; background: transparent; padding-block: 1px; }
 
   .diagram-caption {
     color: var(--color-text-muted);
@@ -114,20 +117,16 @@ const labels: Partial<Record<TopicDiagram, string>> = {
 
   .layered { flex-direction: column; gap: var(--space-1); }
   .layered span { inline-size: 5.5rem; block-size: .8rem; }
+  .layered span:first-child { background: var(--diagram-adapter); }
+  .layered span:nth-child(2) { background: var(--diagram-core); }
 
   .rings {
-    --ring-shape: polygon(
-      25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%,
-      100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%,
-      25% 87.5%, 12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%,
-      12.5% 12.5%, 25% 12.5%
-    );
     display: grid;
     place-items: center;
     inline-size: 4.25rem;
     aspect-ratio: 1;
-    background: var(--pixel-edge);
-    clip-path: var(--ring-shape);
+    background: var(--diagram-edge);
+    border-radius: 50%;
   }
 
   .rings::before,
@@ -135,38 +134,37 @@ const labels: Partial<Record<TopicDiagram, string>> = {
     content: '';
     grid-area: 1 / 1;
     aspect-ratio: 1;
-    clip-path: var(--ring-shape);
+    border-radius: 50%;
   }
 
-  .rings::before { inline-size: 88%; background: var(--pixel-fill); }
-  .rings::after { inline-size: 40%; background: var(--pixel-edge); }
-  .onion .rings::after { background: var(--color-honey); }
+  .rings::before { inline-size: 93%; background: var(--diagram-fill); }
+  .rings::after { inline-size: 40%; background: var(--diagram-core); border: 1px solid var(--diagram-core-edge); }
 
   .inward {
     z-index: 1;
     inline-size: 1.75rem;
     block-size: .75rem;
     margin-inline-start: -1.5rem;
-    background: var(--pixel-edge);
-    clip-path: polygon(0 33%, 14% 33%, 14% 0, 28% 0, 28% 33%, 100% 33%, 100% 67%, 28% 67%, 28% 100%, 14% 100%, 14% 67%, 0 67%);
+    background: var(--diagram-edge);
+    clip-path: polygon(0 50%, 28% 0, 28% 34%, 100% 34%, 100% 66%, 28% 66%, 28% 100%);
   }
 
   .hexagonal { gap: 0; }
-  .hexagonal span { inline-size: 1.35rem; block-size: .85rem; }
+  .diagram.hexagonal span { inline-size: 1.35rem; block-size: .85rem; background: var(--diagram-adapter); }
   .hexagon {
     display: grid;
     place-items: center;
     inline-size: 3.5rem;
     block-size: 3rem;
-    background: var(--pixel-edge);
-    clip-path: polygon(25% 0, 75% 0, 75% 16%, 88% 16%, 88% 33%, 100% 33%, 100% 67%, 88% 67%, 88% 84%, 75% 84%, 75% 100%, 25% 100%, 25% 84%, 12% 84%, 12% 67%, 0 67%, 0 33%, 12% 33%, 12% 16%, 25% 16%);
+    background: var(--diagram-edge);
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   }
 
   .hexagon::before {
     content: '';
     inline-size: 86%;
     block-size: 86%;
-    background: var(--pixel-fill);
+    background: var(--diagram-core);
     clip-path: inherit;
   }
 </style>

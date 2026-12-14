@@ -1,6 +1,7 @@
 ---
 import { base, siteName } from '../data/navigation';
 import Sidebar from '../components/Sidebar.astro';
+import bodyFont from '../assets/fonts/atkinson-hyperlegible-latin-400.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -21,6 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -49,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3.5rem);
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 56rem) {
     .page-layout {
       grid-template-columns: 1fr;
     }

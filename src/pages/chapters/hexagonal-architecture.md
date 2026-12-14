@@ -16,15 +16,15 @@ Start with the question **who asks whom to do something?** The receptionist star
 
 The hexagon gives us room to draw several interactions around one application. Its six sides leave the number of ports open. A port can be as simple as a callable operation. In our Java example, the booking core expresses its two ports as interfaces. <sup><a href="#ref-1">[1]</a></sup>
 
-<aside class="chapter-fun-fact" aria-label="Fun fact">
-
-![](../../assets/cat-sitting.webp)
-
+<aside class="chapter-fun-fact" aria-labelledby="why-a-hexagon">
+<img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
 <div class="chapter-speech-bubble framed-card">
 
-**Did you know?** Bees use hexagons to save wax. Hexagons fit together without gaps and need less wax than other shapes to build cells of the same size.
+<strong id="why-a-hexagon">Why a hexagon?</strong> Honeybees build hexagonal cells that fit together without gaps. When tiling a plane with equal-area cells, a regular hexagonal grid minimises the boundary length per cell. <sup><a href="#ref-3">[3]</a></sup>
 
-Want to learn more about hexagons in nature? [Watch CGP Grey’s *Hexagons are the Bestagons*](https://www.youtube.com/watch?v=thOifuHs6eY).
+Alistair Cockburn chose the shape for a different reason. It leaves room to draw multiple ports around an application without suggesting a stack of layers. The number six itself has no special meaning. <sup><a href="#ref-1">[1]</a></sup>
+
+Want to know more about hexagons? [Watch CGP Grey’s *Hexagons are the Bestagons*](https://www.youtube.com/watch?v=thOifuHs6eY).
 
 </div>
 </aside>
@@ -36,21 +36,21 @@ We use the same booking code as in the [Clean Architecture chapter](../clean-arc
 Start with the top row of the diagram. The web controller asks the application to book a visit, and the interactor uses the JPA adapter to store it. Now follow the bottom row. A test makes the same request, this time with an in-memory store.
 
 <figure class="architecture-figure">
-<div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram. Scroll horizontally to see the complete figure.">
-<img src="../../diagrams/hexagonal-ports.svg" alt="A hexagon contains the application. On the left, the web controller and a test drive the port BookVisitUseCase. On the right, a JPA adapter and an in-memory adapter implement the port VisitStore." style="max-width:100%;height:auto" />
+<div class="diagram-scroll" tabindex="0" role="region" aria-label="Ports and adapters diagram">
+<img src="../../diagrams/hexagonal-ports.svg" width="1000" height="600" alt="A hexagon contains the application. On the left, the web controller and a test drive the port BookVisitUseCase. On the right, a JPA adapter and an in-memory adapter implement the port VisitStore." style="max-width:100%;height:auto" />
 </div>
-<figcaption>Two ways to run the same booking in our working copy. Solid arrows show which port the callers use. Dashed arrows point from each storage adapter to the interface it implements.</figcaption>
+<figcaption>Two ways to run the same booking in our working copy. Solid arrows show which port the callers use. Dashed arrows point from each storage adapter to the interface it implements. <a href="../../diagrams/hexagonal-ports.svg">Open the full diagram</a>.</figcaption>
 </figure>
 
-On the right, the arrows point back to `VisitStore` because both adapters implement that interface. During a booking, the interactor calls whichever adapter it was given.
+On the right, the arrows point back to `VisitStore` because both adapters implement the interface defined by the booking core. That direction in the source code is **dependency inversion**. During a booking, the interactor calls whichever adapter it was given.
 
 The diagram covers submitting a booking. Opening the form or showing it again after an error also needs the owner and pet for display. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper for that lookup. This part of the web adapter still depends on the repository.
 
 ## A second driving adapter, a test
 
-To see how the test uses the lower path in the diagram, look at `setUp()`. It creates a fresh in-memory store with pet 7 registered to owner 1 and passes that store to the interactor. The test then calls the same `bookVisit` operation as the web controller.
+To see how the test uses the lower path in the diagram, look at `setUp()`. It creates a fresh in-memory store with its own test data, pet 7 and owner 1, and passes that store to the interactor. The running H2 demo uses owner 1 and pet 1 for Leo. This uses the same [constructor dependency injection as the JPA configuration](../clean-architecture/#how-the-adapters-carry-out-the-booking). The test then calls the same `bookVisit` operation as the web controller.
 
-<p class="code-source"><span><strong>BookVisitInteractorTests.java</strong><small>Our tests</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L38-L49" target="_blank" rel="noopener noreferrer" aria-label="View BookVisitInteractorTests.java on GitHub (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>BookVisitInteractorTests.java</strong><small>Our tests</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L38-L49" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: BookVisitInteractorTests.java (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 @BeforeEach
@@ -88,3 +88,6 @@ For this booking, the two views answer different questions about the same code. 
 
 <a id="ref-2"></a>
 **[2]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," Clean Coder Blog, 13 August 2012, introduction and section "Crossing boundaries." Accessed 18 November 2026.
+
+<a id="ref-3"></a>
+**[3]** Thomas C. Hales, “[The Honeycomb Conjecture](https://arxiv.org/abs/math/9906042),” 8 June 1999, preprint. Accessed 13 December 2026.

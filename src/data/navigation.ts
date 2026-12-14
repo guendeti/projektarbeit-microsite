@@ -1,6 +1,7 @@
 export const siteNameLead = 'Software Architecture';
 export const siteNameAccent = 'Explained';
 export const siteName = `${siteNameLead} ${siteNameAccent}`;
+export const siteSubtitle = 'Understanding architectural patterns through Spring PetClinic';
 
 export type TopicDiagram = 'monolith' | 'modular' | 'microservices' | 'scs' | 'layered' | 'clean' | 'hexagonal' | 'onion';
 
@@ -43,20 +44,25 @@ export const chapterGroups: ChapterGroup[] = [
       {
         slug: 'modular-monolith',
         title: 'Modular Monolith',
-        summary: 'A modular monolith is released as one application with clear boundaries between its modules. A module can offer a way for other modules to use its features while keeping details such as how it stores data private.',
+        summary: 'The clinic still deploys one application. Here, one module handles owners and visits while another handles vets. Each exposes an interface and keeps its internal details private.',
         diagram: 'modular',
       },
       {
         slug: 'microservices',
         title: 'Microservices',
-        summary: 'Microservices are services that can be deployed independently and communicate over a network. A service can have its own release schedule. Where services depend on each other, teams also need to plan for delays and failures.',
+        summary: 'The clinic can deploy each service independently. In this design, Visits asks Owners to verify pet ownership over HTTP and waits for a reply before confirming the booking.',
         diagram: 'microservices',
       },
       {
         slug: 'scs-and-isa',
-        title: 'Self-contained Systems and ISA',
-        summary: 'A self-contained system has its own user interface, logic and data. It is designed to keep its main tasks working if another system is temporarily unavailable. Independent Systems Architecture (ISA) gives broader principles for designing and running independent parts of a system.',
+        title: 'Self-contained Systems',
+        summary: 'Each web application owns its user interface, logic and data. Here, Visits checks a local copy of ownership records. Booking can continue during an Owners outage, but recent transfers may be missing.',
         diagram: 'scs',
+      },
+      {
+        slug: 'independent-systems-architecture',
+        title: 'Independent Systems Architecture (ISA)',
+        summary: 'See which decisions independent systems need to share and which each team can make locally.',
       },
     ],
   },

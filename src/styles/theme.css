@@ -36,7 +36,7 @@
   --text-section: clamp(1.625rem, 1.4rem + 0.5vw, 1.875rem);
   --text-subsection: 1.3rem;
   --line-body: 1.55;
-  --measure: 93.5ch;
+  --measure: 64rem;
 
   --color-page: #fff;
   --color-surface: #fff;
@@ -52,6 +52,19 @@
   --color-accent-border: #9fbed7;
   --color-honey: #ffb930;
   --color-success-soft: #edf5ef;
+  --color-warning-soft: #fff2d9;
+  --color-error-soft: #faece7;
+
+  --diagram-owners: #e1f1eb;
+  --diagram-owners-edge: #346b5c;
+  --diagram-visits: #fae8d9;
+  --diagram-visits-edge: #8c4b2d;
+  --diagram-vets: #eee6f5;
+  --diagram-vets-edge: #705582;
+  --diagram-core: #fbf0d9;
+  --diagram-core-edge: #8a682d;
+  --diagram-application: #e7f0ec;
+  --diagram-adapter: #f0f3f5;
   --color-border: #d7dce1;
   --color-control-border: #657585;
   --color-soft: #f4f5f6;

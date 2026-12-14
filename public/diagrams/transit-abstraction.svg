@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="236" viewBox="0 0 600 236" role="img" aria-labelledby="title desc">
+  <title id="title">Two maps of the same fictional transport network</title>
+  <desc id="desc">The geographic view shows an irregular route around terrain. The schematic view straightens the same two lines. In both views one line runs from A through B to C, and the other runs from D through B to E. Passengers can change at B.</desc>
+  <rect x="1" y="1" width="289" height="234" rx="12" fill="#f6f4ec" stroke="#d7dce1"/>
+  <rect x="310" y="1" width="289" height="234" rx="12" fill="#f6f4ec" stroke="#d7dce1"/>
+  <path d="M154 54c-26 20-51 24-49 53 1 21 17 26 13 52-4 24-20 39-38 60" fill="none" stroke="#d2e8fa" stroke-width="13"/>
+  <path d="M209 52l53 8 13 35-32 18-36-14-19-24zM199 152l55-5 20 33-10 36-60 5-23-35z" fill="#e7eddf"/>
+
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 134C67 102 106 169 149 128S213 118 252 80M346 132H563" stroke="#0064a6"/>
+    <path d="M84 77C106 77 137 84 149 128S166 181 205 194M454 72V191" stroke="#a95124"/>
+  </g>
+  <g fill="#fff" stroke="#142f46" stroke-width="2">
+    <circle cx="39" cy="134" r="6"/><circle cx="149" cy="128" r="8"/><circle cx="252" cy="80" r="6"/>
+    <circle cx="84" cy="77" r="6"/><circle cx="205" cy="194" r="6"/>
+    <circle cx="346" cy="132" r="6"/><circle cx="454" cy="132" r="8"/><circle cx="563" cy="132" r="6"/>
+    <circle cx="454" cy="72" r="6"/><circle cx="454" cy="191" r="6"/>
+  </g>
+  <g fill="#142f46" font-family="system-ui,sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+    <text x="145" y="35">Geographic</text><text x="455" y="35">Schematic</text>
+    <text x="38" y="162">A</text><text x="170" y="151">B</text><text x="250" y="66">C</text>
+    <text x="82" y="65">D</text><text x="228" y="202">E</text>
+    <text x="346" y="159">A</text><text x="476" y="159">B</text><text x="563" y="159">C</text>
+    <text x="478" y="79">D</text><text x="478" y="198">E</text>
+  </g>
+</svg>

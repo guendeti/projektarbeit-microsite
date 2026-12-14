@@ -31,7 +31,7 @@ To see how the layers work together in our variant, follow the solid arrows from
 
 In the original booking code, the controller checks the visit date and adds a field error when the date is too early. <sup><a href="#ref-2">[2]</a></sup> In our variant, `VisitService.bookVisit` gives both the form and a possible import job the same operation to call. The caller supplies the booking details, and the service coordinates the checks and the save. That is the role of the **service layer**. <sup><a href="#ref-3">[3]</a></sup>
 
-<p class="code-source"><span><strong>VisitService.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/layered/VisitService.java#L34-L46" target="_blank" rel="noopener noreferrer" aria-label="View VisitService.java on GitHub (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>VisitService.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/layered/VisitService.java#L34-L46" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitService.java (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public void bookVisit(int ownerId, int petId, Visit visit) {
@@ -57,7 +57,7 @@ The <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882
 
 The import job can use the date and ownership checks by calling `bookVisit` directly. One detail still needs attention. The web form uses `@Valid` to check the description against the constraints on `Visit`: it must contain text and can be at most 255 characters long. A direct call to `bookVisit` does not run that form validation. If every entry point must give the same feedback for a blank description, the import job needs an explicit validation step or the service must take responsibility for that check too. <sup><a href="#ref-2">[2]</a></sup>
 
-The same distinction helps with testing. A test can call the service with today's date and check for `InvalidVisitDateException` without starting a web server or reading a database. A test that also needs to check whether the visit was actually stored must exercise the repository and its database mapping. The [architecture comparison](../architecture-comparison/#what-the-shared-tests-establish) describes the checks shared by the variants.
+The same distinction helps with testing. The original controller already received `OwnerRepository` through its constructor. Our refactoring moves the booking checks into `VisitService`, which also receives the repository through its constructor. This is **dependency injection**. A test can supply a mock repository and call the service with today's date without a web server or database. The service still knows the Spring Data interface and the JPA types. A test that checks whether a visit was actually stored must exercise the database mapping. The [architecture comparison](../architecture-comparison/#what-the-shared-tests-establish) describes the checks shared by the variants. <sup><a href="#ref-2">[2]</a></sup>
 
 ## What still depends on storage?
 

@@ -27,14 +27,14 @@ const scenarios = {
     transferred: {
       owners: 'Owner 56 · version 8',
       visits: 'Owner 42 · version 7',
-      delivery: 'Owners recorded the transfer. Visits still uses version 7.',
+      delivery: 'Update pending. Owners recorded the transfer. Visits still uses version 7.',
       owner42: 'Accepted',
       owner56: 'Rejected',
     },
     applied: {
       owners: 'Owner 56 · version 8',
       visits: 'Owner 56 · version 8',
-      delivery: 'Visits has applied version 8.',
+      delivery: 'Update applied. Visits now uses version 8.',
       owner42: 'Rejected',
       owner56: 'Accepted',
     },
@@ -51,7 +51,9 @@ for (const section of document.querySelectorAll('[data-booking-scenario]')) {
     const state = states[selected];
 
     for (const field of fields) {
-      field.textContent = state[field.dataset.field];
+      const value = state[field.dataset.field];
+      field.textContent = value;
+      if (value === 'Accepted' || value === 'Rejected') field.dataset.result = value.toLowerCase();
     }
     for (const option of buttons) {
       option.setAttribute('aria-pressed', String(option === button));

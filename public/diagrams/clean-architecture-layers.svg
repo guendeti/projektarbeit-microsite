@@ -7,10 +7,10 @@
     </marker>
   </defs>
   <g stroke="#142f46" stroke-width="2">
-    <circle cx="400" cy="277" r="250" fill="#edf5fc"/>
-    <circle cx="400" cy="277" r="194" fill="#d2e8fa"/>
-    <circle cx="400" cy="277" r="136" fill="#ffffff"/>
-    <circle cx="400" cy="277" r="75" fill="#f6f4ec"/>
+    <circle cx="400" cy="277" r="250" fill="#f0f3f5"/>
+    <circle cx="400" cy="277" r="194" fill="#dbe6e5"/>
+    <circle cx="400" cy="277" r="136" fill="#e7f0ec"/>
+    <circle cx="400" cy="277" r="75" fill="#fbf0d9"/>
   </g>
 
   <g font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#142f46" text-anchor="middle">

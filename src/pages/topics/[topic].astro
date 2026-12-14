@@ -10,37 +10,47 @@ export function getStaticPaths() {
 const { group } = Astro.props;
 const title = group.title;
 const hasDiagrams = group.chapters.some(chapter => chapter.diagram);
+const principles = group.chapters.find(chapter => chapter.slug === 'independent-systems-architecture');
 ---
 <SiteLayout title={title} description={group.description}>
   <p>{group.description}</p>
+  {group.slug === 'application-architecture' && (
+    <p>Clean and Hexagonal look at the same booking code. Clean follows the direction of the source dependencies. Hexagonal shows which adapters can connect to the booking operation.</p>
+  )}
   <nav class:list={['chapter-nav', { 'comparison-board': hasDiagrams }]} aria-label={`${title} chapters`}>
     {group.slug === 'system-architecture' && (
       <ul class="diagram-key framed-card" aria-label="Diagram key" role="list">
-        <li><strong>A · B</strong> Business capabilities</li>
         <li><span class="key-unit" aria-hidden="true"></span> Deployable unit</li>
         <li><span class="key-module" aria-hidden="true"></span> Module boundary</li>
-        <li><span class="key-call" aria-hidden="true"></span> Network call</li>
+        <li><span class="key-call" aria-hidden="true">←</span> HTTP request</li>
       </ul>
     )}
     <ul class:list={['cards', { 'has-diagram-captions': group.slug === 'application-architecture' }]} role="list">
-      {group.chapters.map(chapter => (
+      {group.chapters.filter(chapter => chapter !== principles).map(chapter => (
         <li class:list={{ comparison: chapter.slug === 'architecture-comparison' }}>
-          <a
-            class="navigation-action framed-card topic-link"
-            href={`${base}/chapters/${chapter.slug}/`}
-            aria-labelledby={`${chapter.slug}-title`}
-            aria-describedby={`${chapter.slug}-summary`}
-          >
-            <h2 id={`${chapter.slug}-title`}>
-              {chapter.slug === 'architecture-comparison' ? 'Compare application architectures' : chapter.title}
+          <div class="framed-card topic-link">
+            <h2>
+              <a href={`${base}/chapters/${chapter.slug}/`} aria-describedby={`${chapter.slug}-summary`}>
+                {chapter.slug === 'architecture-comparison' ? 'Compare application architectures' : chapter.title}
+              </a>
             </h2>
             {chapter.diagram && <div class="preview"><TopicDiagram kind={chapter.diagram} /></div>}
             <p id={`${chapter.slug}-summary`}>{chapter.summary}</p>
-          </a>
+          </div>
         </li>
       ))}
     </ul>
   </nav>
+  {principles && (
+    <section aria-labelledby="independent-systems-architecture">
+      <h2 id="independent-systems-architecture">Independent Systems Architecture</h2>
+      <p>ISA brings together principles for designing and operating independent systems. The clinic examples show where teams need shared agreements, such as how they exchange data, and where teams can make decisions locally.</p>
+      <p><a href={`${base}/chapters/${principles.slug}/`}>Read the ISA principles and the clinic examples</a></p>
+    </section>
+  )}
+  {principles && (
+    <p><a href={`${base}/chapters/architecture-comparison/#choosing-on-both-levels`}>Compare release decisions with changes to the booking code</a></p>
+  )}
   <a href={`${base}/#topic-map`}>Back to the overview</a>
 </SiteLayout>
 
@@ -79,16 +89,16 @@ const hasDiagrams = group.chapters.some(chapter => chapter.diagram);
   .diagram-key span[aria-hidden='true'] { inline-size: 1rem; flex: none; }
   .key-unit, .key-module { block-size: .75rem; border: 2px solid var(--color-ink); }
   .key-module { border-style: dashed; }
-  .key-call { border-block-start: 2px solid var(--color-ink); }
+  .key-call { font-size: 1.25rem; line-height: 1; }
 
   .topic-link {
-    --nav-edge: var(--color-ink);
-    --nav-hover: color-mix(in srgb, var(--color-paper) 85%, var(--color-honey));
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-4);
-    font-weight: 400;
+    border: 1px solid var(--color-accent-border);
+    box-shadow: none;
   }
 
   .topic-link h2 {
@@ -98,6 +108,11 @@ const hasDiagrams = group.chapters.some(chapter => chapter.diagram);
   }
 
   .topic-link p { margin: 0; color: var(--color-text); }
+
+  .topic-link a { color: var(--color-accent-dark); }
+  .topic-link a::after { content: ''; position: absolute; inset: 0; }
+  .topic-link:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .topic-link:hover { background: var(--color-accent-soft); }
 
   @container (min-width: 36rem) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

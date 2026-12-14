@@ -26,13 +26,11 @@ On the left, the reminder relies on the fields it finds in the owner's record. I
 From the owner module's point of view, the lookup is part of its **provided interface**. From the reminder module's point of view, it is part of its **required interface**. Both modules run in one application, so the reminder can make the request through an ordinary Java method call. <sup><a href="#ref-2">[2]</a></sup>
 
 <aside class="chapter-fun-fact" aria-label="Modular monolith analogy">
-
-![](../../assets/cat-walking.webp)
-
-<div class="chapter-speech-bubble framed-card bento-note">
-  <span class="bento-box" aria-hidden="true"><span></span><span></span></span>
-  <p>Think of a lunchbox with separate compartments. Each compartment holds a different type of food, but everything is carried in one box. A modular monolith works the same way: the code is organised into separate modules, but they are all deployed together as one application.</p>
-</div>
+  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
+  <div class="chapter-speech-bubble framed-card bento-note">
+    <span class="bento-box" aria-hidden="true"><span></span><span></span></span>
+    <p>Think of a lunchbox with separate compartments. Each compartment holds a different type of food, but everything is carried in one box. A modular monolith works the same way: the code is organised into separate modules, but they are all deployed together as one application.</p>
+  </div>
 </aside>
 
 ## Where the boundaries fall in Spring PetClinic
@@ -50,9 +48,19 @@ Read each arrow in the diagram as “uses code from”. All four packages run in
 
 The package structure gives us a place to draw the boundary. What crosses it depends on the types the package exposes. For instance, `VisitController` is package-private, while `OwnerRepository` is public and lets callers load and save owners. If we added the reminder from our example, it would only need the contact lookup. Giving it that operation would let the owner module keep control of how it reads and stores those details. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
+The project fork also has an executable [module check](https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/ModularityTests.java#L29-L40). Spring Modulith detects the `visits` module and checks the structure for problems such as cycles and access to another module’s internals. Deciding what the reminder should be able to ask Owners is still a design choice.
+
 ## When one deployment still fits
 
 Back in our clinic example, the team can change how it stores contact details and keep the reminder working through the same lookup. Both features still ship together. If the clinic starts a second instance to handle more bookings, that instance also runs the vet directory. What would it take to run more copies of booking alone? That's the question we pick up in [Microservices](../microservices/). <sup><a href="#ref-4">[4]</a></sup>
+
+<aside class="chapter-fun-fact" aria-labelledby="shopify-monolith-example">
+  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
+  <div class="chapter-speech-bubble framed-card">
+    <p><strong id="shopify-monolith-example">A real-world example: Shopify</strong><br />
+    Shopify invested in clearer module boundaries within its Rails monolith. Its engineering team developed Packwerk to detect unwanted static references between packages and flag them during code review. <sup><a href="#ref-5">[5]</a></sup></p>
+  </div>
+</aside>
 
 ## References
 
@@ -67,3 +75,6 @@ Back in our clinic example, the team can change how it stores contact details an
 
 <a id="ref-4"></a>
 **[4]** James Lewis and Martin Fowler, "[Microservices](https://martinfowler.com/articles/microservices.html)," 25 March 2014, introduction and "Componentization via Services." Accessed 17 November 2026.
+
+<a id="ref-5"></a>
+**[5]** Philip Müller, “[Under Deconstruction: The State of Shopify’s Monolith](https://shopify.engineering/shopify-monolith),” Shopify Engineering, 16 September 2020. Accessed 13 December 2026.
