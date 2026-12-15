@@ -1,7 +1,7 @@
 ---
 import { base, siteName } from '../data/navigation';
 import Sidebar from '../components/Sidebar.astro';
-import bodyFont from '../assets/fonts/atkinson-hyperlegible-latin-400.woff2?url';
+import bodyFont from '../assets/fonts/lato-latin-400-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -21,7 +21,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title === siteName ? siteName : `${title} | ${siteName}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={`${base}/favicon.ico`} />
+    <link rel="icon" type="image/png" sizes="64x64" href={`${base}/favicon.png`} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={`${base}/favicon.svg`} />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
   </head>
   <body>

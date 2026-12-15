@@ -4,37 +4,72 @@ title: 'Clean Architecture'
 description: "Switch between runtime calls and source dependencies to see how the booking core uses a persistence port."
 ---
 
-Suppose a receptionist at the pet clinic tries to book a visit for today. The original [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example) controller rejects today and earlier dates. A web form, a file import and an automated test could all ask the same question: can this visit be booked? Clean Architecture puts that decision in a use case that can run independently of the web framework and the database. <sup><a href="#ref-1">[1]</a></sup>
+Suppose the veterinary clinic decides to replace its existing database technology. Would the developers also have to change the rules that determine whether a visit can be booked?
+
+Ideally, a decision about how information is stored should have little influence on the business rules of the application. After all, whether a visit must take place in the future has nothing to do with the database used to store it.
+
+**Clean Architecture**, introduced by Robert C. Martin, aims to keep the business rules of an application independent of technical details such as databases, user interfaces and frameworks. <sup><a href="#ref-1">[1]</a></sup>
+
+To understand how this works, we need to take a closer look at the direction of dependencies within the code.
 
 ## TL;DR
 
-The booking code defines the storage operations it needs. A database adapter implements them. During a booking, the use case calls the adapter through that interface. A test can supply an in-memory store through the same interface and exercise the same rules.
+Clean Architecture organises the code around the business rules of an application. Dependencies in the source code point towards the inner layers, allowing the business logic to remain independent of external technologies. In our example, the booking logic defines what it needs from storage, while a separate adapter provides the implementation.
 
 ## The Dependency Rule
 
-Read the diagram from the centre outward. **Entities** hold business rules that can apply across applications. **Use cases** carry out tasks in a particular application, such as booking a visit. **Interface adapters** translate between the use case and a particular way of entering, displaying or storing data. **Frameworks and drivers** include the web framework, the database and the code that connects these tools to the application. <sup><a href="#ref-1">[1]</a></sup>
+At the heart of Clean Architecture is a principle that Robert C. Martin calls the **Dependency Rule**.
+
+The rule states that dependencies in the source code must point inwards. Code in an outer layer may depend on code in an inner layer, while the inner layers remain unaware of the implementation details surrounding them. <sup><a href="#ref-1">[1]</a></sup>
+
+To understand what this means in practice, start at the centre of the diagram below and work your way outwards.
 
 <figure class="architecture-figure">
-  <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Clean Architecture layers and inward source dependencies">
-    <img src="../../diagrams/clean-architecture-layers.svg" width="800" height="555" alt="Four concentric circles. Frameworks and drivers surround interface adapters, use cases and entities. Source dependency arrows point inward toward business rules." />
+  <div class="clean-model surface">
+    <img src="../../diagrams/clean-architecture-layers.svg" width="500" height="500" alt="Three source dependency arrows point inward from frameworks and drivers through interface adapters and use cases towards entities." />
+    <dl>
+      <dt>Frameworks and drivers</dt>
+      <dd>These include the technologies used to run the application, such as Spring MVC and the database infrastructure.</dd>
+      <dt>Interface adapters</dt>
+      <dd>These translate information between the application and external technologies. Examples include <code>CleanVisitController</code> and <code>JpaVisitStore</code>.</dd>
+      <dt>Use cases</dt>
+      <dd>These implement application-specific operations. In our example, <code>BookVisitInteractor</code> coordinates the date and ownership checks.</dd>
+      <dt>Entities</dt>
+      <dd>These represent the most general business rules. In a veterinary clinic, they could describe the behaviour of owners, pets and visits.</dd>
+    </dl>
   </div>
-  <figcaption>The responsibility areas of Clean Architecture. Arrows show the permitted direction of source code dependencies. Own diagram based on the original description. <sup><a href="#ref-1">[1]</a></sup></figcaption>
+  <figcaption>Our illustration of Robert C. Martin’s Dependency Rule, applied to the <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean" target="_blank" rel="noopener noreferrer">PetClinic Clean variant</a>. The arrows show allowed source dependencies. <sup><a href="#ref-1">[1]</a></sup> <a href="https://blog.cleancoder.com/uncle-bob/images/2012-08-13-the-clean-architecture/CleanArchitecture.jpg">View Martin’s original diagram</a>.</figcaption>
 </figure>
 
-The arrows show which code may refer to which types. Across a boundary, source code dependencies point inward. For example, a controller may refer to a booking interface defined in the core. If the core accepted Spring MVC's form-validation result, it would acquire a dependency back on the web framework. The number of circles can vary. <sup><a href="#ref-1">[1]</a></sup>
+Imagine that the class responsible for booking visits depended directly on `JpaVisitStore`. This class uses Jakarta Persistence (JPA) to map Java objects such as a visit to rows in database tables. The booking logic would then depend on a technical implementation located in an outer layer.
 
-Martin uses *Entities* for general business rules. In JPA, an entity is an object mapped to stored data. In our example, the booking rules live in the use case, while the existing JPA entities stay outside the core. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+According to the Dependency Rule, that dependency would point in the wrong direction.
 
-## Where the boundary falls in Spring PetClinic
+Instead, the booking logic defines an interface called `VisitStore`. The database adapter implements this interface and provides the functionality the booking operation requires.
 
-In the official application, the controller checks the date and saves an updated owner. <sup><a href="#ref-2">[2]</a></sup> In our [layered version](../layered-architecture/), the controller delegates booking to a service, but that service still accepts a JPA-mapped `Visit` and calls `OwnerRepository`. Our Clean refactoring changes what the booking code needs to know about storage. It lives in the same application under `visits.clean`.
+### What does an entity represent?
 
-Suppose we want to change how visits are stored. Which part of the booking code would need to change? Follow the call to the JPA adapter, then look at which types the booking code actually names.
+If you’re familiar with Spring and JPA, you may be wondering why the `Visit` class from the original Spring PetClinic application is missing from the centre of the diagram.
+
+The term **entity** has different meanings depending on the context. In Jakarta Persistence (JPA), an entity is a Java object mapped to persistent data. In Clean Architecture, an entity represents fundamental business rules and behaviour. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+
+In our simplified implementation, the booking rules are contained within the use case itself. The JPA entities remain outside the booking core, where they are used to retrieve and store information.
+
+<a id="where-the-boundary-falls-in-spring-petclinic"></a>
+
+## Applying Clean Architecture to the Spring PetClinic application
+
+In the original Spring PetClinic application, the web controller checks the visit date and saves the updated owner record. <sup><a href="#ref-2">[2]</a></sup> In our [layered implementation](../layered-architecture/), these responsibilities are delegated to a service that still works with the existing Spring Data repository and JPA entities.
+
+In our Clean Architecture implementation, we take this separation a step further. The booking logic only needs to know which operations are available to it. The details of how those operations are implemented remain outside the booking core.
+
+But if the booking logic has no direct dependency on the database adapter, how can it actually save a visit?
 
 <div data-clean-booking-views>
   <section class="interaction clean-visit surface" data-clean-visit aria-labelledby="clean-visit-title" data-view="runtime" hidden>
     <h3 id="clean-visit-title">One booking, two views</h3>
-    <p>Suppose the receptionist books a visit for tomorrow. Follow the call that saves the visit, then compare it with what each class needs to know in the source code.</p>
+    <p>Start with <strong>Runtime call</strong> to see which methods run when a visit is booked. Then switch to <strong>Source dependencies</strong> to see which classes and interfaces depend on one another in the source code.</p>
+    <p>Pay particular attention to the boundary between the booking core and the persistence adapter. The example traces a booking for tomorrow without running Java or saving a visit.</p>
     <div class="interaction-controls" role="group" aria-label="Diagram view">
       <button type="button" class="choice-control" data-show-view="runtime" aria-pressed="true">Runtime call</button>
       <button type="button" class="choice-control" data-show-view="dependency" aria-pressed="false">Source dependencies</button>
@@ -55,12 +90,12 @@ Suppose we want to change how visits are stored. Which part of the booking code 
       </div>
     </div>
     <div class="interaction-result" role="status">
-      <p data-evidence="runtime">The interactor calls <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L36" target="_blank" rel="noopener noreferrer"><code>visitStore.addVisit(ownerId, petId, date, description);</code></a> through the interface. Java resolves that single call through the interface to the JPA adapter's implementation.</p>
+      <p data-evidence="runtime">During a booking, the <code>BookVisitInteractor</code> makes the following call through the <code>VisitStore</code> interface. <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L36" target="_blank" rel="noopener noreferrer"><code>visitStore.addVisit(ownerId, petId, date, description);</code></a> In the running application, Java executes the corresponding method in <code>JpaVisitStore</code>, which handles the database operation.</p>
       <div data-evidence="dependency" hidden>
-        <p>The interactor names <code>VisitStore</code>. The JPA adapter implements that interface, so its source code depends on the core.</p>
+        <p>The <code>BookVisitInteractor</code> only refers to the <code>VisitStore</code> interface for storage. Since <code>JpaVisitStore</code> implements that interface, the database adapter depends on the booking core.</p>
         <ul>
-          <li><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L22" target="_blank" rel="noopener noreferrer"><code>private final VisitStore visitStore;</code></a></li>
-          <li><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L25" target="_blank" rel="noopener noreferrer"><code>public class JpaVisitStore implements VisitStore</code></a></li>
+          <li><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L22" target="_blank" rel="noopener noreferrer"><code>private final VisitStore visitStore;</code></a></li>
+          <li><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L25" target="_blank" rel="noopener noreferrer"><code>public class JpaVisitStore implements VisitStore</code></a></li>
         </ul>
       </div>
     </div>
@@ -71,21 +106,33 @@ Suppose we want to change how visits are stored. Which part of the booking code 
       <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Source dependencies in the Clean booking variant">
         <img src="../../diagrams/clean-dependencies.svg" width="1000" height="580" alt="CleanVisitController uses the input port BookVisitUseCase. BookVisitInteractor implements it and uses the output port VisitStore. JpaVisitStore implements VisitStore and uses OwnerRepository and the JPA entities. All dependencies that cross the core boundary point into it." />
       </div>
-      <figcaption>Source code dependencies in our Clean variant. Every arrow that crosses the boundary of the core points into it.</figcaption>
+      <figcaption>Source dependencies in our PetClinic Clean variant. Every arrow that crosses the boundary of the core points into it.</figcaption>
     </figure>
   </details>
 </div>
 <script type="module" src="../../interactions/clean-visit.js"></script>
 
-The use case calls out to the persistence adapter at runtime. In the source code, the adapter depends on the core because it implements the interface defined there. This is **dependency inversion**. Martin illustrates the same idea with a presenter that receives use case results. Here it lets the core call storage through an interface it owns. <sup><a href="#ref-1">[1]</a></sup>
+You may have noticed that the direction of the runtime call differs from the direction of the source code dependency across this boundary.
 
-## The two interfaces of the core
+At runtime, the booking operation calls the persistence adapter. In the source code, however, the persistence adapter depends on an interface defined by the booking core.
 
-The **input port**, <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitUseCase.java#L20-L24" target="_blank" rel="noopener noreferrer"><code>BookVisitUseCase</code></a>, defines the booking operation a caller can use. The form supplies an owner ID, a pet ID, a date and a description. An import job could supply the same values.
+This is an example of **dependency inversion**. By allowing the booking core to define the interface it requires, we can keep the business logic independent of the particular technology used to store visits. <sup><a href="#ref-1">[1]</a></sup>
 
-The **output port** in our example describes what the use case needs from storage. Read the two methods as a question and an action. The first asks whether this owner has this pet. The second records a visit once the checks pass.
+## Input and output ports
 
-<p class="code-source"><span><strong>VisitStore.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/core/VisitStore.java#L20-L26" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitStore.java (opens in a new tab)">View on GitHub</a></p>
+So far, we’ve focused on how the booking core communicates with the database. However, the core also needs a way to receive booking requests from the outside world.
+
+In our implementation, these two interactions are represented by two interfaces, commonly referred to as ports.
+
+### The input port
+
+The <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitUseCase.java#L20-L24" target="_blank" rel="noopener noreferrer"><code>BookVisitUseCase</code></a> interface defines how another part of the application can request a booking. The web controller supplies the owner ID and pet ID from the URL, along with the visit date and description from the form. A future file importer could provide exactly the same information.
+
+### The output port
+
+The `VisitStore` interface defines the operations that the booking core requires from storage. As you read through the interface below, notice that it describes two specific needs. The application must be able to verify pet ownership and record an accepted visit.
+
+<p class="code-source"><span><strong>VisitStore.java</strong><small>Our refactoring · Lines 20–26</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/VisitStore.java#L20-L26" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitStore.java lines 20 to 26 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public interface VisitStore {
@@ -97,20 +144,15 @@ public interface VisitStore {
 }
 ```
 
-When the use case asks whether the pet belongs to the owner, it receives a boolean. The JPA adapter loads the owner to answer that question. The `Owner` object stays inside the adapter.
+When the booking operation checks whether a pet belongs to an owner, it receives a simple `boolean` value. The persistence adapter may need to retrieve an entire owner record to answer that question, but the booking core never needs to work with that record directly.
 
 ## Following one booking through the use case
 
-<figure class="chapter-fun-fact" aria-label="A fictional conversation about visit dates">
-  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <figcaption class="chapter-speech-bubble surface surface-paper">
-    <p><strong>Dr. Helen Leary</strong><br />“Suppose we only take bookings from the day after tomorrow. Where would we change that rule?”</p>
-  </figcaption>
-</figure>
+In Clean Architecture, the class responsible for carrying out a use case is often referred to as an **interactor**. In our example, the `BookVisitInteractor` implements the operation defined by the `BookVisitUseCase` interface.
 
-An **interactor** is the class that carries out a use case. Start with the `if` that checks the date. For today or a missing date, the method stops before it asks storage about the pet. For tomorrow, it checks ownership before saving.
+As you read through the method below, try to identify the two conditions that must be satisfied before the application can save a visit.
 
-<p class="code-source"><span><strong>BookVisitInteractor.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L20-L39" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: BookVisitInteractor.java (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>BookVisitInteractor.java</strong><small>Our refactoring · Lines 20–39</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitInteractor.java#L20-L39" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: BookVisitInteractor.java lines 20 to 39 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public class BookVisitInteractor implements BookVisitUseCase {
@@ -135,23 +177,57 @@ public class BookVisitInteractor implements BookVisitUseCase {
 }
 ```
 
-For a missing, current or past date, `InvalidVisitDateException` returns control to the caller. In the web flow, the controller still loads the owner and pet when it shows the form again. For a future date, only a positive ownership check reaches `addVisit`.
+The interactor first checks whether the requested date is present and lies in the future. If the date is invalid, it throws an `InvalidVisitDateException` before making any calls to the store.
+
+Once the date has been accepted, the interactor asks the store whether the selected pet belongs to the specified owner. Only when both checks have passed does it call `addVisit()`.
+
+Notice that the interactor can make these decisions without knowing how the booking request was submitted or how the visit will eventually be stored.
 
 <aside class="chapter-note callout" aria-label="Booking detail">
-  <p><strong>From the booking desk.</strong> In the original PetClinic, a <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/Visit.java#L47-L52">new <code>Visit</code></a> starts with tomorrow's date. The date suggested by the form and the rule that accepts a submitted date are two decisions. For Helen's example, the Clean interactor is where we would change the rule. We would also check what date the form suggests.</p>
+  <p><strong>From the booking desk.</strong> In the original Spring PetClinic application, a <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/Visit.java#L47-L52">new <code>Visit</code></a> starts with tomorrow’s date. If the clinic starts requiring two days’ notice, we’ll need to change the rule in the interactor and check the date suggested by the form separately.</p>
 </aside>
 
 The description follows a different path. The web adapter checks that it contains text and is at most 255 characters long. The interactor passes it to the store. A caller using the input port directly gets the date and ownership checks, but must arrange description validation if it needs the same feedback as the form.
 
 ## How the adapters carry out the booking
 
-`CleanVisitController` receives a `VisitForm` and passes its date and description, together with the IDs from the URL, to the input port. If the interactor rejects the date, the controller attaches an error to the date field and shows the form again. A successful call returns normally, so the controller can redirect to the owner's page with a confirmation. Opening or redisplaying the form takes a separate path: the controller passes `OwnerRepository` to the shared form helper to load the owner and pet.
+### The web adapter
 
-On the storage side, <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L33-L46" target="_blank" rel="noopener noreferrer"><code>JpaVisitStore</code></a> implements both operations. For the ownership check it loads the owner and looks for the pet. To save, it loads the owner again, creates a JPA `Visit` from the values supplied by the core and saves the updated owner. That second lookup is a cost of this implementation. The check and save run without a shared transaction, so ownership can change between them.
+The `CleanVisitController` receives the information submitted through the booking form and passes it to the input port. If the interactor rejects the requested date, the controller translates the exception into an error message beside the date field. After a successful booking, it redirects the receptionist to the owner’s page.
 
-The configuration below makes the choice of store explicit. Spring supplies the repository. The configuration wraps it in a `JpaVisitStore` and passes that adapter to the interactor's constructor. Passing the store in this way is **dependency injection**. The inversion is in the source code: `VisitStore` belongs to the core, and the adapter implements it. The test can use the same constructor to supply a different store.
+Opening the form or displaying it again after an error follows a separate path. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper to retrieve the owner and pet information required for display.
 
-<p class="code-source"><span><strong>CleanVisitConfiguration.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/clean/config/CleanVisitConfiguration.java#L28-L31" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: CleanVisitConfiguration.java (opens in a new tab)">View on GitHub</a></p>
+### The persistence adapter
+
+On the other side of the application, <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L33-L46" target="_blank" rel="noopener noreferrer"><code>JpaVisitStore</code></a> implements the operations defined by `VisitStore`.
+
+To verify ownership, the adapter retrieves the owner record and searches for the selected pet. When saving a visit, it retrieves the owner again, creates a JPA `Visit` object and saves the updated owner record.
+
+As you examine the following code, look for the point at which the values supplied by the booking core are converted into a JPA entity.
+
+<p class="code-source"><span><strong>JpaVisitStore.java</strong><small>Our refactoring · Lines 38–46</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/persistence/JpaVisitStore.java#L38-L46" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: JpaVisitStore.java lines 38 to 46 (opens in a new tab)">View on GitHub</a></p>
+
+```java
+@Override
+public void addVisit(int ownerId, int petId, LocalDate date, String description) {
+    Owner owner = owners.findById(ownerId).orElseThrow();
+    Visit visit = new Visit();
+    visit.setDate(date);
+    visit.setDescription(description);
+    owner.addVisit(petId, visit);
+    owners.save(owner);
+}
+```
+
+The second lookup is a cost of this implementation. The check and the save run without a shared transaction, so ownership can change between them.
+
+### Connecting the core to the adapter
+
+We’ve now seen that the booking core depends on an interface and that the persistence adapter implements it. But how does the application know which implementation to use?
+
+The following configuration shows how Spring provides the repository, creates the `JpaVisitStore` adapter and passes it to the constructor of the `BookVisitInteractor`.
+
+<p class="code-source"><span><strong>CleanVisitConfiguration.java</strong><small>Our refactoring · Lines 28–31</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/config/CleanVisitConfiguration.java#L28-L31" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: CleanVisitConfiguration.java lines 28 to 31 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 @Bean
@@ -160,21 +236,49 @@ BookVisitUseCase bookVisitUseCase(OwnerRepository owners) {
 }
 ```
 
-## What the boundary buys the pet clinic
+Passing the adapter to the interactor through its constructor is an example of **dependency injection**.
 
-In our test, an in-memory store knows that pet 7 belongs to owner 1. Booking that pet for tomorrow adds a visit. Trying to book the same pet for owner 2 raises an error and leaves the store empty. The test calls the same input port as the controller without starting Spring or a database. It checks the booking decision. Verifying the JPA mapping still needs a database test. The [Hexagonal Architecture chapter](../hexagonal-architecture/#a-second-driving-adapter-a-test) shows the actual test code.
+The distinction between dependency injection and dependency inversion is important here. Dependency injection describes how an object receives its dependencies. Dependency inversion describes how the dependencies in the source code are organised.
 
-For a small clinic with one form, the [layered service](../layered-architecture/) already gives a second caller a way to reuse the date rule. What the extra interfaces buy here is independence from the storage model. If the clinic changes how visits are stored, the interactor can stay the same as long as the new store honours the same contract. The team still has to implement and wire that store and account for any changes to the data or the pages that read it.
+In our example, the booking core defines the interface, and the outer adapter implements it. We can therefore supply a different implementation through the same constructor when testing the application.
 
-<details class="architecture-detail surface surface-paper">
-  <summary class="disclosure-control">How could a test catch a dependency pointing outwards?</summary>
-  <p>Imagine changing <code>VisitStore</code> to return a Spring Data <code>Page</code>. A booking test might still pass, but the core would now need Spring Data. The ArchUnit rule in the local fork's <code>CleanArchitectureTests</code> checks the compiled core for references to <code>org.springframework.data</code> and <code>jakarta.persistence</code>, including their subpackages. A passing test only rules out these direct dependencies.</p>
-</details>
+## What are the benefits of this separation?
+
+One of the most immediate benefits becomes apparent when testing the booking operation. Instead of connecting to a database, we can provide an implementation of `VisitStore` that keeps its records in memory.
+
+This allows us to test the complete booking use case with a known set of owners and pets, without starting Spring or a database. The [Hexagonal Architecture chapter](../hexagonal-architecture/#a-second-driving-adapter-a-test) examines this test in more detail.
+
+The separation also makes it possible to change how visits are stored while keeping the booking logic unchanged, provided that the new implementation fulfils the same contract.
+
+However, these additional interfaces and adapters introduce their own maintenance costs. For a small application with a single booking form and relatively simple rules, a layered service may already provide sufficient separation.
+
+### How can we verify the Dependency Rule?
+
+Imagine a developer changes the `VisitStore` interface to return a `Page` object from Spring Data. The existing booking tests might still pass, even though the booking core now depends on a persistence framework.
+
+To catch dependencies like this, we use **ArchUnit**, a tool that checks compiled Java classes against architecture rules we define in tests.
+
+<p class="code-source"><span><strong>CleanArchitectureTests.java</strong><small>Our tests · Lines 25–34</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/CleanArchitectureTests.java#L25-L34" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: CleanArchitectureTests.java lines 25 to 34 (opens in a new tab)">View on GitHub</a></p>
+
+```java
+@Test
+void coreDoesNotReferencePersistenceFrameworks() {
+    var core = new ClassFileImporter().importPackages("org.springframework.samples.petclinic.visits.clean.core");
+    noClasses().that()
+        .resideInAPackage("..visits.clean.core..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage("org.springframework.data..", "jakarta.persistence..")
+        .check(core);
+}
+```
+
+The rule in `CleanArchitectureTests` checks the compiled booking core for direct references to `org.springframework.data` and `jakarta.persistence`, including their subpackages. It helps us enforce this particular architectural constraint, although passing the test alone does not guarantee that every aspect of Clean Architecture has been implemented correctly.
 
 ## References
 
 <a id="ref-1"></a>
-**[1]** Robert C. Martin, “[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html),” 13 August 2012, sections “The Dependency Rule,” “Entities,” “Use Cases,” “Interface Adapters,” “Frameworks and Drivers,” “Only Four Circles?,” “Crossing boundaries” and “What data crosses the boundaries.” Accessed 18 November 2026.
+**[1]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," 13 August 2012, sections "The Dependency Rule," "Entities," "Use Cases," "Interface Adapters," "Frameworks and Drivers," "Only Four Circles?," "Crossing boundaries" and "What data crosses the boundaries." Accessed 18 November 2026.
 
 <a id="ref-2"></a>
-**[2]** Spring Projects contributors, *Spring PetClinic*, commit `500158f732419217507c7656904b8e6aa1bcc0d6`, <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">original visit form handler</a> and <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/Visit.java#L33-L45" target="_blank" rel="noopener noreferrer">mapped visit and form fields</a>. Accessed 18 November 2026.
+**[2]** Spring Projects contributors, *Spring PetClinic*, commit `3be767b4d6ebde5e331302c546d31a3e6884737c`, <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">original visit form handler</a> and <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/Visit.java#L33-L45" target="_blank" rel="noopener noreferrer">mapped visit and form fields</a>. Accessed 15 December 2026.

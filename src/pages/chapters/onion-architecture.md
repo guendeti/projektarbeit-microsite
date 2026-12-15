@@ -4,38 +4,72 @@ title: 'Onion Architecture'
 description: "See how the PetOwner domain model makes booking decisions and how outer adapters depend on its repository interface."
 ---
 
-Suppose a receptionist at the pet clinic wants to book a vaccination for tomorrow. The date is valid, but the selected pet belongs to another owner. Which part of the application should refuse the booking? **Onion Architecture** puts the domain model at the centre. In our version of [Spring PetClinic](../what-is-software-architecture/#about-the-spring-petclinic-example), an owner object answers that question using the pet IDs it already holds. The same decision can be tested without loading a web form or connecting to a database. <sup><a href="#ref-1">[1]</a></sup>
+Imagine a receptionist booking a vaccination for tomorrow. The requested date is valid, but the receptionist accidentally selects a pet belonging to a different owner.
+
+Which part of the application should be responsible for detecting this mistake?
+
+One possibility is to let a booking service retrieve the necessary information and perform the check. Another is to represent the owner as an object that already knows which pets belong to them and can make that decision itself.
+
+**Onion Architecture**, introduced by Jeffrey Palermo, places the domain model at the centre of the application. The surrounding layers coordinate the application’s operations and provide access to external technologies. <sup><a href="#ref-1">[1]</a></sup>
 
 ## TL;DR
 
-The application service loads a `PetOwner` and asks it to book a visit. If the date and pet are valid, the domain object returns a `NewVisit`. The service then asks a repository to store it. The booking code defines the repository interface, and the infrastructure supplies its implementation. <sup><a href="#ref-1">[1]</a></sup>
+Onion Architecture places the domain model and its business rules at the centre of the application. In our implementation, a `PetOwner` object decides whether a visit can be accepted. The application service coordinates the booking, while the surrounding infrastructure handles data storage. <sup><a href="#ref-1">[1]</a></sup>
 
-## Reading the rings
+<a id="reading-the-rings"></a>
 
-Start in the centre of the diagram. The **domain model** represents the business concepts and rules. The application ring coordinates a task that uses those rules. The outer ring contains the web interface, the code that talks to the database, and the tests. The arrows describe dependencies in the source code. Code in an outer ring can refer directly to any ring further in. <sup><a href="#ref-1">[1]</a></sup>
+## Understanding the layers of Onion Architecture
 
-<aside class="chapter-fun-fact" aria-labelledby="chopping-the-onion">
-  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
-  <div class="chapter-speech-bubble surface surface-paper">
-    <p><strong id="chopping-the-onion">Chopping the Onion</strong><br />
-      Cut an onion in half and you can see its layers around the centre. In Onion Architecture, the domain model sits at the centre, and source code dependencies point inward.</p>
-  </div>
-</aside>
+The name Onion Architecture comes from the way the architecture is typically illustrated. Much like the layers of an onion, the different parts of the application are arranged around a central core. <sup><a href="#ref-1">[1]</a></sup>
+
+Starting at the centre of the diagram, we can distinguish between the following responsibilities in our implementation.
+
+### The domain model
+
+The domain model represents the concepts and rules of the business area the application supports. In our example, these include pet owners, their pets and the conditions under which a visit can be accepted.
+
+### The application layer
+
+The application layer coordinates the steps required to complete an operation. When booking a visit, it retrieves the relevant owner, asks the domain model to evaluate the booking and arranges for the accepted visit to be stored.
+
+### The outer layer
+
+The outer layer contains the technical components that allow the application to interact with its surroundings. In our example, these include the web controller, the database adapter and the tests.
 
 <figure class="architecture-figure">
   <div class="diagram-scroll surface" id="onion-build-views" tabindex="0" role="region" aria-label="Complete Onion Architecture diagram">
     <img src="../../diagrams/onion-architecture.svg" width="760" height="565" alt="PetOwner and its repository interface are in the centre. The application service uses the domain, the controller uses the service, the JPA adapter implements the repository interface, and the tests exercise the domain directly." />
   </div>
-  <figcaption>Source code dependencies in our booking variant. Follow the arrows from the controller, storage adapter and tests towards the domain.</figcaption>
+  <figcaption>Our <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion" target="_blank" rel="noopener noreferrer">PetClinic Onion variant</a> places the repository interface beside the domain model. Both designs keep the database implementation outside. <sup><a href="#ref-1">[1]</a></sup></figcaption>
 </figure>
 
-The original Spring PetClinic checks the date in its web controller and saves the updated owner through `OwnerRepository`. <sup><a href="#ref-2">[2]</a></sup> In our Onion variant, `PetOwnerRepository` sits beside `PetOwner` in the `domain` package. In Palermo's description, repository interfaces typically sit in the ring around the domain model. <sup><a href="#ref-1">[1]</a></sup> `PetOwnerRepository` describes what booking needs, while the existing Spring Data `OwnerRepository` gives the outer implementation access to stored owners.
+The arrows in the diagram represent dependencies in the source code. Code in an outer layer may depend on code further inside the application.
+
+For example, follow the arrow from `PetOwnerTests` directly to `PetOwner`. The test can interact with the domain model without going through the application service. Similarly, the `JpaPetOwnerRepository` depends on an interface defined within the inner part of the application.
+
+<aside class="chapter-fun-fact" aria-labelledby="chopping-the-onion">
+  <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
+  <div class="chapter-speech-bubble surface surface-paper">
+    <p><strong id="chopping-the-onion">Chopping the Onion</strong><br />
+      What happens when you remove the outer layers of an onion? The centre remains. In a similar way, we can examine and test the domain model without starting the web interface or connecting to a database.</p>
+  </div>
+</aside>
+
+The original Spring PetClinic application checks the date in its web controller and saves the updated owner through `OwnerRepository`. <sup><a href="#ref-2">[2]</a></sup>
+
+In Palermo’s description, repository interfaces typically sit in the ring around the domain model. <sup><a href="#ref-1">[1]</a></sup> In our implementation, we’ve placed `PetOwnerRepository` alongside `PetOwner` in the `domain` package. It describes the operations needed for booking, while the existing Spring Data `OwnerRepository` gives the outer implementation access to stored owners.
 
 ## How the domain decides whether to accept a visit
 
-For booking, an owner needs an ID and the IDs of their pets. Details such as a postal address can stay in the clinic's existing owner record. Follow the two checks in `bookVisit` to see what that smaller model can decide.
+To understand what a domain model looks like in practice, consider what we actually need to know about a pet owner when processing a booking.
 
-<p class="code-source"><span><strong>PetOwner.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwner.java#L21-L42" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwner.java (opens in a new tab)">View on GitHub</a></p>
+The original owner record contains information such as the owner’s name, address and telephone number. However, none of these details are required to determine whether a particular pet belongs to that owner.
+
+For the purpose of booking a visit, our `PetOwner` class therefore contains only the owner’s identifier and the identifiers of their pets.
+
+As you examine the following code, look at how the `bookVisit()` method uses this information to decide whether the visit can be accepted.
+
+<p class="code-source"><span><strong>PetOwner.java</strong><small>Our refactoring · Lines 21–42</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwner.java#L21-L42" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwner.java lines 21 to 42 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public class PetOwner {
@@ -62,15 +96,23 @@ public class PetOwner {
 }
 ```
 
-First, the date must be present and later than `today`. Then the pet ID must be in this owner's set. Either check can stop the booking. If both pass, the method returns a `NewVisit` with the details that should be saved. At this point the database has received no write. Passing in `today` also lets the same method run against a fixed date in a test.
+The method first checks whether the requested date is present and lies in the future. It then verifies that the selected pet is among the owner’s registered pets.
 
-The description passes through to `NewVisit`. In our working copy, the web form checks that it contains text and is at most 255 characters long. A caller using the domain object directly gets the date and ownership checks. It would need to arrange description validation separately.
+If both conditions are satisfied, the method returns a `NewVisit` object containing the information required to store the visit.
 
-## How the service loads and saves
+At this point, the domain model has made its decision without accessing the database. Saving the accepted visit is a separate responsibility.
 
-The domain package defines two repository operations. `findOwner` can return an empty result for an unknown ID. `add` takes the accepted visit, including its owner and pet IDs.
+The description passes through to `NewVisit`. The web form checks that it contains text and is at most 255 characters long. A caller using the domain object directly would need to arrange description validation separately.
 
-<p class="code-source"><span><strong>PetOwnerRepository.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwnerRepository.java#L20-L26" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwnerRepository.java (opens in a new tab)">View on GitHub</a></p>
+## Coordinating the booking through an application service
+
+If the domain model decides whether a booking is valid, who retrieves the owner record and saves the accepted visit?
+
+These responsibilities are coordinated by an application service called `VisitBookingService`. To access the information it needs, the service uses an interface called `PetOwnerRepository`.
+
+The interface defines two operations. The first retrieves a pet owner by their identifier, returning an empty result if the owner is unknown. The second stores an accepted visit.
+
+<p class="code-source"><span><strong>PetOwnerRepository.java</strong><small>Our refactoring · Lines 20–26</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwnerRepository.java#L20-L26" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwnerRepository.java lines 20 to 26 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public interface PetOwnerRepository {
@@ -82,9 +124,9 @@ public interface PetOwnerRepository {
 }
 ```
 
-The application service uses that interface to complete one booking.
+The following implementation shows how the application service combines these operations with the business rules contained in the domain model.
 
-<p class="code-source"><span><strong>VisitBookingService.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/onion/application/VisitBookingService.java#L32-L37" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitBookingService.java (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>VisitBookingService.java</strong><small>Our refactoring · Lines 32–37</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion/application/VisitBookingService.java#L32-L37" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitBookingService.java lines 32 to 37 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 public void bookVisit(int ownerId, int petId, LocalDate date, String description) {
@@ -95,13 +137,25 @@ public void bookVisit(int ownerId, int petId, LocalDate date, String description
 }
 ```
 
-The order matters. An unknown owner stops the operation at `findOwner`. For a known owner, the service supplies today's date and lets `PetOwner` check the visit. An exception from either domain check prevents `owners.add(visit)` from running. This version therefore reads the owner even for an invalid date. That is a consequence of how we wrote this service.
+Notice the order in which the operations take place. The service first attempts to retrieve the owner. If the owner exists, it passes the requested booking details and today’s date to the `PetOwner` object.
 
-## Where the database comes in
+Only when the domain model accepts the booking does the service ask the repository to store the resulting visit.
 
-When Spring starts the application, <a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/onion/infrastructure/OnionVisitConfiguration.java#L25-L29"><code>OnionVisitConfiguration</code></a> passes a `JpaPetOwnerRepository` to the service's constructor. This is **dependency injection**. At runtime the call to `findOwner` reaches that adapter. In the source code the outer adapter depends on the inner interface it implements. That direction is **dependency inversion**. Palermo's example makes the same distinction. <sup><a href="#ref-1">[1]</a></sup>
+In this implementation, the owner is therefore retrieved even when the requested date is invalid. The order follows from the way we’ve written this service. Onion Architecture leaves that choice to the developer.
 
-<p class="code-source"><span><strong>JpaPetOwnerRepository.java</strong><small>Our refactoring</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/main/java/org/springframework/samples/petclinic/visits/onion/infrastructure/JpaPetOwnerRepository.java#L37-L41" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: JpaPetOwnerRepository.java (opens in a new tab)">View on GitHub</a></p>
+## Connecting the domain model to the database
+
+The `PetOwnerRepository` interface describes the operations the application requires, but it does not specify how the information is retrieved or stored.
+
+In the outer layer of our application, a class called `JpaPetOwnerRepository` implements this interface using the existing Spring Data repository.
+
+When Spring starts the application, <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion/infrastructure/OnionVisitConfiguration.java#L25-L29"><code>OnionVisitConfiguration</code></a> passes the adapter to the service’s constructor. This is **dependency injection**.
+
+The outer adapter depends on the inner interface it implements. This direction of dependency in the source code illustrates **dependency inversion**. <sup><a href="#ref-1">[1]</a></sup>
+
+The following code shows how the adapter converts an owner record from the database into the smaller `PetOwner` object used by the booking logic.
+
+<p class="code-source"><span><strong>JpaPetOwnerRepository.java</strong><small>Our refactoring · Lines 37–41</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion/infrastructure/JpaPetOwnerRepository.java#L37-L41" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: JpaPetOwnerRepository.java lines 37 to 41 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 @Override
@@ -111,15 +165,25 @@ public Optional<PetOwner> findOwner(int ownerId) {
 }
 ```
 
-The adapter asks Spring Data for an owner and copies the pet IDs into a set. If an owner was found, the domain gets a `PetOwner` with the information available at lookup time. When `add` runs, the adapter looks up the stored owner again, builds a JPA `Visit`, attaches it to the selected pet and saves the owner. The two repository operations have no shared transaction in this variant. The domain test below can tell us which bookings the model accepts. Checking that a visit was actually saved requires exercising the mapping against a database.
+The adapter retrieves the owner and extracts the identifiers of their pets. It then creates a `PetOwner` object containing only the information required by the domain model.
+
+When an accepted visit needs to be saved, the adapter performs the corresponding translation in the other direction. It retrieves the stored owner again, creates a JPA `Visit` object and saves the updated record.
+
+The ownership check and the save do not share a single transaction. For example, the pet’s owner could change between the check and the attempt to save the visit. The domain test below tells us which bookings the model accepts. Checking that a visit was actually saved requires exercising the mapping against a database.
 
 The diagram follows the booking operation. To open the form or show it again after an error, `OnionVisitController` also passes the Spring Data repository to the shared form helper.
 
-## Testing the centre on its own
+<a id="testing-the-centre-on-its-own"></a>
 
-The test gives owner 1 a single pet, number 7, and fixes today at 2 November 2026. Those values are all the setup the model needs.
+## Testing the domain model in isolation
 
-<p class="code-source"><span><strong>PetOwnerTests.java</strong><small>Our tests</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/bdd7783bf9c778882b7ec77e0f0a2f402e20b247/src/test/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwnerTests.java#L28-L48" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwnerTests.java (opens in a new tab)">View on GitHub</a></p>
+One of the advantages of placing business rules within the domain model becomes particularly apparent when writing tests.
+
+To test the booking rules, we can create a `PetOwner` object directly in our test and specify which pets belong to that owner. We can also provide a fixed reference date instead of relying on the current system date.
+
+In the following example, owner 1 has a single pet with the ID 7, and today’s date is fixed at 2 November 2026.
+
+<p class="code-source"><span><strong>PetOwnerTests.java</strong><small>Our tests · Lines 28–48</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/onion/domain/PetOwnerTests.java#L28-L48" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: PetOwnerTests.java lines 28 to 48 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 private static final LocalDate TODAY = LocalDate.of(2026, 11, 2);
@@ -145,17 +209,31 @@ void rejectsPetOfAnotherOwner() {
 }
 ```
 
-The first test checks the complete result, including the date and description. Moving the visit to today triggers the date error. Keeping tomorrow's date and changing only the pet to 8 triggers the ownership error. None of these cases needs a repository, even an in-memory one, because the test starts with an owner whose pets are already known.
+The first test verifies that a visit scheduled for the following day produces the expected `NewVisit` object. The second checks that a visit scheduled for the same day is rejected. The third attempts to book pet 8, which is absent from this owner’s set of pets.
 
-## How this differs from our Clean and Hexagonal examples
+All three scenarios can be tested directly on the domain object without starting Spring, connecting to a database or even providing an in-memory repository.
 
-Both the [Clean variant](../clean-architecture/) and this one keep booking rules independent of Spring and JPA. In our Clean implementation, the interactor checks the date first and asks a store whether the owner has the pet. Here the service first loads an owner, then the owner decides from its own data. Clean Architecture also allows rules in domain entities. The different order of checks and the choice to pass in today's date belong to our two implementations. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
+## How does Onion Architecture compare with Clean and Hexagonal Architecture?
 
-The [Hexagonal chapter](../hexagonal-architecture/) looks at how callers and storage adapters can be replaced. Its test goes through the booking use case with an in-memory store. Here the test exercises the domain decision directly. Both are useful: one checks an operation across a port, the other isolates the rules on a single object.
+All three approaches share the idea of keeping the business rules independent of external technologies. The differences become easier to understand when we examine how we’ve implemented the booking process. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
-## When the extra model earns its place
+In our [Clean Architecture implementation](../clean-architecture/), the `BookVisitInteractor` checks the requested date and asks the storage interface whether the selected pet belongs to the specified owner.
 
-Suppose the clinic changes how future appointments are stored. If the two repository operations can still deliver the same behaviour, the date and ownership checks can stay in `PetOwner`. The cost is visible in the adapter: someone must maintain the translation from a stored owner to a booking owner and from an accepted visit to a stored visit. For a small form with stable rules, the [layered service](../layered-architecture/) takes fewer steps. A separate domain model becomes more useful as the clinic gains rules it wants to change and test together. <sup><a href="#ref-1">[1]</a></sup>
+In our Onion Architecture implementation, the application service first retrieves a `PetOwner` object. The domain object then uses its own information to determine whether the booking is valid.
+
+This also affects how we write our tests. In the [Clean and Hexagonal implementation](../hexagonal-architecture/), we can test the complete booking operation using an in-memory storage adapter. In the Onion implementation, we can test the booking rules directly on the domain object.
+
+These differences reflect the design decisions made in our implementations. Clean Architecture also allows business rules to be placed in domain entities. <sup><a href="#ref-3">[3]</a></sup> Our Clean interactor reads `LocalDate.now()` itself, while the Onion service passes today’s date to the domain object. Either implementation could use a configurable clock to make date-related tests independent of the system date.
+
+## When is Onion Architecture a good choice?
+
+As an application grows, the rules governing its business processes may become increasingly complex. A veterinary clinic might eventually introduce different booking restrictions for certain treatments, animals or appointment types.
+
+A dedicated domain model provides a place to express and test related business rules independently of the surrounding infrastructure. <sup><a href="#ref-1">[1]</a></sup>
+
+However, maintaining a separate domain model also introduces additional work. In our example, the developers need to translate between the existing database entities and the objects used by the booking logic.
+
+For a small application with relatively simple rules, a [layered architecture](../layered-architecture/) may already be sufficient. As the complexity of the business logic increases, the additional separation offered by a dedicated domain model may become more valuable.
 
 **Not meant for everything.** In 2008, Jeffrey Palermo described Onion Architecture as an approach for long-lived business applications and applications with complex behaviour. He explicitly ruled out small websites as a use case for the pattern. <sup><a href="#ref-1">[1]</a></sup>
 
@@ -164,10 +242,10 @@ The [architecture comparison](../architecture-comparison/) follows the same book
 ## References
 
 <a id="ref-1"></a>
-**[1]** Jeffrey Palermo, "[The Onion Architecture: Part 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)," 29 July 2008, and “[The Onion Architecture: Part 2](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-2/),” 30 July 2008, practical example of repository interfaces and runtime wiring. Accessed 18 November 2026.
+**[1]** Jeffrey Palermo, "[The Onion Architecture: Part 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)," 29 July 2008, and "[The Onion Architecture: Part 2](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-2/)," 30 July 2008, practical example of repository interfaces and runtime wiring. Accessed 18 November 2026.
 
 <a id="ref-2"></a>
-**[2]** Spring Projects contributors, *Spring PetClinic*, commit `500158f732419217507c7656904b8e6aa1bcc0d6`, <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">original visit form handler</a>. Accessed 18 November 2026.
+**[2]** Spring Projects contributors, *Spring PetClinic*, commit `3be767b4d6ebde5e331302c546d31a3e6884737c`, <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">original visit form handler</a>. Accessed 15 December 2026.
 
 <a id="ref-3"></a>
 **[3]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," Clean Coder Blog, 13 August 2012, section "Entities." Accessed 18 November 2026.

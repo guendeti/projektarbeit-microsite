@@ -3,13 +3,14 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "test:layout": "playwright test",
+    "verify:code": "node scripts/verify-code.mjs",
     "astro": "astro"
   },
   "dependencies": {

@@ -7,24 +7,32 @@
 }
 
 @font-face {
-  font-family: 'Atkinson Hyperlegible';
-  src: url('../assets/fonts/atkinson-hyperlegible-latin-400.woff2') format('woff2');
+  font-family: 'Lato';
+  src: url('../assets/fonts/lato-latin-400-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Atkinson Hyperlegible';
-  src: url('../assets/fonts/atkinson-hyperlegible-latin-700.woff2') format('woff2');
+  font-family: 'Lato';
+  src: url('../assets/fonts/lato-latin-700-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 700;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Lato';
+  src: url('../assets/fonts/lato-latin-400-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-body: 'Lato', system-ui, sans-serif;
   --font-heading: 'Bricolage Grotesque', var(--font-body);
   --font-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-diagram: Arial, sans-serif;
@@ -37,7 +45,7 @@
   --text-section: clamp(1.625rem, 1.4rem + 0.5vw, 1.875rem);
   --text-subsection: 1.3rem;
   --line-body: 1.55;
-  --content-width: 74ch;
+  --content-width: 54rem;
 
   --color-page: #fff;
   --color-surface: #fff;
@@ -50,12 +58,18 @@
   --color-accent-soft: #edf5fc;
   --color-soft: #f4f5f6;
 
-  --diagram-owners: var(--color-paper);
-  --diagram-visits: var(--color-accent-soft);
-  --diagram-vets: var(--color-soft);
-  --diagram-core: var(--color-paper);
-  --diagram-application: var(--color-accent-soft);
-  --diagram-adapter: var(--color-soft);
+  /* System diagrams group records and behaviour by clinic responsibility. */
+  --diagram-owners: #ffce89;
+  --diagram-visits: #99d5fc;
+  --diagram-vets: #88dfc0;
+  /* Application diagrams group code by role. */
+  --diagram-core: #ffe895;
+  --diagram-application: #ffa9ad;
+  --diagram-adapter: #9ee3a1;
+  --diagram-infrastructure: #add9fa;
+  --diagram-support: #e8edf3;
+  --diagram-call: #991b1b;
+  --diagram-transfer: #ae430b;
   --frame-width: 1px;
   --content-border: var(--frame-width) solid var(--color-ink);
   --callout-border: 3px solid var(--color-accent);

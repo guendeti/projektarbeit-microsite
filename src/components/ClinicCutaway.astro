@@ -47,13 +47,18 @@ import { base } from '../data/navigation';
  <path fill="#ffefd3" d="M153 234L185 222 288 232V242L258 256 153 245Z"/>
  <path fill="#fff8e7" d="M153 234L185 222 288 232 258 246Z"/>
  <g transform="matrix(1 .1 0 1 184 179)">
- <path fill="#667b81" d="M23 31H32V47H41V51H13V47H23Z"/>
- <rect width="56" height="36" rx="4" fill="#435364"/><rect x="5" y="5" width="46" height="25" rx="2" stroke="none" fill="#b2e3d9"/>
- <path stroke="#387774" stroke-width="2" fill="none" d="M11 18H21L25 11 30 24 34 18H44"/>
+ <rect width="56" height="36" rx="4" fill="#546476"/>
+ <path d="M9 7h38M9 11h38" stroke-width="2"/>
+ <rect x="19" y="17" width="18" height="13" rx="3" fill="#798795"/>
+ <path fill="#667b81" d="M23 23H32V47H41V51H13V47H23Z"/>
  </g>
  <path fill="#feb33f" d="M248 237a11 11 0 0 1 22 0Z"/><path d="M257 223h4M245 238l28 2"/>
  <ellipse cx="313" cy="311" rx="38" ry="7" fill="#bc9467" opacity=".32" stroke="none"/>
  <image href={base + '/clinic/leo.svg'} x="269" y="228" width="100" height="98" preserveAspectRatio="xMidYMax meet"/>
+ <g id="greeting" opacity="0">
+   <path fill="#fff" d="M256 175h131a22 22 0 0 1 22 22v8a22 22 0 0 1-22 22h-53l-16 20-3-20h-59a22 22 0 0 1-22-22v-8a22 22 0 0 1 22-22Z"/>
+   <text x="322" y="210" text-anchor="middle" font-size="28" font-weight="700" fill="#25252d" stroke="none">Hi, I’m Leo!</text>
+ </g>
  <g id="side"><path fill="#518d83" d="M321 135L442 101 436 93 313 128V336L321 342Z"/><use href="#original" clip-path="url(#right)"/></g>
  <g id="front"><path d="M111 118L120 111 331 129V335L322 344V137Z" fill="#edbb80"/><use href="#original" clip-path="url(#left)"/></g>
  <g id="roof"><path fill="#975935" d="M106 116L324 134 450 98 442 107 323 145 116 125Z"/><use href="#original" clip-path="url(#clinic-top)"/></g>
@@ -88,7 +93,7 @@ import { base } from '../data/navigation';
   const slider = controls.querySelector('input')!;
   const part = (id: string) => model.querySelector<SVGElement>('#' + id)!;
   const roof = part('roof'), front = part('front'), side = part('side');
-  const cover = part('cover'), pieces = part('pieces');
+  const cover = part('cover'), pieces = part('pieces'), greeting = part('greeting');
   let current = 0, frame = 0;
   let drag: { x: number; value: number } | null = null;
 
@@ -101,6 +106,7 @@ import { base } from '../data/navigation';
     current = t;
     slider.value = String(Math.round(t * 100));
     const lift = phase(t / .76), spread = phase((t - .17) / .83), zoom = phase(t);
+    greeting.style.opacity = String(phase((t - .75) / .25));
     cover.style.opacity = String(1 - phase(t / .09));
     pieces.style.visibility = t ? 'visible' : 'hidden';
     model.setAttribute('viewBox', [-133 * zoom, -124 * zoom, 563 + 254 * zoom, 375 + 169 * zoom].join(' '));

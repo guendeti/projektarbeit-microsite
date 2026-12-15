@@ -1,28 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="555" viewBox="0 0 800 555" role="img" aria-labelledby="clean-layers-title clean-layers-desc">
-  <title id="clean-layers-title">Clean Architecture responsibility areas</title>
-  <desc id="clean-layers-desc">Four concentric circles show frameworks and drivers on the outside, then interface adapters, use cases and entities. Arrows across the rings point inward and show the permitted direction of source code dependencies.</desc>
-  <defs>
-    <marker id="clean-layers-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
-    </marker>
-  </defs>
-  <g stroke="var(--color-ink)" stroke-width="2">
-    <circle cx="400" cy="277" r="250" fill="var(--diagram-adapter)"/>
-    <circle cx="400" cy="277" r="194" fill="var(--color-soft)"/>
-    <circle cx="400" cy="277" r="136" fill="var(--diagram-application)"/>
-    <circle cx="400" cy="277" r="75" fill="var(--diagram-core)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500" role="img" aria-labelledby="title desc">
+  <title id="title">Which way may a source dependency point?</title>
+  <desc id="desc">An original illustration of Robert C. Martin’s Dependency Rule from The Clean Architecture (2012). Read the arrows from the bottom towards the centre. Each points to code an outer layer may depend on.</desc>
+  <g stroke="var(--color-ink, #171717)" stroke-width="2">
+    <circle cx="250" cy="250" r="240" fill="var(--diagram-infrastructure, #add9fa)"/>
+    <circle cx="250" cy="250" r="182" fill="var(--diagram-adapter, #9ee3a1)"/>
+    <circle cx="250" cy="250" r="126" fill="var(--diagram-application, #ffa9ad)"/>
+    <circle cx="250" cy="250" r="72" fill="var(--diagram-core, #ffe895)"/>
   </g>
-
-  <g font-family="var(--font-diagram)" font-size="19" font-weight="bold" fill="var(--color-ink)" text-anchor="middle">
-    <text x="400" y="73" font-size="18">Frameworks and drivers</text>
-    <text x="400" y="126">Interface adapters</text>
-    <text x="400" y="179">Use cases</text>
-    <text x="400" y="284">Entities</text>
+  <g fill="#111" text-anchor="middle" font-family="var(--font-diagram, Arial, sans-serif)" font-size="21" font-weight="bold">
+    <text x="250" y="26" font-size="19"><tspan x="250" dy="8">Frameworks</tspan><tspan x="250" dy="20">and drivers</tspan></text>
+    <text x="250" y="106" font-size="21">Interface adapters</text>
+    <text x="250" y="161">Use cases</text>
+    <text x="250" y="257">Entities</text>
   </g>
-
-  <g fill="none" stroke="var(--color-ink)" stroke-width="2" marker-end="url(#clean-layers-arrow)">
-    <path d="M635 277 H582"/>
-    <path d="M571 277 H523"/>
-    <path d="M512 277 H462"/>
+  <g fill="#171717">
+    <path d="M247 453V420H239L250 403L261 420H253V453Z"/>
+    <path d="M247 394V364H239L250 347L261 364H253V394Z"/>
+    <path d="M247 338V309H239L250 292L261 309H253V338Z"/>
   </g>
 </svg>

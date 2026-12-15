@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Leo</title>
+  <path fill="#FD8520" stroke="#1D212B" stroke-width="4" stroke-linejoin="round"
+    d="M3 26Q3 18 10 16L13 5Q14 2 18 5L27 14H38L49 5Q53 2 54 7L56 17Q61 19 61 26V46Q61 59 48 59H16Q3 59 3 46Z"/>
+  <path fill="#E76518" d="M23 16H30L29 23Q27 29 24 23ZM34 16H41L39 23Q36 29 34 23Z"/>
+  <path fill="#1D212B" d="M15 15L16 9L21 15ZM49 15L51 10L52 17Z"/>
+  <g fill="#181C26">
+    <ellipse cx="19" cy="35" rx="3.8" ry="4.5"/>
+    <ellipse cx="45" cy="35" rx="3.8" ry="4.5"/>
+  </g>
+  <rect x="22" y="36" width="20" height="16" rx="7" fill="#FDEDD3"/>
+  <path fill="#1D212B" d="M28 40Q28 38 32 38T36 40Q36 42 32 44Q28 42 28 40Z"/>
+  <path fill="none" stroke="#1D212B" stroke-width="2.6" stroke-linecap="round" d="M32 43Q32 47 28 47M32 43Q32 47 36 47"/>
+</svg>

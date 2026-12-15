@@ -4,16 +4,47 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import zhawLogo from '../assets/zhaw-logo.jpg';
 ---
 <SiteLayout title="About this project" description="A ZHAW BSc Computer Science project on system and application architecture using Spring PetClinic.">
-  <p>This site was created in 2026 as part of a project in the BSc Computer Science programme at the <a href="https://www.zhaw.ch/en/engineering">ZHAW School of Engineering</a>. It uses Spring PetClinic to explain and compare approaches to system and application architecture.</p>
-  <Image src={zhawLogo} width={140} alt="ZHAW Zurich University of Applied Sciences" />
+  <p>This microsite was developed in autumn 2026 as part of the BSc in Computer Science at the <a href="https://www.zhaw.ch/en/engineering">ZHAW School of Engineering</a>. Follow one visit through the Spring PetClinic application to see how deployment decisions affect availability and where a developer would change a booking rule.</p>
+  <div class="project-team">
+    <dl>
+      <dt>Project implementation</dt>
+      <dd>Etienne Gündüz</dd>
+      <dt>Project supervisor</dt>
+      <dd>Patrick Baumgartner</dd>
+    </dl>
+    <Image src={zhawLogo} width={104} alt="ZHAW Zurich University of Applied Sciences" />
+  </div>
   <h2>Source code and credits</h2>
   <p>The project adds three working booking variants and their tests to Spring PetClinic. The chapters use those variants to show where the date rule runs and how each design reaches storage.</p>
   <ul>
     <li><a href="https://github.com/guendeti/projektarbeit-microsite">Microsite source and chapter files</a></li>
-    <li><a href="https://github.com/spring-projects/spring-petclinic">Original Spring PetClinic</a>, distributed under the Apache License 2.0.</li>
-    <li><a href="https://github.com/guendeti/spring-petclinic/tree/bdd7783bf9c778882b7ec77e0f0a2f402e20b247">PetClinic refactorings used in the chapters</a></li>
+    <li><a href="https://github.com/spring-projects/spring-petclinic">Original Spring PetClinic</a>, distributed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</li>
+    <li><a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3">PetClinic refactorings used in the chapters</a></li>
+    <li><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/tree/e8b747ab522721076cacb5cf688eb8a54ba8c5c9">Spring PetClinic Microservices (community gateway example)</a></li>
   </ul>
   <h2>Illustrations and examples</h2>
-  <p>The diagrams were created for this project. The clinic and animal illustrations are SVG tracings of artwork supplied for the project. The booking video was recorded for this project using the original Spring PetClinic application. The ZHAW logo comes from the <a href="https://www.zhaw.ch/en/engineering/about-us/media">School of Engineering media page</a>.</p>
-  <p>The clinic scenes and dialogue are fictional. George, Leo and Dr. Helen Leary take their names from Spring PetClinic's sample data. The application chapters compare original PetClinic code with working refactorings. The proposed Microservices and Self-contained Systems designs are illustrated through browser simulations.</p>
+  <p>The diagrams were drawn for this project. They include a view of Spring PetClinic based on Simon Brown’s C4 model and an illustration of Robert C. Martin’s Dependency Rule. Each chapter credits the sources behind its figures. The <a href="../chapters/independent-systems-architecture/#principles-for-independent-systems">ISA table</a> adapts the ISA contributors’ principles under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+  <p>The clinic, animal and lunchbox illustrations were generated with Google’s Nano Banana 3 using original text prompts and no reference images. The clinic, bird, dog and Leo were vectorised with VTracer 1.0.0.</p>
+  <p>The booking video was recorded for this project using the original Spring PetClinic application. The ZHAW logo comes from the <a href="https://www.zhaw.ch/en/engineering/about-us/media">School of Engineering media page</a>.</p>
 </SiteLayout>
+
+<style>
+  .project-team {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) 1fr;
+    align-items: center;
+    padding-inline-end: var(--space-4);
+    column-gap: var(--space-4);
+    margin-block: var(--space-6) var(--space-8);
+  }
+
+  .project-team img {
+    justify-self: center;
+    width: clamp(4rem, 15vw, 6.5rem);
+    height: auto;
+  }
+
+  dl, dd { margin: 0; }
+  dt { font-weight: 700; }
+  dd + dt { margin-block-start: var(--space-3); }
+</style>

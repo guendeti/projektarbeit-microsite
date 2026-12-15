@@ -16,47 +16,47 @@ export const chapterGroups: ChapterGroup[] = [
   {
     title: 'Foundations',
     slug: 'foundations',
-    description: 'The Spring PetClinic application helps a veterinary clinic keep track of owners, pets and visits. The recording below shows a receptionist adding a visit for Leo. Both chapters return to that booking to explore how the software behind the form is organised.',
+    description: 'The Spring PetClinic application helps a veterinary clinic keep track of owners, pets and visits. The recording below shows a receptionist booking a visit for our cat Leo.',
     chapters: [
       {
         slug: 'what-is-software-architecture',
         title: 'What is software architecture?',
-        summary: 'Start with a booking rule and see what happens when it has to work in more than one place. The example shows how to spot responsibilities, boundaries and dependencies in everyday code.',
+        summary: 'What happens when a booking rule has to apply in more than one place? Using a simple change to the clinic’s opening days, we’ll explore responsibilities, boundaries and dependencies, three fundamental concepts in software architecture.',
       },
       {
         slug: 'system-vs-application-architecture',
         title: 'System vs. application architecture',
-        summary: 'Look at the same booking from two perspectives. See how to tell when a change affects what the clinic deploys and when it affects the way the application’s code is organised.',
+        summary: 'Moving a booking rule into a different class and moving it into a separate application have very different consequences. Explore both decisions and learn how the C4 model helps us understand software at different levels of detail.',
       },
     ],
   },
   {
     title: 'System architecture',
     slug: 'system-architecture',
-    description: 'System architecture looks at how applications, services and data stores work together. Different designs organise what gets released together, which parts own the data and how the system behaves when one part is unavailable.',
+    description: 'When developing a software system, one of the first architectural questions is how to divide it into individual applications and services. Should all features be part of a single application, or would it make sense to separate some of them?',
     chapters: [
       {
         slug: 'monolith',
         title: 'Monolith',
-        summary: 'A monolith is built and released as one application. When a feature changes, the team deploys a new version of the whole application.',
+        summary: 'All features are deployed together as a single application. This simplifies communication between them, although an unfinished change to the vet directory may delay the release of a new booking feature.',
         diagram: 'monolith',
       },
       {
         slug: 'modular-monolith',
         title: 'Modular Monolith',
-        summary: 'The clinic still deploys one application. Here, one module handles owners and visits while another handles vets. Each exposes an interface and keeps its internal details private.',
+        summary: 'The application is divided into modules with clearly defined responsibilities and interfaces. Developers can change individual modules while continuing to deploy the application as a single unit.',
         diagram: 'modular',
       },
       {
         slug: 'microservices',
         title: 'Microservices',
-        summary: 'The clinic can deploy each service independently. In this design, Visits asks Owners to verify pet ownership over HTTP and waits for a reply before confirming the booking.',
+        summary: 'Individual services can be deployed and scaled independently. In our example, however, booking a visit requires a response from another service, making the booking process dependent on its availability.',
         diagram: 'microservices',
       },
       {
         slug: 'scs-and-isa',
         title: 'Self-contained Systems',
-        summary: 'Each web application owns its user interface, logic and data. Here, Visits checks a local copy of ownership records. Booking can continue during an Owners outage, but recent transfers may be missing.',
+        summary: 'Each system provides its own user interface, business logic and data. In our example, the booking system can continue operating with locally stored information, although recent ownership changes may not yet be available.',
         diagram: 'scs',
       },
       {
@@ -69,36 +69,36 @@ export const chapterGroups: ChapterGroup[] = [
   {
     title: 'Application architecture',
     slug: 'application-architecture',
-    description: 'Application architecture looks at how code is organised inside an application. Different approaches shape where requests are handled, where business rules live and how the code accesses data. These choices affect what can be changed or tested independently.',
+    description: 'Once we’ve decided how to divide a software system into applications and services, another architectural question remains. How should we organise the code inside an individual application?',
     chapters: [
       {
         slug: 'layered-architecture',
         title: 'Layered Architecture',
-        summary: 'Layered Architecture groups code by responsibility, such as handling requests, applying business rules or accessing data. This lets different entry points, such as a web form and a file import, reuse the same rules.',
+        summary: 'The application is divided into layers with different responsibilities. Explore how moving a booking rule into a service layer could allow a web form and a file importer to share the same booking logic.',
         diagram: 'layered',
       },
       {
         slug: 'clean-architecture',
         title: 'Clean Architecture',
-        summary: 'In Clean Architecture, dependencies in the code point towards the application and business rules. The inner code can define what it needs from storage, and an outer adapter can provide it.',
+        summary: 'The business rules remain independent of technical details such as databases and web frameworks. Discover how the direction of dependencies makes this possible.',
         diagram: 'clean',
       },
       {
         slug: 'hexagonal-architecture',
         title: 'Hexagonal Architecture / Ports and Adapters',
-        summary: 'Ports define how the application interacts with the outside world. Adapters connect specific technologies to those ports. This lets the application use different adapters for the same purpose, such as storing data.',
+        summary: 'Ports and adapters define how the application interacts with the outside world. Explore how a web controller and an automated test can initiate the same booking operation.',
         diagram: 'hexagonal',
       },
       {
         slug: 'onion-architecture',
         title: 'Onion Architecture',
-        summary: 'The domain model sits at the centre and holds the business rules. Application services coordinate tasks around it. Technical details such as data storage sit at the outside and depend on the inner code.',
+        summary: 'The domain model sits at the centre of the application. Discover how a domain object can decide whether to accept a booking without knowing how the information is stored.',
         diagram: 'onion',
       },
       {
         slug: 'architecture-comparison',
         title: 'Architecture comparison',
-        summary: 'Compare where different approaches place business rules and how they connect to data storage. See how those choices affect which parts of the code can be tested independently.',
+        summary: 'Follow the same booking through the original application and all three refactored implementations. Compare where the rules are applied, how data is stored and what each approach allows you to test independently.',
       },
     ],
   },

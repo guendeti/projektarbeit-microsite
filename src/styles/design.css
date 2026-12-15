@@ -123,3 +123,16 @@
   line-height: inherit;
   cursor: pointer;
 }
+
+/* Keep captions visually attached to their figure, including video and table credits. */
+figure:not(.chapter-fun-fact) > figcaption,
+.chapter .diagram-credit {
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-text);
+  line-height: 1.45;
+}
+
+figure:not(.chapter-fun-fact) > figcaption:last-child {
+  margin-block-start: var(--space-2);
+}

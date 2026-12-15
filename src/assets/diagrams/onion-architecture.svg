@@ -8,7 +8,7 @@
   </defs>
   <rect width="760" height="565" fill="var(--color-surface)"/>
   <g stroke="var(--color-ink)" stroke-width="1.5">
-    <ellipse cx="380" cy="281" rx="355" ry="257" fill="var(--diagram-adapter)"/>
+    <ellipse cx="380" cy="281" rx="355" ry="257" fill="var(--diagram-infrastructure)"/>
     <ellipse id="application-view" cx="380" cy="281" rx="270" ry="177" fill="var(--diagram-application)"/>
     <ellipse id="domain-view" cx="380" cy="281" rx="173" ry="101" fill="var(--diagram-core)"/>
   </g>

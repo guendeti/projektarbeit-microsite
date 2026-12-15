@@ -7,7 +7,7 @@
       <path d="M14 8v29m13-29v29m13-29v29m13-29v29m13-29v29m13-29v29m13-29v29" stroke="#985122"/>
     </g>
   </defs>
-  <g fill="var(--color-paper)" stroke="var(--color-ink)">
+  <g fill="var(--diagram-support)" stroke="var(--color-ink)">
     <rect x="1" y="1" width="190" height="186" rx="12"/>
     <rect x="205" y="1" width="190" height="186" rx="12"/>
     <rect x="409" y="1" width="190" height="186" rx="12"/>
@@ -25,7 +25,7 @@
     </g>
 
     <path d="M427 103h108V76h25l18 21v24H427z" fill="var(--color-ink)"/>
-    <path d="M543 83h13l11 13h-24z" fill="var(--color-accent-soft)"/>
+    <path d="M543 83h13l11 13h-24z" fill="var(--diagram-infrastructure)"/>
     <g fill="var(--color-ink)">
       <circle cx="446" cy="124" r="8"/><circle cx="467" cy="124" r="8"/><circle cx="560" cy="124" r="8"/>
     </g>

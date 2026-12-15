@@ -17,11 +17,11 @@
       <text x="643" y="46" text-anchor="middle">Ask for contact details</text>
     </g>
 
-    <g fill="var(--color-accent-soft)" stroke="var(--color-ink)">
+    <g fill="var(--diagram-support)" stroke="var(--color-ink)">
       <rect x="61" y="64" width="312" height="63" rx="4"/>
       <rect x="487" y="64" width="312" height="63" rx="4"/>
     </g>
-    <g fill="var(--color-paper)" stroke="var(--color-ink)">
+    <g fill="var(--diagram-owners)" stroke="var(--color-ink)">
       <rect x="61" y="186" width="312" height="63" rx="4"/>
       <rect x="487" y="186" width="312" height="63" rx="4"/>
     </g>

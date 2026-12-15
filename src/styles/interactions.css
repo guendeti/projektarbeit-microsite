@@ -41,6 +41,11 @@
   padding: var(--space-3);
 }
 
+.clean-visit .clean-visit-core { background: var(--diagram-application); }
+.clean-visit .clean-visit-adapter { background: var(--diagram-adapter); }
+.clean-visit[data-view="runtime"] .clean-visit-edge { color: var(--diagram-call); }
+.clean-visit[data-view="dependency"] .clean-visit-edge { color: var(--color-ink); }
+
 .clean-visit-region {
   display: block;
   margin-block-end: var(--space-2);
@@ -152,21 +157,21 @@
 .booking-scenario-track span { display: block; }
 
 .booking-scenario-track li:last-child {
-  background: var(--color-accent-soft);
+  background: #c7eedb;
   min-block-size: 7.5em;
 }
 
 .booking-scenario:is([data-active-scenario='notFound'], [data-active-scenario='timeout']) .booking-scenario-track li:last-child,
 .booking-scenario-state > div:has([data-result='rejected']) {
-  background: var(--color-soft);
+  background: #ffded9;
 }
 
 .booking-scenario[data-active-scenario='transferred'] .booking-scenario-state > div:has([data-field='visits']) {
   border-style: dashed;
-  background: var(--color-paper);
+  border-width: 2px;
 }
 
-.booking-scenario-state > div:has([data-result='accepted']) { background: var(--color-accent-soft); }
+.booking-scenario-state > div:has([data-result='accepted']) { background: #c7eedb; }
 
 .booking-scenario-state dt { font-weight: 700; }
 .booking-scenario-state dd { margin: 0; }

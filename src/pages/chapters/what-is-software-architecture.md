@@ -4,62 +4,104 @@ title: 'What is software architecture?'
 description: "Use a visit booking rule to see how responsibilities, boundaries and dependencies shape software architecture."
 ---
 
-Software architecture is about how a software system is organised. It describes how responsibilities are divided and how different parts work together. These choices affect more than the appearance of the code. They influence how well the system meets its requirements and how much work future changes require. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+Where would you look for the rule that decides whether a pet can visit the clinic on a particular day? Would you expect to find it in the booking form, somewhere in the application’s business logic or perhaps even in the database?
+
+The answer depends on how the developers have organised the software. This is where software architecture comes into play. It describes the parts of a software system, the responsibilities they take on and the relationships between them. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
 
 ## TL;DR
 
-Architecture shapes where responsibilities sit and how parts of the software depend on one another. Separating a rule can make it easier to reuse, but the extra boundary adds work. The goal is to organise the software around its real requirements while understanding what each choice costs.
+A clinic can check a date directly in its booking form or place that check somewhere other parts of the application can use it. As soon as the same rule applies to both booking and rescheduling a visit, the consequences of that decision become much easier to see.
 
 ## What makes a decision architectural?
 
-Imagine we are building an application for a pet clinic. Receptionists use a form to book visits for pets. They select a pet, enter a date and provide a short description, and the application checks the information before saving the visit.
+Imagine a receptionist booking a visit for a pet. The receptionist selects the pet, enters a date and adds a short description. Before saving the visit, the application checks whether the details are valid.
 
-Consider a possible change to the clinic’s rules. The clinic wants to block bookings on days when it is closed. We could add that check directly to the code that handles the form, but what if the clinic later wants to let staff reschedule existing visits? Since the same rule would apply to both operations, we need to decide where it belongs.
+Now suppose the clinic decides to close on Wednesdays. To prevent anyone from booking a visit on that day, the developers add a check to the booking form. This solves the immediate problem.
 
-We could repeat the check in both places or keep it in a part of the application that both operations use. Either choice affects how the code is organised and where a later change to the rule must be made. Whether we call this an architectural decision depends on how important the rule is and how much of the application the choice affects. There is no strict dividing line between architecture and other design decisions. <sup><a href="#ref-2">[2]</a></sup>
+But what happens if, a week later, a receptionist reschedules an existing appointment for a Wednesday?
+
+Although booking and rescheduling both involve choosing a date, they are two different operations. In our example, rescheduling uses a separate form, so the check added to the booking form never runs. As a result, the receptionist can still schedule a visit for a day when the clinic is closed.
+
+To prevent this, we could repeat the check in both places or keep it in a part of the application that both operations use. Either choice affects how the code is organised and where a future change to the rule would have to be made.
+
+So, does that make it an architectural decision? That depends on how important the rule is and how much of the application the decision affects. There is no strict dividing line between architecture and other design decisions. <sup><a href="#ref-2">[2]</a></sup>
 
 ## Responsibilities, boundaries and dependencies
 
-For the proposed opening-days rule, the application would receive the booking details, check whether the clinic is open and save the visit if allowed. Each of these tasks is a **responsibility**. The form code may handle all three, but keeping the booking rule in one place becomes more useful when rescheduling must follow it too. <sup><a href="#ref-3">[3]</a></sup>
+Let’s return to the example of the clinic closing on Wednesdays. To book a visit, the application needs to receive the booking details, check whether the clinic is open on the requested date and save the visit if everything is valid. Each of these tasks is what we call a **responsibility**. <sup><a href="#ref-3">[3]</a></sup>
 
-A **boundary** separates the parts of an application that have different responsibilities. In our example, we could separate form handling and booking rules. Both parts would still work together through a call to the rule-checking code. The form handler would pass the selected date to that code instead of checking the date itself. The rescheduling operation could then use the same rules. <sup><a href="#ref-3">[3]</a></sup>
+We could handle all three responsibilities directly in the booking form. However, as we’ve just seen, this becomes inconvenient when another operation, such as rescheduling, needs to apply the same rule.
 
-A **dependency** exists when one part of an application relies on another. In our example, the form handler depends on the booking rule because it uses that rule to check the selected date. However, the booking rule does not need to know anything about the form. It can receive the selected date without depending on form-handling code, allowing other operations, such as rescheduling visits, to use the same rule. <sup><a href="#ref-3">[3]</a></sup>
+Instead, imagine that we move the check into a separate function. The booking form passes the requested date to that function and receives an answer indicating whether the clinic is open. The form remains responsible for handling the receptionist’s input, while the function is responsible for checking the opening days.
+
+By separating these responsibilities, we’ve introduced a **boundary**. The form only needs to know how to ask whether a date is allowed. It doesn’t need to know how the clinic’s opening days are determined. <sup><a href="#ref-3">[3]</a></sup>
+
+This also introduces a **dependency**. Both the booking and rescheduling forms now rely on the same function to check a date. The function itself, however, doesn’t need to know anything about either form. As a result, we can test the Wednesday rule without opening a browser or filling in a single field. <sup><a href="#ref-3">[3]</a></sup>
+
+### Understanding abstraction
+
+So far, we’ve looked at individual responsibilities and how they relate to one another. But imagine trying to show every class, function and dependency in an entire application on a single diagram. How easy would it be to find the information you actually need?
+
+To understand this problem, consider the two maps below. Imagine you’re travelling from A to E. Each line represents a different train route. Where do you change trains? Try finding the answer on the left, then on the right.
+
+<figure class="architecture-figure">
+  <img class="analogy-diagram" src="../../diagrams/transit-abstraction.svg" width="600" height="236" alt="Two maps of the same fictional network. The solid line connects A, B and C. The dashed line connects D, B and E. In the schematic view the lines are straightened and the interchange at B stays the same." loading="lazy" decoding="async" />
+  <figcaption>In our fictional network, take the solid A–C line to B and change to the dashed D–E line. Both maps give you the same answer.</figcaption>
+</figure>
+
+The map on the right leaves out the bends in the tracks. You can still plan your journey, though you’d struggle to work out how far to walk between stations. Choosing which details to keep for a particular question is called **abstraction**.
 
 <aside class="chapter-fun-fact" aria-labelledby="when-less-detail">
   <img src="../../clinic/bird.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
   <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="when-less-detail">When less detail makes a better map</strong><br />
-    Harry Beck's London Underground map, first published in 1933, prioritised connections over geographical accuracy. By leaving out unnecessary details, the map made it easier to navigate the network. <sup><a href="#ref-6">[6]</a></sup></p>
-    <p>Software architecture diagrams follow a similar idea. What you leave out can be just as important as what you include.</p>
+    Harry Beck's London Underground map, first published in 1933, prioritised connections over geographical accuracy. By leaving out unnecessary details, the map made it easier to navigate the network. <sup><a href="#ref-4">[4]</a></sup> The same choice matters in software. A diagram that explains an outage can leave out the class that checks a date.</p>
   </div>
 </aside>
 
-<figure class="architecture-figure">
-  <img class="analogy-diagram" src="../../diagrams/transit-abstraction.svg" width="600" height="236" alt="Two maps of the same fictional network. One line connects A, B and C. The other connects D, B and E. In the schematic view the lines are straightened and the interchange at B stays the same." loading="lazy" decoding="async" />
-  <figcaption>Both maps show the same stations and connections. The schematic view leaves out the shape of the routes and keeps the interchange at B.</figcaption>
-</figure>
+Now try applying the same idea to the booking process. Suppose you want to understand why the clinic can no longer save visits when its database goes offline. A diagram showing the clinic application, the database and the connection between them may already tell you what you need to know.
+
+Adding a box for every Java class would make that connection harder to spot. Just as a railway map can leave out the bends in the tracks, an architecture diagram can leave out implementation details that are irrelevant to the question at hand.
+
+The purpose of abstraction is to make the information that matters easier to see.
 
 ## Understanding architectural trade-offs
 
-How should we decide where to place the booking rule? The answer depends on the application's requirements and the consequences of each approach.
+Let’s return to the clinic’s opening days. If the clinic decides to open on Wednesdays again, a shared function gives the developers a single place to update the rule. However, it also introduces another piece of code that developers need to understand and maintain.
 
-Separating the booking rule from the form makes it easier to reuse, but also adds code to maintain. If the form is the only place that needs the rule, this extra structure may offer little benefit. Once rescheduling must follow the same rules, the separation becomes more useful. This is a **trade-off**, where gaining one benefit comes with certain costs.
+If the booking form were the only place that needed this rule, keeping the check directly in the form might be perfectly reasonable. Once rescheduling, recurring appointments and other operations need to follow the same rule, sharing that logic becomes increasingly valuable.
 
-Other requirements raise different questions. The clinic may need to protect sensitive information, handle storage failures or keep booking responsive when many staff members use it. Security, reliability and performance can matter just as much as making the code easy to change. <sup><a href="#ref-1">[1]</a></sup>
+This is an example of an **architectural trade-off**. A decision that simplifies one aspect of a system can make another more complicated. Which option makes sense depends on the circumstances. <sup><a href="#ref-1">[1]</a></sup>
 
-So far, we have looked at responsibilities and dependencies within one application. These are questions of application architecture. System architecture considers the wider arrangement of applications and how they communicate. The next chapter examines this distinction more closely. <sup><a href="#ref-4">[4]</a></sup>
+We encounter similar trade-offs when deciding how to organise an entire system.
 
-- **Can the Visits team release a change on its own?** Start by considering [what the clinic deploys together](../monolith/#what-one-release-boundary-means). If teams deploy independently, the [ISA principles](../independent-systems-architecture/) show where they still need shared agreements.
-- **Where would we change and test the booking rule?** Follow the same rule through [two application architectures](../architecture-comparison/#where-would-you-change-the-booking-rule).
+Imagine the team responsible for visit bookings is ready to release a new feature, while another team is still redesigning the vet directory. If both features belong to the same application, the developers need to make sure that the unfinished work stays out of the release.
 
-## About the Spring PetClinic example
+Deploying the two parts independently could make this easier. However, once parts of the system run separately, we also need to consider how they exchange information and what happens when something goes wrong.
 
-Spring PetClinic is an open-source sample application for a pet clinic. The receptionist opens an owner’s page, chooses a pet and records a visit with a date and a short description. When a date is present, the original application checks that it is later than today. <sup><a href="#ref-5">[5]</a></sup>
+**Who should have access to which information?**
 
-[See the original booking in Foundations](../../topics/foundations/#booking-recording), from the form to the saved visit on the owner’s page.
+Suppose the service responsible for visits needs to verify that a pet belongs to the selected owner. The service managing owner records could confirm that relationship without sharing unrelated personal information, such as the owner’s phone number or address.
 
-Throughout the site, **Original Spring PetClinic** identifies code from the [official project](https://github.com/spring-projects/spring-petclinic). **Our refactoring** and **Our tests** identify code we added. The code links open the matching revision in <a href="https://github.com/guendeti/spring-petclinic" target="_blank" rel="noopener noreferrer">our PetClinic fork</a>. A **proposed design** shows how the pet clinic could work with different boundaries, for example if booking ran as a separate application. You can follow the [booking across the original and refactored versions](../architecture-comparison/#following-the-same-booking-through-the-code) for more detail.
+**What happens if only part of a booking succeeds?**
+
+Imagine that booking a visit also involves reserving a treatment room. If the visit is saved successfully but the room reservation fails, the clinic is left with an appointment without a room. The system needs a way to handle situations like this, for example by cancelling the appointment or retrying the reservation.
+
+Similar decisions arise when we look inside a single application. For example, should a developer have to start a database just to test whether the clinic accepts a particular date?
+
+One approach is to let the booking code receive the object it uses to access stored data. During a test, we can then provide a simple substitute for the real database implementation. This technique is known as **dependency injection**.
+
+A related question is who defines the interface used to access that data. In [Clean Architecture](../clean-architecture/), the booking logic defines what it needs from storage, and the database adapter implements that interface. This illustrates a principle known as **dependency inversion**.
+
+We’ll explore both concepts in more detail when we look at the different application architectures.
+
+<a id="about-the-spring-petclinic-example"></a>
+
+In the original Spring PetClinic application, the controller checks whether a supplied date is later than today. <sup><a href="#ref-6">[6]</a></sup> The Wednesday rule is a hypothetical extension. See [how we use the Spring PetClinic application](../../topics/foundations/#how-we-use-petclinic) to distinguish the original code from our examples.
+
+Throughout this chapter, we’ve made decisions about where a rule belongs, how different parts of the code depend on one another and whether parts of a system should be deployed independently.
+
+Although all of these decisions concern software architecture, they address different aspects of a system. In the next chapter, we’ll explore this distinction by looking at **system architecture** and **application architecture**. <sup><a href="#ref-5">[5]</a></sup>
 
 ## References
 
@@ -73,10 +115,10 @@ Throughout the site, **Original Spring PetClinic** identifies code from the [off
 **[3]** Martin Fowler, "[Presentation Domain Data Layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)," 26 August 2015, discussion of presentation, domain logic and data access, and module interfaces. Accessed 3 November 2026.
 
 <a id="ref-4"></a>
-**[4]** Simon Brown, *The C4 model*, ["Abstractions"](https://c4model.com/abstractions), overview of software systems, containers, components and code. Accessed 15 November 2026.
+**[4]** London Museum, "[How Harry Beck revolutionised the Tube map](https://www.londonmuseum.org.uk/collections/london-stories/harry-beck-revolutionised-tube-map/)." Accessed 13 December 2026.
 
 <a id="ref-5"></a>
-**[5]** Spring Projects contributors, *Spring PetClinic*, repository `spring-projects/spring-petclinic`, commit `500158f732419217507c7656904b8e6aa1bcc0d6`, <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/README.md" target="_blank" rel="noopener noreferrer">README.md</a>, sample application, and <a href="https://github.com/guendeti/spring-petclinic/blob/500158f732419217507c7656904b8e6aa1bcc0d6/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">VisitController.java</a> for the date check and save. Pinned source. Accessed in the local checkout, 3 November 2026.
+**[5]** Simon Brown, *The C4 model*, [“Abstractions”](https://c4model.com/abstractions), overview of software systems, containers, components and code. Accessed 15 November 2026.
 
 <a id="ref-6"></a>
-**[6]** London Museum, “[How Harry Beck revolutionised the Tube map](https://www.londonmuseum.org.uk/collections/london-stories/harry-beck-revolutionised-tube-map/).” Accessed 13 December 2026.
+**[6]** Spring Projects contributors, *Spring PetClinic*, repository `spring-projects/spring-petclinic`, commit `3be767b4d6ebde5e331302c546d31a3e6884737c`, <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/README.md" target="_blank" rel="noopener noreferrer">README.md</a>, sample application, and <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">VisitController.java</a> for the date check and save. Pinned source. Accessed 15 December 2026.

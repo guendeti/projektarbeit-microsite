@@ -43,16 +43,32 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
     <div class="boundary" data-team={team}><strong>{team}</strong><span>UI</span><span>Logic</span><span>Data</span></div>
   ))}
   {kind === 'layered' && <><span></span><span></span><span></span></>}
-  {kind === 'clean' && <><div class="rings"></div><span class="inward"></span></>}
+  {kind === 'clean' && (
+    <svg class="clean-icon" viewBox="0 0 90 68" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="34" cy="34" r="33" fill="var(--diagram-infrastructure)" stroke-width="2" />
+      <circle cx="34" cy="34" r="25" fill="var(--diagram-adapter)" />
+      <circle cx="34" cy="34" r="18" fill="var(--diagram-application)" />
+      <circle cx="34" cy="34" r="11" fill="var(--diagram-core)" />
+      <path d="M86 34H42" stroke="var(--color-surface)" stroke-width="7" />
+      <path d="M86 34H42" stroke-width="3.5" />
+      <path d="M32 34L42 28V40Z" fill="currentColor" stroke="none" />
+    </svg>
+  )}
   {kind === 'hexagonal' && <><span></span><div class="hexagon"></div><span></span></>}
-  {kind === 'onion' && <div class="rings"></div>}
+  {kind === 'onion' && (
+    <svg class="onion-icon" viewBox="0 0 94 68" stroke="currentColor" aria-hidden="true">
+      <ellipse cx="47" cy="34" rx="46" ry="33" fill="var(--diagram-infrastructure)" stroke-width="2" />
+      <ellipse cx="47" cy="34" rx="35" ry="23" fill="var(--diagram-application)" />
+      <ellipse cx="47" cy="34" rx="22" ry="13" fill="var(--diagram-core)" />
+    </svg>
+  )}
 </div>
 {labels[kind] && <div class="diagram-caption">{labels[kind]}</div>}
 
 <style>
   .diagram {
     --diagram-edge: var(--color-ink);
-    --diagram-fill: var(--diagram-application);
+    --diagram-fill: var(--diagram-infrastructure);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,7 +79,7 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
 
   .boundary,
   .diagram:not(.clean) span {
-    border: 1px solid var(--diagram-edge);
+    border: 2px solid var(--diagram-edge);
     background: var(--diagram-fill);
   }
 
@@ -81,7 +97,8 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
     padding: var(--space-1);
   }
 
-  .module { border: 1px dashed var(--diagram-edge); }
+  :is(.monolith, .modular) .boundary { padding: var(--space-2); }
+  .module { border: 2px dashed var(--diagram-edge); }
 
   :is(.monolith, .modular, .microservices, .scs) span {
     display: grid;
@@ -118,35 +135,13 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   .layered { flex-direction: column; gap: var(--space-1); }
   .layered span { inline-size: 5.5rem; block-size: .8rem; }
   .layered span:first-child { background: var(--diagram-adapter); }
-  .layered span:nth-child(2) { background: var(--diagram-core); }
+  .layered span:nth-child(2) { background: var(--diagram-application); }
 
-  .rings {
-    display: grid;
-    place-items: center;
-    inline-size: 4.25rem;
-    aspect-ratio: 1;
-    background: var(--diagram-edge);
-    border-radius: 50%;
-  }
-
-  .rings::before,
-  .rings::after {
-    content: '';
-    grid-area: 1 / 1;
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-
-  .rings::before { inline-size: 93%; background: var(--diagram-fill); }
-  .rings::after { inline-size: 40%; background: var(--diagram-core); border: var(--content-border); }
-
-  .inward {
-    z-index: 1;
-    inline-size: 1.75rem;
-    block-size: .75rem;
-    margin-inline-start: -1.5rem;
-    background: var(--diagram-edge);
-    clip-path: polygon(0 50%, 28% 0, 28% 34%, 100% 34%, 100% 66%, 28% 66%, 28% 100%);
+  .clean-icon,
+  .onion-icon {
+    block-size: 4.25rem;
+    inline-size: auto;
+    color: var(--diagram-edge);
   }
 
   .hexagonal { gap: 0; }
@@ -164,7 +159,7 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
     content: '';
     inline-size: 86%;
     block-size: 86%;
-    background: var(--diagram-core);
+    background: var(--diagram-application);
     clip-path: inherit;
   }
 </style>

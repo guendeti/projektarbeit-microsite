@@ -8,8 +8,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
   <Fragment slot="heading">{siteNameLead}{' '}<span class="heading-accent">{siteNameAccent}</span></Fragment>
   <div class="home-intro">
     <div class="home-copy">
-      <p>Software architecture is about how the parts of a system fit together. Where should each responsibility sit? Which parts can work independently, and what happens when one of them changes or stops working?</p>
-      <p>Throughout this site, the Spring PetClinic application gives those questions a concrete setting. System architecture looks at how applications and services interact, while application architecture focuses on how code and responsibilities are organised within an application. Both perspectives help explain why a design works well in one situation and why a different approach might make sense in another.</p>
+      <p>Leo needs a check-up. At the clinic, booking his visit only takes a few clicks. Behind the form, however, the software checks the date, finds Leo in his owner’s records and saves the visit.</p>
+      <p>On this site, you’ll follow that booking through the Spring PetClinic application, a working example of software for a veterinary clinic. What happens if the owner records are unavailable? And if the clinic changes its booking rules, which lines of code would you edit?</p>
     </div>
     <div class="home-illustration">
       <ClinicCutaway />
@@ -42,5 +42,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 
   .foundations-start {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
   }
 </style>

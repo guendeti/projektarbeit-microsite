@@ -18,6 +18,35 @@ const { frontmatter } = Astro.props;
 </SiteLayout>
 
 <script>
+  const diagrams = document.querySelectorAll<HTMLElement>('.diagram-scroll');
+  diagrams.forEach(diagram => {
+    const button = document.createElement('button');
+    button.className = 'diagram-size';
+    button.type = 'button';
+    diagram.before(button);
+
+    const update = () => {
+      // Measure the readable size even if the reader has selected the overview.
+      const fitted = diagram.hasAttribute('data-fit');
+      diagram.removeAttribute('data-fit');
+      const wide = diagram.clientWidth > 0 && diagram.scrollWidth > diagram.clientWidth + 1;
+      const overview = wide && fitted;
+      button.hidden = !wide;
+      button.textContent = overview ? 'Enlarge diagram' : 'Fit whole diagram';
+      diagram.toggleAttribute('data-fit', overview);
+      diagram.toggleAttribute('data-overflow', wide && !overview);
+      if (wide && !overview) diagram.tabIndex = 0;
+      else diagram.removeAttribute('tabindex');
+    };
+    button.addEventListener('click', () => {
+      diagram.toggleAttribute('data-fit');
+      diagram.scrollLeft = 0;
+      update();
+    });
+    new ResizeObserver(update).observe(diagram);
+    update();
+  });
+
   const tables = document.querySelectorAll<HTMLElement>('.chapter .table-scroll');
   const updateTableFocus = (scroll: HTMLElement) => {
     if (scroll.scrollWidth > scroll.clientWidth + 1) {
