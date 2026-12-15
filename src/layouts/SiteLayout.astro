@@ -57,8 +57,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .page-content { max-inline-size: var(--content-width); }
 
   @media (max-width: 56rem) {
+    :global(html) {
+      scroll-padding-block-start: calc(var(--control-height) + 2 * var(--space-2));
+    }
+
     .page-layout {
       grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
     }
   }
 </style>

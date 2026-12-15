@@ -138,13 +138,13 @@ With that distinction in mind, we can now explore the different ways a software 
 ## References
 
 <a id="ref-1"></a>
-**[1]** James Lewis and Martin Fowler, [“Microservices”](https://martinfowler.com/articles/microservices.html), 25 March 2014, introduction and sections "Componentization via Services" and "Design for failure." Original article. Accessed 3 November 2026.
+**[1]** James Lewis and Martin Fowler, "[Microservices](https://martinfowler.com/articles/microservices.html)," 25 March 2014, introduction and sections "Componentization via Services" and "Design for failure." Accessed 3 November 2026.
 
 <a id="ref-2"></a>
-**[2]** Martin Fowler, [“Presentation Domain Data Layering”](https://martinfowler.com/bliki/PresentationDomainDataLayering.html), 26 August 2015, discussion of responsibilities, dependency direction and logical layers versus physical tiers. Original article. Accessed 3 November 2026.
+**[2]** Martin Fowler, "[Presentation Domain Data Layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)," 26 August 2015, discussion of responsibilities, dependency direction and logical layers versus physical tiers. Accessed 3 November 2026.
 
 <a id="ref-3"></a>
-**[3]** Simon Brown, *The C4 model*, [“Abstractions”](https://c4model.com/abstractions), overview of software systems, containers, components and code. Accessed 3 November 2026.
+**[3]** Simon Brown, *The C4 model*, "[Abstractions](https://c4model.com/abstractions)," overview of software systems, containers, components and code. Accessed 3 November 2026.
 
 <a id="ref-4"></a>
-**[4]** Robert C. Martin, [“The Clean Architecture”](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), 13 August 2012, introduction and section "The Dependency Rule." Original article. Accessed 3 November 2026.
+**[4]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," 13 August 2012, introduction and section "The Dependency Rule." Accessed 3 November 2026.

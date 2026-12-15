@@ -47,4 +47,21 @@ const next = current >= 0 ? chapters[current + 1] : undefined;
     color: var(--color-text);
     font-size: var(--text-small);
   }
+
+  @media (max-width: 34rem) {
+    .chapter-navigation {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    a {
+      margin-inline: 0;
+      padding-inline: var(--space-2);
+      overflow-wrap: anywhere;
+    }
+
+    a[rel='next'] { margin-inline-start: 0; }
+    a:only-child { grid-column: 2; }
+  }
 </style>

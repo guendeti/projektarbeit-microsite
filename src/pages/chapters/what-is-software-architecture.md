@@ -89,9 +89,9 @@ Imagine that booking a visit also involves reserving a treatment room. If the vi
 
 Similar decisions arise when we look inside a single application. For example, should a developer have to start a database just to test whether the clinic accepts a particular date?
 
-One approach is to let the booking code receive the object it uses to access stored data. During a test, we can then provide a simple substitute for the real database implementation. This technique is known as **dependency injection**.
+One approach is to let the booking code receive the object it uses to access stored data. During a test, we can then provide a simple substitute for the real database implementation. This technique is known as **dependency injection**. <sup><a href="#ref-7">[7]</a></sup>
 
-A related question is who defines the interface used to access that data. In [Clean Architecture](../clean-architecture/), the booking logic defines what it needs from storage, and the database adapter implements that interface. This illustrates a principle known as **dependency inversion**.
+A related question is who defines the interface used to access that data. In [Clean Architecture](../clean-architecture/), the booking logic defines what it needs from storage, and the database adapter implements that interface. This illustrates a principle known as **dependency inversion**. <sup><a href="#ref-8">[8]</a></sup>
 
 We’ll explore both concepts in more detail when we look at the different application architectures.
 
@@ -118,7 +118,13 @@ Although all of these decisions concern software architecture, they address diff
 **[4]** London Museum, "[How Harry Beck revolutionised the Tube map](https://www.londonmuseum.org.uk/collections/london-stories/harry-beck-revolutionised-tube-map/)." Accessed 13 December 2026.
 
 <a id="ref-5"></a>
-**[5]** Simon Brown, *The C4 model*, [“Abstractions”](https://c4model.com/abstractions), overview of software systems, containers, components and code. Accessed 15 November 2026.
+**[5]** Simon Brown, *The C4 model*, "[Abstractions](https://c4model.com/abstractions)," overview of software systems, containers, components and code. Accessed 15 November 2026.
 
 <a id="ref-6"></a>
-**[6]** Spring Projects contributors, *Spring PetClinic*, repository `spring-projects/spring-petclinic`, commit `3be767b4d6ebde5e331302c546d31a3e6884737c`, <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/README.md" target="_blank" rel="noopener noreferrer">README.md</a>, sample application, and <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">VisitController.java</a> for the date check and save. Pinned source. Accessed 15 December 2026.
+**[6]** Spring Projects contributors, *Spring PetClinic*, commit `3be767b4d6ebde5e331302c546d31a3e6884737c`, <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/README.md" target="_blank" rel="noopener noreferrer">README.md</a>, sample application, and <a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L95-L109" target="_blank" rel="noopener noreferrer">VisitController.java</a> for the date check and save. Accessed 15 December 2026.
+
+<a id="ref-7"></a>
+**[7]** Martin Fowler, "[Inversion of Control Containers and the Dependency Injection pattern](https://martinfowler.com/articles/injection.html)," 23 January 2004, section "Forms of Dependency Injection." Accessed 15 December 2026.
+
+<a id="ref-8"></a>
+**[8]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," 13 August 2012, section "Crossing boundaries." Accessed 15 December 2026.

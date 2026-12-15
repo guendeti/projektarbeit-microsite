@@ -63,12 +63,13 @@
 
 @media (max-width: 34rem) {
   .chapter-fun-fact {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: clamp(2.75rem, 14vw, 4.5rem) minmax(0, 1fr);
+    align-items: start;
     gap: var(--space-3);
   }
 
   .chapter-fun-fact > img {
-    inline-size: 6.5rem;
+    margin-block-start: var(--space-2);
   }
 
   .chapter-speech-bubble {
@@ -76,10 +77,11 @@
   }
 
   .chapter-speech-bubble::before {
-    inset-block-start: -7px;
-    inset-inline-start: 3.5rem;
-    transform: rotate(135deg);
+    inset-block-start: 1.75rem;
   }
+
+  .chapter-speech-bubble.lunchbox { gap: var(--space-2); }
+  .chapter-speech-bubble.lunchbox img { width: 4.5rem; }
 }
 
 .chapter :not(pre) > code {
@@ -146,6 +148,18 @@
 .chapter .responsive-comparison { container-type: inline-size; }
 .chapter .responsive-comparison :is(th, td) { min-inline-size: 0; }
 .comparison-label { display: none; }
+
+@media (max-width: 34rem) {
+  .chapter .table-scroll:not(.responsive-comparison) :is(th, td) {
+    min-inline-size: 0;
+    padding-inline: .45rem;
+    overflow-wrap: anywhere;
+  }
+
+  .chapter .table-scroll:not(.responsive-comparison) th:first-child:nth-last-child(2) {
+    inline-size: 30%;
+  }
+}
 
 @container (max-width: 44rem) {
   .responsive-comparison table { display: block; }
@@ -308,6 +322,7 @@
 .diagram-scroll[data-fit] img { min-width: 0; }
 
 .diagram-size {
+  min-block-size: var(--control-height);
   margin-block-end: var(--space-2);
   padding: .4rem .75rem;
   font: inherit;

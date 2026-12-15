@@ -140,7 +140,7 @@ If both entry points need to enforce the same description requirements, the deve
 
 Suppose we want to verify that the booking service rejects a visit scheduled for today. Do we really need to start a database to test this rule?
 
-The `VisitService` receives an `OwnerRepository` through its constructor. Instead of creating the repository itself, the service relies on the caller to provide it. This technique is known as **dependency injection**.
+The `VisitService` receives an `OwnerRepository` through its constructor. Instead of creating the repository itself, the service relies on the caller to provide it. This technique is known as **dependency injection**. <sup><a href="#ref-5">[5]</a></sup>
 
 In a running application, Spring provides the repository implementation. In a test, however, we can supply a **mock**, a test object that allows us to verify how the service interacts with the repository.
 
@@ -188,3 +188,6 @@ This is one of the questions we’ll explore in [Clean Architecture](../clean-ar
 
 <a id="ref-4"></a>
 **[4]** Jeffrey Palermo, "[The Onion Architecture: Part 1](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)," 29 July 2008, discussion of dependencies on data access in traditional layered applications. Accessed 18 November 2026.
+
+<a id="ref-5"></a>
+**[5]** Martin Fowler, "[Inversion of Control Containers and the Dependency Injection pattern](https://martinfowler.com/articles/injection.html)," 23 January 2004, section "Forms of Dependency Injection." Accessed 15 December 2026.

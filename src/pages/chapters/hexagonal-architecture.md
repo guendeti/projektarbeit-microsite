@@ -177,13 +177,13 @@ In the next chapter, we’ll explore [Onion Architecture](../onion-architecture/
 ## References
 
 <a id="ref-1"></a>
-**[1]** Alistair Cockburn, "[Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/)," alistair.cockburn.us, 4 September 2005, sections "Intent," "Motivation," "Nature of the Solution" and "Application Notes." Accessed 18 November 2026.
+**[1]** Alistair Cockburn, "[Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/)," 4 September 2005, sections "Intent," "Motivation," "Nature of the Solution" and "Application Notes." Accessed 18 November 2026.
 
 <a id="ref-2"></a>
 **[2]** Thomas C. Hales, "[The Honeycomb Conjecture](https://arxiv.org/abs/math/9906042)," 8 June 1999, preprint. Accessed 13 December 2026.
 
 <a id="ref-3"></a>
-**[3]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," Clean Coder Blog, 13 August 2012, introduction and section "Crossing boundaries." Accessed 18 November 2026.
+**[3]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," 13 August 2012, introduction and section "Crossing boundaries." Accessed 18 November 2026.
 
 <a id="ref-4"></a>
-**[4]** Martin Fowler, "[Test Double](https://martinfowler.com/bliki/TestDouble.html)," martinfowler.com, definitions of fakes and mocks. Accessed 15 December 2026.
+**[4]** Martin Fowler, "[Test Double](https://martinfowler.com/bliki/TestDouble.html)," definitions of fakes and mocks. Accessed 15 December 2026.

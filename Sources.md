@@ -7,6 +7,7 @@ This list collects the external sources cited across the current chapters. Numbe
 - Paul Clements, Felix Bachmann, Len Bass, David Garlan, James Ivers, Reed Little, Paulo Merson, Robert Nord and Judith Stafford, *Documenting Software Architectures: Views and Beyond*, 2nd ed., Addison-Wesley Professional, 2010. [Publisher-hosted chapter excerpt](https://ptgmedia.pearsoncmg.com/images/9780321552686/samplepages/0321552687.pdf).
 - Martin Fowler, [*Software Architecture Guide*](https://martinfowler.com/architecture/), 2019.
 - Martin Fowler, [*Presentation Domain Data Layering*](https://martinfowler.com/bliki/PresentationDomainDataLayering.html), 2015.
+- Martin Fowler, [*Inversion of Control Containers and the Dependency Injection pattern*](https://martinfowler.com/articles/injection.html), 23 January 2004.
 - Martin Fowler, [*Test Double*](https://martinfowler.com/bliki/TestDouble.html), definitions of fakes and mocks.
 - Simon Brown, *The C4 model*, [“Abstractions”](https://c4model.com/abstractions).
 - James Lewis and Martin Fowler, [*Microservices*](https://martinfowler.com/articles/microservices.html), 2014.

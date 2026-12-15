@@ -19,15 +19,18 @@ const { frontmatter } = Astro.props;
 
 <script>
   const diagrams = document.querySelectorAll<HTMLElement>('.diagram-scroll');
+  const smallScreen = window.matchMedia('(max-width: 40rem)');
   diagrams.forEach(diagram => {
     const button = document.createElement('button');
     button.className = 'diagram-size';
     button.type = 'button';
-    diagram.before(button);
+    // Keep the control outside framed diagram panels.
+    const panel = diagram.parentElement?.closest('.surface');
+    (panel ?? diagram).before(button);
+    let fitted = smallScreen.matches;
 
     const update = () => {
       // Measure the readable size even if the reader has selected the overview.
-      const fitted = diagram.hasAttribute('data-fit');
       diagram.removeAttribute('data-fit');
       const wide = diagram.clientWidth > 0 && diagram.scrollWidth > diagram.clientWidth + 1;
       const overview = wide && fitted;
@@ -39,7 +42,12 @@ const { frontmatter } = Astro.props;
       else diagram.removeAttribute('tabindex');
     };
     button.addEventListener('click', () => {
-      diagram.toggleAttribute('data-fit');
+      fitted = !fitted;
+      diagram.scrollLeft = 0;
+      update();
+    });
+    smallScreen.addEventListener('change', event => {
+      fitted = event.matches;
       diagram.scrollLeft = 0;
       update();
     });

@@ -76,7 +76,7 @@ Principle 8 encourages teams to apply shared standards at the interfaces between
   <img src="../../clinic/bird.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
   <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="standardise-the-boundary">One container, three kinds of transport</strong><br />
-    A shipping container can travel across the ocean on a ship, continue its journey by train and finally be delivered by truck. Although these vehicles operate in very different ways, they can all transport the same container because its dimensions and connection points follow common standards. <sup><a href="#ref-2">[2]</a></sup></p>
+    A shipping container can travel across the ocean on a ship, continue its journey by train and finally be delivered by truck. Although these vehicles operate in very different ways, they can all transport the same container because freight containers come in standard sizes. <sup><a href="#ref-2">[2]</a></sup></p>
     <figure class="architecture-figure">
       <img class="analogy-diagram" src="../../diagrams/intermodal-containers.svg" width="600" height="188" alt="A ship, a train and a truck each carry the same type of orange freight container." loading="lazy" decoding="async" />
       <figcaption>Our transport analogy for principle 8. The vehicle changes, but the container still fits. <sup><a href="#ref-2">[2]</a></sup></figcaption>

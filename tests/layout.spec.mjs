@@ -154,6 +154,14 @@ test('mobile keyboard navigation and self-check answers', async ({ page }) => {
   await expect(page.locator('.code-source a').first()).toHaveAttribute('href', /github\.com.*VisitStore\.java#L/);
   await page.goto(`${base}/chapters/architecture-comparison/`);
   const answer = page.locator('details').filter({ hasText: 'Compare your answer' });
+  await answer.scrollIntoViewIfNeeded();
+  const menuBox = await menu.boundingBox();
+  expect(menuBox?.y).toBeLessThan(65);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.click(menuBox.x + menuBox.width / 2, menuBox.y + menuBox.height / 2);
+  await expect(page.locator('#site-navigation')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await menu.press('Escape');
   await expect(answer.locator('li').first()).toBeHidden();
   await answer.locator('summary').press('Enter');
   await expect(answer.locator('li').first()).toBeVisible();
@@ -203,17 +211,18 @@ test('sitemap pages, internal anchors, assets and references resolve', async ({ 
   expect(problems).toEqual([]);
 });
 
-test('a narrow screen can show the whole diagram and return to readable detail', async ({ page }) => {
+test('a narrow screen shows the whole diagram and can switch to readable detail', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/chapters/hexagonal-architecture/`);
   const diagram = page.locator('.diagram-scroll');
   const button = page.locator('.diagram-size');
-  await expect(diagram).toHaveAttribute('tabindex', '0');
-  await button.press('Enter');
   await expect(button).toHaveText('Enlarge diagram');
   expect(await diagram.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await button.press('Enter');
   await expect(diagram).toHaveAttribute('data-overflow', '');
+  await expect(diagram).toHaveAttribute('tabindex', '0');
+  await button.press('Enter');
+  await expect(diagram).toHaveAttribute('data-fit', '');
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(button).toBeHidden();
 });

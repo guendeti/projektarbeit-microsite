@@ -51,7 +51,7 @@ Instead, the booking logic defines an interface called `VisitStore`. The databas
 
 If you’re familiar with Spring and JPA, you may be wondering why the `Visit` class from the original Spring PetClinic application is missing from the centre of the diagram.
 
-The term **entity** has different meanings depending on the context. In Jakarta Persistence (JPA), an entity is a Java object mapped to persistent data. In Clean Architecture, an entity represents fundamental business rules and behaviour. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+The term **entity** has different meanings depending on the context. In the original Spring PetClinic application, Jakarta Persistence (JPA) maps the `Visit` entity to the `visits` table. In Clean Architecture, an entity represents fundamental business rules and behaviour. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
 
 In our simplified implementation, the booking rules are contained within the use case itself. The JPA entities remain outside the booking core, where they are used to retrieve and store information.
 

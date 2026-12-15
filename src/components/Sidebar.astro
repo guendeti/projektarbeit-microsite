@@ -64,6 +64,11 @@ const architectureSuffix = ' architecture';
         event.preventDefault();
       }
     });
+    document.addEventListener('pointerdown', event => {
+      if (compact.matches && menu.open && event.target instanceof Node && !sidebar?.contains(event.target)) {
+        menu.open = false;
+      }
+    });
     compact.addEventListener('change', syncLayout);
     window.addEventListener('pageshow', event => {
       if (event.persisted) syncLayout();
@@ -177,8 +182,13 @@ const architectureSuffix = ' architecture';
 
   @media (max-width: 56rem) {
     .sidebar {
-      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3);
+      z-index: 10;
       block-size: auto;
+      overflow: visible;
       padding: var(--space-2) var(--space-4);
     }
 
@@ -187,17 +197,24 @@ const architectureSuffix = ' architecture';
       align-content: center;
       min-block-size: var(--control-height);
       margin: 0;
-      padding: 0 7rem 0 0;
+      padding: 0;
       font-size: var(--text-control);
     }
 
-    summary {
-      position: absolute;
-      inset: var(--space-2) var(--space-4) auto auto;
-    }
-
     .chapter-menu[open] > summary { background: var(--color-accent-dark); }
-    nav { padding-block: var(--space-4) var(--space-2); }
+    nav {
+      position: absolute;
+      inset: 100% var(--space-2) auto auto;
+      inline-size: min(24rem, calc(100% - 2 * var(--space-2)));
+      max-block-size: calc(100dvh - var(--control-height) - 3 * var(--space-2));
+      box-sizing: border-box;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-4);
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: var(--color-accent);
+      box-shadow: 0 .4rem 1rem rgb(0 0 0 / .25);
+    }
     .architecture-label { display: inline; }
   }
 </style>
