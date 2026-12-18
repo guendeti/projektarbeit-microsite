@@ -137,7 +137,7 @@ All three refactored implementations reject both requests. We deliberately intro
 
 All three refactored implementations move the responsibility for checking the booking date out of the web controller. However, they differ in how the booking logic interacts with the rest of the application.
 
-The layered service depends directly on the existing Spring Data repository. In the Clean, Hexagonal and Onion examples, the booking logic defines the interfaces it needs, while the outer adapters provide the implementations. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
+The layered service depends directly on the existing Spring Data repository. In the Clean, Hexagonal and Onion examples, the booking logic defines the interfaces it needs, while the outer adapters provide the implementations. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
 
 In each case, a successful booking eventually reaches the database. What changes is which parts of the source code need to know about the database technology.
 
@@ -296,11 +296,11 @@ A layered service gives the web form and the file importer one booking operation
 
 ### The booking logic needs to be independent of storage
 
-The Clean and Hexagonal implementation allows the developers to test the complete booking operation using an in-memory store. This becomes particularly useful when the team wants to keep the business logic independent of the existing persistence technology. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup> <sup><a href="#ref-5">[5]</a></sup>
+The Clean and Hexagonal implementation allows the developers to test the complete booking operation using an in-memory store. This becomes particularly useful when the team wants to keep the business logic independent of the existing persistence technology. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-5">[5]</a></sup>
 
 ### The business rules become more complex
 
-If the clinic introduces additional rules concerning owners, pets and appointments, a dedicated domain model may become worthwhile. The Onion implementation illustrates how related rules can be expressed and tested directly within a domain object. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup> <sup><a href="#ref-6">[6]</a></sup>
+If the clinic introduces additional rules concerning owners, pets and appointments, a dedicated domain model may become worthwhile. The Onion implementation illustrates how related rules can be expressed and tested directly within a domain object. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-6">[6]</a></sup>
 
 These examples illustrate why the choice of architecture depends on the requirements of the application, the complexity of its business logic and the changes the development team expects to encounter.
 

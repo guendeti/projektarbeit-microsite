@@ -108,7 +108,7 @@ In <a href="#proposed-microservices" data-caption-ref>the proposed architecture 
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Microservices diagram">
 <img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." />
 </div>
-<figcaption>Proposed microservices architecture for the Spring PetClinic application. The dashed outlines indicate the responsibilities of each team. The highlighted arrows show the requests and database access involved in a successful booking. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
+<figcaption>Proposed microservices architecture for the Spring PetClinic application. The dashed outlines indicate the responsibilities of each team. The highlighted arrows show the requests and database access involved in a successful booking. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
 </figure>
 
 ## Booking a visit across a service boundary
