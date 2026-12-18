@@ -19,8 +19,13 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
-  transform: scaleX(-1);
+  transform: scaleX(-1) scale(var(--animal-scale, 1));
 }
+
+/* Match Leo’s visible silhouette area without changing the speech bubble layout. */
+.chapter-fun-fact > img[src$="/dog.svg"] { --animal-scale: 1.056; }
+.chapter-fun-fact > img[src$="/bird.svg"] { --animal-scale: .992; }
+.chapter-fun-fact > img[src$="/rabbit.webp"] { --animal-scale: .924; }
 
 .chapter-speech-bubble {
   --speech-shadow-offset: var(--space-1);
@@ -63,7 +68,7 @@
 
 @media (max-width: 34rem) {
   .chapter-fun-fact {
-    grid-template-columns: clamp(2.75rem, 14vw, 4.5rem) minmax(0, 1fr);
+    grid-template-columns: clamp(4.125rem, 21vw, 5.5rem) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-3);
   }
