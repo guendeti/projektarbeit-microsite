@@ -2,7 +2,7 @@
 
 This interactive microsite helps computer science students and developers compare software architectures by following a single visit booking through Spring PetClinic.
 
-[Open the microsite](https://guendeti.github.io/projektarbeit-microsite/) · [Browse the sources](Sources.md)
+[Open the microsite](https://software-architecture-explained.github.io/) · [Browse the sources](Sources.md)
 
 Browser simulations explore Microservices and Self-contained Systems. The [PetClinic fork](https://github.com/guendeti/spring-petclinic#visit-booking-demo) provides three runnable Java implementations covering Layered, Clean, Hexagonal and Onion Architecture.
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Astro under `/projektarbeit-microsite/`. To try the booking forms, follow the fork’s setup instructions and open **Architecture comparison → Trying the variants yourself**.
+Open the URL printed by Astro. To try the booking forms, follow the fork’s setup instructions and open **Architecture comparison → Trying the variants yourself**.
 
 ## Check the site
 

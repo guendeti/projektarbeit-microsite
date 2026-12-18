@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import astroConfig from '../astro.config.mjs';
 
-const base = astroConfig.base;
+const base = astroConfig.base.replace(/\/$/, '');
 const menuLinks = '.sidebar .site-name, #site-navigation a';
 
 test('the published HTML pages match the site menu', async ({ page }) => {

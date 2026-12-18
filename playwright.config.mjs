@@ -9,7 +9,7 @@ export default defineConfig({
   use: { baseURL: origin, browserName: 'chromium' },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4396',
-    url: `${origin}${astroConfig.base}/`,
+    url: new URL(astroConfig.base, origin).href,
     reuseExistingServer: false,
   },
 });
