@@ -4,17 +4,17 @@
 <rect width="1160" height="370" fill="var(--color-surface)"/>
 <g font-family="var(--font-diagram)" fill="var(--color-ink)">
 <text x="24" y="40" font-size="27" text-anchor="start" font-weight="bold">Each SCS owns its interface, logic and data</text>
-<rect x="20" y="70" width="300" height="284" rx="5" fill="var(--diagram-owners)" stroke="var(--color-ink)" stroke-width="1.5"/>
+<rect x="20" y="70" width="300" height="284" rx="10" fill="var(--diagram-owners)" stroke="var(--color-ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
 <text x="170.0" y="110" font-size="24" font-weight="bold" text-anchor="middle">Owners</text>
 <text x="44" y="150" font-size="21"><tspan font-weight="bold">UI</tspan><tspan x="44" dy="27">Owner and pet pages</tspan></text>
 <text x="44" y="222" font-size="21"><tspan font-weight="bold">Logic</tspan><tspan x="44" dy="27">Manages ownership</tspan></text>
 <text x="44" y="294" font-size="21"><tspan font-weight="bold">Data</tspan><tspan x="44" dy="27">Owner and pet records</tspan></text>
-<rect x="430" y="70" width="300" height="284" rx="5" fill="var(--diagram-visits)" stroke="var(--color-ink)" stroke-width="1.5"/>
+<rect x="430" y="70" width="300" height="284" rx="10" fill="var(--diagram-visits)" stroke="var(--color-ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
 <text x="580.0" y="110" font-size="24" font-weight="bold" text-anchor="middle">Visits</text>
 <text x="454" y="150" font-size="21"><tspan font-weight="bold">UI</tspan><tspan x="454" dy="27">Booking form</tspan></text>
 <text x="454" y="222" font-size="21"><tspan font-weight="bold">Logic</tspan><tspan x="454" dy="27">Checks local pet details</tspan></text>
 <text x="454" y="294" font-size="21"><tspan font-weight="bold">Data</tspan><tspan x="454" dy="27">Visits and a local pet copy</tspan></text>
-<rect x="840" y="70" width="300" height="284" rx="5" fill="var(--diagram-vets)" stroke="var(--color-ink)" stroke-width="1.5"/>
+<rect x="840" y="70" width="300" height="284" rx="10" fill="var(--diagram-vets)" stroke="var(--color-ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
 <text x="990.0" y="110" font-size="24" font-weight="bold" text-anchor="middle">Vets</text>
 <text x="864" y="150" font-size="21"><tspan font-weight="bold">UI</tspan><tspan x="864" dy="27">Vet directory pages</tspan></text>
 <text x="864" y="222" font-size="21"><tspan font-weight="bold">Logic</tspan><tspan x="864" dy="27">Manages vet profiles</tspan></text>

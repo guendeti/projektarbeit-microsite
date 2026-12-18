@@ -27,7 +27,8 @@ const { frontmatter } = Astro.props;
     // Keep the control outside framed diagram panels.
     const panel = diagram.parentElement?.closest('.surface');
     (panel ?? diagram).before(button);
-    let fitted = smallScreen.matches;
+    const fitByDefault = diagram.hasAttribute('data-fit-by-default');
+    let fitted = fitByDefault || smallScreen.matches;
 
     const update = () => {
       // Measure the readable size even if the reader has selected the overview.
@@ -47,7 +48,7 @@ const { frontmatter } = Astro.props;
       update();
     });
     smallScreen.addEventListener('change', event => {
-      fitted = event.matches;
+      fitted = fitByDefault || event.matches;
       diagram.scrollLeft = 0;
       update();
     });

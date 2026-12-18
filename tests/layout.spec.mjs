@@ -126,7 +126,7 @@ test('booking outcomes follow the lookup and the last delivered owner update', a
 
 test('all four date rules are visible with their pinned source links', async ({ page }) => {
   await page.goto(`${base}/topics/application-architecture/`);
-  await page.locator('#booking-code a').first().click();
+  await page.locator('#booking-code').getByRole('link', { name: 'original date check' }).click();
   await expect(page.locator('.code-source + pre').filter({ hasText: 'this.owners.save(owner)' })).toHaveCount(1);
   await page.goto(`${base}/chapters/architecture-comparison/`);
   const rules = page.locator('.rule-sample');

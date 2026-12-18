@@ -8,12 +8,12 @@ const groups = chapterGroups.filter(group => group.slug !== 'foundations');
     const systemView = group.slug === 'system-architecture';
     return (
       <Fragment>
-        {index > 0 && <span class="cutaway" aria-hidden="true"></span>}
+        {index > 0 && <div class="cutaway"><span aria-hidden="true">↓</span> Inside the clinic application</div>}
         <section class:list={['panel surface', systemView ? 'surface-neutral' : 'surface-paper']}>
           <h2>{systemView ? 'System Architecture' : 'Application Architecture'}</h2>
           <p>{systemView
-            ? 'How a system is divided into parts and how those parts communicate.'
-            : 'How an application divides up its work and manages dependencies in the code.'}</p>
+            ? 'How a system is divided into parts, how those parts communicate and how they are deployed.'
+            : 'How an application divides up its work and manages responsibilities and dependencies within the code.'}</p>
           <div class:list={['view-detail surface', { 'surface-paper': systemView }]}>
             {systemView ? 'Clinic application' : 'Inside the clinic application'}
           </div>
@@ -81,9 +81,10 @@ const groups = chapterGroups.filter(group => group.slug !== 'foundations');
 
   .cutaway {
     justify-self: center;
-    inline-size: .75rem;
-    block-size: var(--space-6);
-    border-inline: 2px solid var(--color-ink);
+    padding-block: var(--space-2);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: 700;
   }
 
   @container (max-width: 21rem) {
@@ -101,8 +102,9 @@ const groups = chapterGroups.filter(group => group.slug !== 'foundations');
       justify-self: stretch;
       inline-size: auto;
       block-size: .75rem;
-      border-inline: 0;
+      padding: 0;
       border-block: 2px solid var(--color-ink);
+      font-size: 0;
     }
   }
 </style>

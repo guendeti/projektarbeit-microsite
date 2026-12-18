@@ -92,24 +92,68 @@
   overflow-wrap: anywhere;
 }
 
-.c4-boundary {
+.c4-zoom { container-type: inline-size; }
+
+.c4-flow,
+.c4-components,
+.c4-scope,
+.c4-node {
   display: grid;
   align-content: start;
   min-inline-size: 0;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  gap: var(--space-2);
 }
 
-.c4-boundary small { color: var(--color-text); }
+.c4-scope > a,
+.c4-scope > strong { font-size: var(--text-small); }
 
-.c4-containers {
+.c4-context { padding: var(--space-6); }
+.c4-scope { padding: var(--space-3); }
+.c4-scope { border-style: dashed; }
+
+.c4-node {
+  gap: 0;
+  padding: var(--space-2);
+}
+
+.c4-node small {
+  display: block;
+  color: var(--color-text);
+}
+
+.c4-person {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.c4-node.c4-focus { border-color: var(--color-accent); }
+.c4-relation {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3);
-  margin-block-start: var(--space-2);
+  align-self: center;
+  gap: var(--space-1);
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-small);
 }
 
-.c4-application > .c4-boundary { margin-block-start: var(--space-2); }
+.c4-arrow {
+  justify-self: center;
+  inline-size: .875rem;
+  block-size: 2.25rem;
+  background: var(--color-accent-dark);
+  clip-path: polygon(40% 0, 60% 0, 60% calc(100% - .6rem), 100% calc(100% - .6rem), 50% 100%, 0 calc(100% - .6rem), 40% calc(100% - .6rem));
+}
+
+@container (min-width: 36rem) {
+  .c4-flow { grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) minmax(0, 1fr); }
+  .c4-components { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c4-arrow {
+    inline-size: min(100%, 5rem);
+    block-size: .875rem;
+    clip-path: polygon(0 40%, calc(100% - .6rem) 40%, calc(100% - .6rem) 0, 100% 50%, calc(100% - .6rem) 100%, calc(100% - .6rem) 60%, 0 60%);
+  }
+}
 
 .chapter pre {
   margin-block: var(--space-4);
@@ -120,6 +164,7 @@
 }
 
 .chapter .table-scroll {
+  container-type: inline-size;
   max-inline-size: 100%;
   overflow-x: auto;
   margin-block: var(--space-4) var(--space-6);
@@ -133,6 +178,19 @@
   font-size: var(--text-small);
 }
 
+.chapter caption {
+  caption-side: bottom;
+  padding-block-start: var(--space-2);
+  text-align: start;
+}
+
+.chapter caption > span {
+  position: sticky;
+  inset-inline-start: 0;
+  display: block;
+  inline-size: 100cqi;
+}
+
 .chapter :is(th, td) {
   min-inline-size: 8.75rem;
   padding: var(--space-2) var(--space-3);
@@ -141,16 +199,16 @@
   vertical-align: top;
 }
 
-.chapter th {
+.chapter :is(thead th, .responsive-comparison th) {
   background: var(--color-soft);
 }
 
-.chapter .responsive-comparison { container-type: inline-size; }
 .chapter .responsive-comparison :is(th, td) { min-inline-size: 0; }
 .comparison-label { display: none; }
 
 @media (max-width: 34rem) {
-  .chapter .table-scroll:not(.responsive-comparison) :is(th, td) {
+  .chapter .table-scroll:not(.responsive-comparison) tr > :is(th, td):first-child:nth-last-child(2),
+  .chapter .table-scroll:not(.responsive-comparison) tr > :is(th, td):first-child:nth-last-child(2) + :is(th, td) {
     min-inline-size: 0;
     padding-inline: .45rem;
     overflow-wrap: anywhere;
@@ -161,8 +219,21 @@
   }
 }
 
+.chapter .isa-principles :is(th, td):nth-child(2) {
+  min-inline-size: 5.5rem;
+  white-space: nowrap;
+}
+
 @container (max-width: 44rem) {
-  .responsive-comparison table { display: block; }
+  .responsive-comparison table {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .responsive-comparison caption {
+    display: block;
+    order: 1;
+  }
 
   .responsive-comparison thead {
     position: absolute;
@@ -294,22 +365,6 @@
 .chapter .table-scroll:has(+ .diagram-credit) { margin-block-end: var(--space-2); }
 .chapter > .diagram-credit { margin-block-end: var(--space-6); }
 
-.c4-boundary[role="group"] { background: var(--color-soft); }
-.c4-containers > .c4-boundary {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-}
-.c4-application > .c4-boundary {
-  background: var(--color-surface);
-  border-color: var(--color-accent-dark);
-  box-shadow: inset .35rem 0 var(--diagram-core);
-}
-.c4-application .c4-boundary a {
-  display: block;
-  background: var(--color-soft);
-  padding: var(--space-2);
-  border-radius: var(--radius);
-}
 .architecture-flow .flow-node { background: var(--diagram-adapter); }
 .architecture-flow .flow-node:nth-child(3) { background: var(--diagram-application); }
 .architecture-flow .flow-connection span { color: var(--diagram-call); }
@@ -422,7 +477,7 @@
   padding: var(--space-3) 0;
   border-block-end: var(--content-border);
 }
-.decision-map a, .route-pair strong, .booking-path strong { font-weight: 700; }
+.decision-map a, .route-pair > div > strong, .booking-path li > strong { font-weight: 700; }
 .decision-map li div { display: flex; align-items: center; gap: 1.6rem; }
 .decision-map :is(mark,span) {
   position: relative;
@@ -444,8 +499,8 @@
 }
 .booking-path li { padding: var(--space-3); background: var(--color-accent-soft); overflow-wrap: anywhere; }
 .booking-path li + li { margin-top: var(--space-1); }
-.booking-path strong { display: block; }
-.booking-path strong::before { content: counter(list-item) '. '; }
+.booking-path li > strong { display: block; }
+.booking-path li > strong::before { content: counter(list-item) '. '; }
 .route-pair, .rule-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-4); }
 .route-pair { row-gap: 0; }
 .route-pair > div {
@@ -454,19 +509,29 @@
   gap: var(--space-3);
   padding: var(--space-4);
 }
-.route-pair strong {
+.route-pair > div > strong {
   padding-block-end: var(--space-2);
   border-block-end: var(--content-border);
   font-size: var(--text-subsection);
 }
 .route-pair figcaption { grid-column: 1 / -1; }
-.route-pair span { font-weight: 600; }
+.route-pair > div > span { font-weight: 600; }
 .route-pair small, .simulation-note { font-size: var(--text-small); }
 .rule-grid .rule-sample { min-width: 0; }
 .rule-grid h4 { margin: var(--space-4) 0 var(--space-2); }
 .rule-grid .rule-sample > .code-source { margin-top: 0; }
 .rule-grid .code-source a { flex-basis: 100%; }
 .rule-grid .rule-sample pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 48.001rem) {
+  .rule-grid { grid-auto-rows: auto auto 1fr auto; }
+
+  .rule-grid .rule-sample {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 @media (max-width: 48rem) {
   .rule-grid, .route-pair, .decision-map li { grid-template-columns: minmax(0,1fr); }
   .route-pair > div + div { margin-block-start: var(--space-4); }

@@ -4,77 +4,99 @@ title: 'Microservices'
 description: "Follow a booking across the proposed services for the Spring PetClinic application and explore what happens when an ownership check fails."
 ---
 
-Suppose the booking team has finished implementing a new field that allows receptionists to record the expected duration of a visit. Meanwhile, another team is still working on a redesign of the vet directory.
+Staying with our earlier example of recording the expected duration of a visit, let’s suppose that the booking team has finished implementing the new field, while another team is still working on a redesign of the vet directory.
 
-In the original Spring PetClinic application, both features are deployed together. But what if the booking team could release its changes without waiting for the other team to finish?
+In the original Spring PetClinic application, both features would have to be deployed together. But what if the booking team could release its changes without having to wait for the other team to finish?
 
-A **microservices architecture** divides a software system into individual services, each responsible for a particular business capability. These services communicate through defined interfaces and can be developed, deployed and scaled independently. <sup><a href="#ref-1">[1]</a></sup>
+With a **microservices architecture**, the functionality of a software system is divided into independently deployable services. Each service is responsible for a particular business capability and communicates with other services through defined interfaces. This allows teams to develop, deploy and scale their services independently. <sup><a href="#ref-1">[1]</a></sup>
 
 ## TL;DR
 
-Microservices allow teams to release and scale individual services independently. However, operations that previously took place within a single application may now require communication across a network. In our example, the booking service needs to contact another service to verify pet ownership before confirming a visit.
+A microservices architecture allows individual services to be deployed and scaled independently. However, operations that previously took place within a single application may now require communication over a network. In our pet clinic example, the Visits service contacts the Owners service to verify that a pet belongs to the selected owner before confirming a visit.
 
 ## From packages to services
 
-In a [modular monolith](../modular-monolith/), developers separate responsibilities through module boundaries within a single application. When one module needs information from another, it can usually obtain it through a method call.
+In the [previous chapter](../modular-monolith/), we saw how the reminder module could request a phone number from the owner module through an ordinary Java method call. This was possible because both modules were part of the same application.
 
-With microservices, these boundaries can also separate running processes. A request for information may therefore involve communication over a network.
+In a microservices architecture, the services run in separate processes. When one service needs information from another, it may therefore need to send a request over the network rather than simply call a method.
 
-This changes how the clinic can operate its software. For example, if the vet directory receives significantly more traffic than the booking system, the clinic can run additional instances of the Vets service without having to scale the entire application.
+Separating the services would also allow the teams to scale individual parts of the system independently. If, for example, the vet directory receives significantly more requests than usual, the team responsible for the Vets service could run additional instances of it without having to scale the rest of the system.
 
-Similarly, teams can release changes at different times, provided that their services remain compatible with the applications and services that depend on them. <sup><a href="#ref-1">[1]</a></sup>
+Similarly, the development teams can release changes to their services independently, provided that the interfaces remain compatible with the applications and services that depend on them. <sup><a href="#ref-1">[1]</a></sup>
 
 ## Defining service boundaries
 
-One of the most important decisions when designing a microservices architecture is determining where one service ends and another begins.
+Now that we know why it can be useful to divide a software system into individual services, how do we decide which functionality belongs in which service?
 
-A useful starting point is to look at the business activities the software supports. In a veterinary clinic, managing owner records, booking visits and maintaining a directory of vets are distinct activities that may evolve at different rates. <sup><a href="#ref-1">[1]</a></sup>
+A useful starting point is to look at the different business activities the software supports. Managing owner records, booking visits and maintaining a directory of vets are all part of the clinic’s daily operations. However, each activity has its own requirements, and the corresponding parts of the software may need to evolve independently. <sup><a href="#ref-1">[1]</a></sup>
 
-In the original Spring PetClinic application, owners, pets and visits are grouped within the same package. <sup><a href="#ref-2">[2]</a></sup> For our proposed microservices design, we’ll assume that a dedicated team is responsible for visit bookings and regularly changes both the booking form and the rules behind it.
+In the original Spring PetClinic application, the code responsible for managing owners, pets and visits is grouped within the same package, `owner`. <sup><a href="#ref-2">[2]</a></sup> However, managing owner and pet records is a separate business activity from booking visits. This means that when designing our microservices architecture, we could separate these responsibilities rather than simply following the existing package structure.
 
-Based on these responsibilities, we could divide the application into the following three services.
+Based on these three business activities, we could divide the original application into the three services in <a href="#service-responsibilities" data-caption-ref>the responsibilities table</a>.
 
 <div class="table-scroll">
 
-| In our proposed design | What the team looks after |
-| --- | --- |
-| Owners | Owner and pet records, including which pets belong to each owner, and the pages that show them |
-| Visits | The booking form, visit records and the visit history shown on the owner page |
-| Vets | Vet profiles, their specialties and the directory where receptionists look them up |
+<table id="service-responsibilities">
+  <caption><span>Responsibilities of the three teams in our proposed microservices architecture.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">Service</th>
+      <th scope="col">Responsibilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Owners</th>
+      <td>Owner and pet records, including which pets belong to each owner, and the pages that display them</td>
+    </tr>
+    <tr>
+      <th scope="row">Visits</th>
+      <td>The booking form, booking rules, visit records and the visit history shown on the owner’s page</td>
+    </tr>
+    <tr>
+      <th scope="row">Vets</th>
+      <td>Vet profiles, their specialities and the directory where receptionists look them up</td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
 ### Business capabilities and domain-driven design
 
-Notice that the proposed services are organised around business activities. Looking up a vet and recording a visit serve different purposes, even though both features might display the same vet’s name.
+Notice that we have divided the functionality according to the different business activities of the pet clinic rather than according to technical responsibilities such as displaying information or accessing a database.
 
-A similar idea appears in **domain-driven design (DDD)**. A **bounded context** defines the scope within which a particular model and its terminology have a consistent meaning. <sup><a href="#ref-1">[1]</a></sup>
+This approach draws on ideas from **domain-driven design (DDD)**. Here, a **bounded context** defines a boundary within which a particular model applies and its concepts and terms have a consistent meaning. <sup><a href="#ref-1">[1]</a></sup>
 
-For example, the Owners service needs detailed information about an owner, including contact details and registered pets. The Visits service may only need to know whether a particular pet belongs to that owner.
+Consider how the Owners and Visits services use information about pets and their owners. The Owners service needs to manage contact details, registered pets and changes in pet ownership. When checking ownership, however, the Visits service only needs to know whether the selected pet belongs to the selected owner.
 
-Recognising these different needs can help developers identify suitable service boundaries.
+Although both services deal with owners and pets, they use this information for different purposes. Each service can therefore have its own model, representing owners and pets in a way that suits its responsibilities. In this context, the model describes how business concepts, their relationships and the associated business rules are represented in the software. This illustrates how bounded contexts can help developers define service boundaries. <sup><a href="#ref-1">[1]</a></sup>
 
 ### Who is responsible for the user interface?
 
-So far, we’ve considered how to separate the backend services. But what happens if a single frontend team is responsible for releasing every page of the application?
+What if a single frontend team were responsible for developing and releasing all the pages used by the receptionists?
 
-The Visits team might be able to add support for the expected visit duration to its API today, while receptionists still have to wait for the next frontend release before they can enter it.
+Let’s return to our example of recording the expected duration of a visit. Even if the Visits team has already updated its service to support this feature, the receptionists cannot use it until the frontend team has also updated the booking form.
 
-In our proposed design, each team is therefore responsible for its own user interface, business logic and data. This allows the Visits team to update the booking form and the underlying service together.
+In our proposed design, each team is therefore responsible for the frontend, business logic and data associated with its service. The Visits team can update both the booking form and the underlying booking logic without having to coordinate with a separate frontend team. <sup><a href="#ref-1">[1]</a></sup>
+
+This is a design choice we've made for the pet clinic. A microservice could also provide its functionality through an API used by a separately developed frontend.
 
 ### Who owns the data?
 
-Each service is responsible for managing its own data and controlling how other services access it. The services could use separate databases or maintain private schemas on a shared database server. <sup><a href="#ref-1">[1]</a></sup>
+Another important question is how the services should access the clinic’s records. Should the Visits service, for example, be able to retrieve owner records directly from the database managed by the Owners service?
 
-In either case, the Visits service obtains information about a pet through the interface provided by the Owners service. This allows the Owners team to change its internal database structure without requiring the Visits team to update its database queries.
+Ideally, each service should be responsible for managing its own data and controlling how other services access it. The services could use separate databases or maintain private schemas on a shared database server. <sup><a href="#ref-1">[1]</a></sup>
+
+In either case, the Visits service obtains information about pets through the interface provided by the Owners service rather than accessing its data directly. This means that the Owners team can change how the data is stored without requiring the Visits team to modify its code, as long as the interface stays compatible.
 
 ### The role of an API gateway
 
-With several services running independently, how does the browser know where to send a request?
+With several services running independently, how does the browser know which service to send a request to?
 
-In our proposed design, we introduce an **API gateway**. It provides a single entry point for the browser and forwards incoming requests to the appropriate service. For example, requests under `/visits` are forwarded to the Visits service. <sup><a href="#ref-3">[3]</a></sup>
+One way to solve this problem is through an **API gateway**. It provides a single entry point for the browser and forwards incoming requests to the appropriate service. For example, requests with a URL path starting with `/visits` are forwarded to the Visits service. <sup><a href="#ref-3">[3]</a></sup>
 
-Follow the arrows in the diagram below. Looking up a vet requires a request from the gateway to the Vets service. Booking a visit involves an additional request from the Visits service to the Owners service.
+In <a href="#proposed-microservices" data-caption-ref>the proposed architecture diagram</a>, you can see how the browser communicates with the three services through the API gateway. When a receptionist looks up a vet, the gateway forwards the request to the Vets service. On the other hand, booking a visit involves an additional request from the Visits service to the Owners service.
 
 <ol class="compact-booking-path">
   <li>The browser sends the booking through the gateway to Visits.</li>
@@ -82,34 +104,49 @@ Follow the arrows in the diagram below. Looking up a vet requires a request from
   <li>After a match, Visits saves the booking in its own database.</li>
 </ol>
 
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="proposed-microservices">
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Microservices diagram">
 <img src="../../diagrams/microservices-structure.svg" width="1000" height="560" alt="An API gateway routes browser requests to Owners, Visits and Vets. Each team owns its pages, service and data. Visits owns the booking rules and calls Owners to check pet ownership." />
 </div>
-<figcaption>Proposed design for Spring PetClinic. Each dashed frame shows what one team owns. Arrows show requests and database access at runtime. We chose the service boundaries for this example. The gateway routes the requests. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
+<figcaption>Proposed microservices architecture for the Spring PetClinic application. The dashed outlines indicate the responsibilities of each team. The highlighted arrows show the requests and database access involved in a successful booking. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup> <a href="../../diagrams/microservices-structure.svg">Open the full diagram</a>.</figcaption>
 </figure>
 
 ## Booking a visit across a service boundary
 
-Before a visit can be booked, the application needs to verify that the selected pet belongs to the selected owner.
+In the original Spring PetClinic application, `VisitController` retrieves the owner record and looks for the selected pet among that owner’s pets before saving the visit. <sup><a href="#ref-2">[2]</a></sup>
 
-In the original Spring PetClinic application, this is relatively straightforward. The controller retrieves the owner record and searches for the selected pet among that owner’s pets. Simply checking whether the pet exists somewhere in the database would not establish that relationship. <sup><a href="#ref-2">[2]</a></sup>
+### Booking a visit in the community project
 
-<p class="code-source"><span><strong>VisitController.java</strong><small>Original Spring PetClinic · Lines 70–74</small></span><a href="https://github.com/spring-projects/spring-petclinic/blob/3be767b4d6ebde5e331302c546d31a3e6884737c/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java#L70-L74" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitController.java lines 70 to 74 (opens in a new tab)">View on GitHub</a></p>
+How does the **Spring PetClinic Microservices community project** handle the same booking? In this implementation, the Customers service manages owner and pet records, while the Visits service stores the visits. Take a look at which of the two IDs in the booking URL the `create()` method actually uses. <sup><a href="#ref-5">[5]</a></sup>
+
+<p class="code-source"><span><strong>VisitResource.java</strong><small>Community implementation · Lines 56–65</small></span><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java#L56-L65" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitResource.java lines 56 to 65 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
-Pet pet = owner.getPet(petId);
-if (pet == null) {
-    throw new IllegalArgumentException(
-            "Pet with id " + petId + " not found for owner with id " + ownerId + ".");
+@PostMapping("owners/*/pets/{petId}/visits")
+@ResponseStatus(HttpStatus.CREATED)
+public Visit create(
+    @Valid @RequestBody Visit visit,
+    @PathVariable("petId") @Min(1) int petId) {
+
+    visit.setPetId(petId);
+    log.info("Saving visit {}", visit);
+    return visitRepository.save(visit);
 }
 ```
 
-In our proposed microservices architecture, the booking service needs to answer exactly the same question. However, the information required to answer it now belongs to another service.
+The `*` in the URL pattern matches the owner ID, but the method only uses the pet ID. It uses this ID to associate the visit with the selected pet and then saves the visit in the Visits service’s database. Unlike in the original Spring PetClinic application, the method does not check whether the selected pet actually belongs to the specified owner. <sup><a href="#ref-5">[5]</a></sup>
 
-Suppose the receptionist submits a valid booking for a pet with the ID 7 and an owner with the ID 42. To verify the relationship, the Visits service sends an HTTP request to the Owners service using `GET /owners/42/pets/7`.
+### Booking a visit in our proposed design
 
-The Visits service then waits for a response before proceeding with the booking. This is known as a **synchronous call**.
+In the original Spring PetClinic application, the controller retrieves the owner and looks for the selected pet among that owner's pets. In <a href="#proposed-microservices" data-caption-ref>our proposed microservices architecture</a>, however, the Visits service no longer has direct access to these records.
+
+How can it still check whether the selected pet belongs to the specified owner?
+
+Suppose a receptionist wants to book a visit for a pet with the ID `7` and selects the owner with the ID `42`. The Visits service sends an HTTP request to the Owners service using `GET /owners/42/pets/7`.
+
+The Owners service can now perform the lookup using its own records and return the result to the Visits service.
+
+Since the Visits service has to wait for a response before continuing with the booking, we call this a **synchronous call**. If the Owners service does not respond within a specified time, the ownership check cannot be completed and the visit cannot be confirmed.
 
 <figure class="chapter-fun-fact" aria-label="A fictional conversation about an Owners timeout">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
@@ -120,9 +157,7 @@ The Visits service then waits for a response before proceeding with the booking.
 
 <section class="interaction booking-scenario surface" data-booking-scenario="microservices" data-scenario-fallback="ownership-lookup-results" aria-labelledby="ownership-lookup-title" hidden>
   <h3 id="ownership-lookup-title">What happens when Visits checks ownership?</h3>
-  <p>What happens if the Owners service confirms the relationship, reports that the pet does not belong to the owner or fails to respond altogether?</p>
-  <p>Try the three scenarios below and observe how the outcome of the ownership check affects the booking.</p>
-  <p class="simulation-note">This example runs in your browser. It saves no visits.</p>
+  <p>Try the three scenarios below to see how different responses from the Owners service affect the booking process.</p>
   <div class="interaction-controls" role="group" aria-label="Result of the Owners lookup">
     <button type="button" class="choice-control" data-scenario="found" aria-pressed="true">200 OK</button>
     <button type="button" class="choice-control" data-scenario="notFound" aria-pressed="false">404 Not Found</button>
@@ -142,79 +177,127 @@ The Visits service then waits for a response before proceeding with the booking.
 
 <div class="table-scroll">
 
-| Result of the lookup | What the receptionist sees |
-| --- | --- |
-| Owners returns `200 OK` for the owner and pet together. | Visits saves the visit with the owner and pet IDs, then confirms the booking. |
-| Owners returns `404 Not Found` for that combination. | Visits asks the receptionist to check the owner and pet. No visit is saved. |
-| Owners fails to respond before the timeout. | Visits stops before it saves the visit and asks the receptionist to try again later. |
+<table id="ownership-check-outcomes">
+  <caption><span>How Visits handles the different results of the ownership check.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">Result of the lookup</th>
+      <th scope="col">How Visits handles the result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Owners returns <code>200 OK</code> for the owner and pet together.</th>
+      <td>Visits saves the visit with the owner and pet IDs, then confirms the booking.</td>
+    </tr>
+    <tr>
+      <th scope="row">Owners returns <code>404 Not Found</code> for that combination.</th>
+      <td>Visits asks the receptionist to check the owner and pet. No visit is saved.</td>
+    </tr>
+    <tr>
+      <th scope="row">Owners fails to respond before the timeout.</th>
+      <td>Visits stops before it saves the visit and asks the receptionist to try again later.</td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
 </div>
 
-There is one important limitation to this approach. A successful response only confirms that the pet belongs to the selected owner **at the time of the check**.
+Both a `404 Not Found` response and a timeout prevent the booking, but for different reasons. In the first case, the receptionist should check whether the correct owner and pet were selected. In the second case, the booking details might be correct, but the Owners service could not respond in time.
 
-What if the pet is transferred to another owner immediately after the check, but before the visit is saved?
+There is another potential problem with this approach. Suppose a pet is transferred to a new owner immediately after the Visits service has checked its ownership and just before it saves the visit. The booking could then be incorrectly recorded under the previous owner.
 
-Since the ownership check and the booking are performed by separate services, another operation could change the ownership record between these two steps. If the clinic requires a guarantee that both operations use the same ownership information, the developers may need to reconsider how the responsibilities are divided between the services. <sup><a href="#ref-1">[1]</a></sup>
+If the clinic needs to prevent such situations, we may need to reconsider how these responsibilities are divided between the two services. <sup><a href="#ref-1">[1]</a></sup>
 
 ### How should the application handle an unavailable service?
 
-The clinic also needs to decide how dependent the booking process should be on the availability of the Owners service. The following table compares three possible approaches and the consequences of each.
+In our example, the receptionist cannot book a visit while the Owners service is unavailable. But does the Visits service actually need to contact the Owners service every time a visit is booked?
+
+<a href="#ownership-check-options" data-caption-ref>The table of booking options</a> compares three ways of handling the ownership check and shows what each would mean for the clinic.
 
 <div class="table-scroll">
 
-| Booking design | What happens when Owners is down? | What the clinic must decide |
-| --- | --- | --- |
-| Ask Owners during booking, as in our example | Booking waits for the check and stops if it times out. | How long should the receptionist wait? |
-| Keep a local copy of the ownership data in Visits | Visits can check its copy, but a recent transfer may be missing. | Is it acceptable to book using older information? |
-| Accept the request and check later | Visits records a pending request. Confirmation comes after the check succeeds. | How will the receptionist learn that a request was declined? |
+<table id="ownership-check-options">
+  <caption><span>Options for booking when Owners is unavailable.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">Booking design</th>
+      <th scope="col">What happens when Owners is unavailable?</th>
+      <th scope="col">What the clinic needs to decide</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Ask Owners during booking, as in our proposed design</th>
+      <td>Visits waits for a response and stops the booking if the request times out.</td>
+      <td>How long should the receptionist wait?</td>
+    </tr>
+    <tr>
+      <th scope="row">Keep a local copy of the ownership information in Visits</th>
+      <td>Visits can check its local records, although recent ownership changes may not yet be reflected in them.</td>
+      <td>Is it acceptable to book visits using potentially outdated information?</td>
+    </tr>
+    <tr>
+      <th scope="row">Accept the booking request and check ownership later</th>
+      <td>Visits records a pending booking request and confirms the visit once ownership has been verified.</td>
+      <td>How should the receptionist be informed if the booking request is rejected?</td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
-We’ll explore the second approach in more detail in the chapter on Self-contained Systems. In that design, the Owners system publishes changes to its records, and the Visits system updates its local copy as those changes arrive.
+Let’s take a closer look at the second option. By keeping a local copy of the ownership information, the Visits service could perform the ownership check without having to contact the Owners service during each booking.
 
-For a short period, the two systems may therefore hold different information. If no further changes occur and all outstanding updates are applied successfully, their records eventually agree. This behaviour is known as **eventual consistency**. <sup><a href="#ref-1">[1]</a></sup>
+But how would the Visits service know if Leo the cat were transferred to a new owner?
 
-Keeping an owner ID on a historical visit serves a different purpose. It records which owner the visit was originally booked for.
+The Owners service could notify the Visits service whenever pet ownership changes, allowing it to update its local records. However, the Visits service would still assume that Leo belongs to his previous owner until the update arrives and is processed.
+
+If no further changes occur and all outstanding updates are applied successfully, both services will eventually have the same ownership information. This is known as **eventual consistency**. <sup><a href="#ref-1">[1]</a></sup>
 
 <aside class="chapter-fun-fact" aria-labelledby="breaking-things-on-purpose">
   <img src="../../clinic/dog.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
   <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="breaking-things-on-purpose">Breaking things on purpose</strong><br />
-    If one copy of a service suddenly stops running, can the others keep serving users? To find out, Netflix developed Chaos Monkey, a tool that deliberately shuts down running instances. <sup><a href="#ref-4">[4]</a></sup> In our clinic, we could also check what happens if Owners fails to respond in time. The visit should remain unconfirmed.</p>
+    If one copy of a service suddenly stops running, can the others keep serving users? To find out, Netflix developed Chaos Monkey, a tool that deliberately shuts down running instances. <sup><a href="#ref-4">[4]</a></sup> In our clinic, we could also check what happens if the Owners service fails to respond in time. The visit should remain unconfirmed.</p>
   </div>
 </aside>
 
 ## Combining data through an API gateway
 
-So far, we’ve looked at what happens when a receptionist books a visit. But the separation of services also affects operations that simply retrieve information.
+So far, we’ve looked at how the Visits service obtains the information it needs to book a visit. But what if the receptionist simply wants to see when Leo last visited the clinic?
 
-Consider a receptionist opening an owner’s page to check when a pet last visited the clinic. The owner and pet records belong to the Owners service, while the visit history belongs to the Visits service. How can the application bring this information together on a single page?
+In the original Spring PetClinic application, the receptionist can find this information on the owner’s page.
 
-In our proposed design, the browser makes two separate requests through the gateway. It first retrieves the owner and pet records and then requests the visit history.
+In our proposed design, the owner and pet records are managed by the Owners service, while the visit history is managed by the Visits service. How can we display information from both services on the same page?
 
-This allows the application to display the owner’s details even when the Visits service is temporarily unavailable. In that situation, however, the page should clearly indicate that the visit history could not be loaded. Displaying an empty list might incorrectly suggest that the pet has never visited the clinic.
+The browser sends two separate requests through the API gateway. It first retrieves the owner and pet records from the Owners service and then uses the pet IDs to request the corresponding visit history from the Visits service.
+
+This allows us to display the owner’s details even if the Visits service is temporarily unavailable. In that situation, however, the page should inform the receptionist that the visit history could not be loaded. Simply displaying an empty list might give the impression that the pet has never visited the clinic.
 
 ### Gateway aggregation in the Spring PetClinic Microservices project
 
-An alternative approach can be found in the **Spring PetClinic Microservices community project**. This is a separate implementation of the Spring PetClinic application that demonstrates how multiple services can work together.
+But does the browser actually need to send two separate requests to display the owner’s page?
 
-In this version, the browser sends a single request to the gateway. In <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L65" target="_blank" rel="noopener noreferrer"><code>getOwnerDetails</code></a>, the gateway retrieves the owner and pet records, requests the corresponding visit history and combines the results before returning them to the browser. <sup><a href="#ref-5">[5]</a></sup>
+Let’s return to the Spring PetClinic Microservices community project. In this implementation, the browser sends a single request to the API gateway when the receptionist opens the owner’s page.
 
-This technique is known as **gateway aggregation**. <sup><a href="#ref-3">[3]</a></sup>
+The gateway first retrieves the owner and pet records from the Customers service. It then uses the pet IDs to request the corresponding visit history from the Visits service. Once the gateway has obtained both sets of information, it combines them into a single response and sends it back to the browser.
 
-<figure class="route-pair">
+This approach is known as **gateway aggregation**. <a href="#gateway-request-paths" data-caption-ref>The request-path comparison</a> illustrates the difference between the two approaches. <sup><a href="#ref-3">[3]</a></sup>
+
+<figure class="route-pair" id="gateway-request-paths">
   <div class="surface surface-accent"><strong>Our proposed design</strong><span>Browser → Gateway → Owners</span><span>Browser → Gateway → Visits</span><small>Two browser requests. The page can show the owner before the history arrives.</small></div>
-  <div class="surface surface-paper"><strong>Community version</strong><span>Browser → Gateway → Customers</span><span>Gateway → Visits with pet IDs</span><small>One browser request. The gateway joins the results and returns the overview.</small></div>
-  <figcaption>Both paths read an owner’s history. Neither books a visit. The community project calls its owner service Customers.</figcaption>
+  <div class="surface surface-paper"><strong>Community implementation</strong><span>Browser → Gateway → Customers</span><span>Gateway → Visits with pet IDs</span><small>One browser request. The gateway joins the results and returns the overview.</small></div>
+  <figcaption>In our proposed design, the browser sends separate requests to retrieve the owner’s details and the visit history. In the community project, the gateway retrieves and combines this information on behalf of the browser.</figcaption>
 </figure>
 
-Reducing the number of browser requests also means that the gateway needs to handle situations in which only some of the requested information is available.
+What happens if the gateway successfully retrieves the owner and pet records but the Visits service is temporarily unavailable?
 
-The following code shows how the community implementation combines the results. Start with the `getOwner()` call. Once the owner record is available, `flatMap` passes it to the next step, which requests the visits associated with the owner’s pets. The final `map` operation attaches those visits to the owner record.
+As you read through the <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L66" target="_blank" rel="noopener noreferrer"><code>getOwnerDetails()</code></a> method below, try to identify what the gateway does when this happens. <sup><a href="#ref-5">[5]</a></sup>
 
-<p class="code-source"><span><strong>ApiGatewayController.java</strong><small>Community version · Lines 54–64</small></span><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L64" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: ApiGatewayController.java lines 54 to 64 (opens in a new tab)">View on GitHub</a></p>
+<p class="code-source"><span><strong>ApiGatewayController.java</strong><small>Community implementation · Lines 54–66</small></span><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L66" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: ApiGatewayController.java lines 54 to 66 (opens in a new tab)">View on GitHub</a></p>
 
 ```java
 @GetMapping(value = "owners/{ownerId}")
@@ -228,23 +311,29 @@ public Mono<OwnerDetails> getOwnerDetails(final @PathVariable int ownerId) {
                 })
                 .map(addVisitsToOwner(owner))
         );
+
+}
 ```
 
-Pay particular attention to the `emptyVisitsForPets()` method. If retrieving the visits fails, the gateway falls back to an empty list. Consequently, the response may look identical to the response for a pet that has never visited the clinic. <sup><a href="#ref-5">[5]</a></sup>
+Notice the call to `emptyVisitsForPets()` inside `cb.run()`. If the request to the Visits service fails, the gateway treats the visit history as empty and still returns the owner and pet records. <sup><a href="#ref-5">[5]</a></sup>
 
-To distinguish between these situations, the application would need an indication that the visit history could not be retrieved.
+While this allows the receptionist to access the owner’s details, it introduces the problem of confusing an unavailable visit history with an empty one. Even if Leo has visited the clinic several times, the receptionist might get the impression that he has never been there.
 
-This example demonstrates how the community project retrieves information for the owner’s page. The booking simulation earlier in this chapter explores a separate design decision. When verifying ownership before saving a visit, an empty response cannot establish whether the pet belongs to the selected owner.
+To avoid this, the gateway could include additional information in its response indicating that the visit history could not be retrieved. The page could then display a corresponding message to the receptionist.
+
+Let’s compare this situation with the ownership check in our proposed booking process. When viewing an owner’s page, the receptionist can still access useful information, such as the owner’s contact details, even if the visit history is unavailable. When booking a visit, however, the ownership information is essential. Without it, the Visits service cannot determine whether the booking is valid and must therefore stop the booking process.
+
+Whether an operation should continue when another service is unavailable depends on how important the missing information is to the task being performed.
 
 ## When are microservices a good choice?
 
-For a small veterinary clinic with a single development team, the benefits of independent deployments may be limited. The team would now have to deploy, monitor and maintain several services and a gateway. Operations that previously involved a method call could also fail because of a network problem. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-6">[6]</a></sup>
+For a small pet clinic with a single development team, the benefits of independent deployments may be limited. The team would now have to deploy, monitor and maintain several services and a gateway. Operations that previously involved a method call could also fail because of network problems. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-6">[6]</a></sup>
 
 As the organisation grows, however, the situation may change. If the booking team regularly has to wait for unrelated releases or if the vet directory requires significantly more computing resources than the rest of the application, separating these features may become worthwhile.
 
-The booking example also illustrates why service boundaries need to be chosen carefully. If every booking requires an immediate ownership check, separating the two responsibilities introduces a network dependency into every booking.
+As we’ve seen throughout this chapter, being able to deploy services independently does not necessarily mean that they can operate independently of one another.
 
-In the next chapter, we’ll explore how [Self-contained Systems](../scs-and-isa/) can reduce this dependency by allowing the booking system to work with its own local copy of the information it needs.
+In the next chapter, we’ll explore how [Self-contained Systems](../scs-and-isa/) can reduce these dependencies and what trade-offs this introduces.
 
 ## References
 
@@ -261,7 +350,7 @@ In the next chapter, we’ll explore how [Self-contained Systems](../scs-and-isa
 **[4]** Netflix, "[Termination behavior](https://netflix.github.io/chaosmonkey/Termination-behavior/)," *Chaos Monkey documentation*. Accessed 15 December 2026.
 
 <a id="ref-5"></a>
-**[5]** Spring PetClinic Microservices contributors, *Spring PetClinic Microservices*, commit `e8b747ab522721076cacb5cf688eb8a54ba8c5c9`, <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L65" target="_blank" rel="noopener noreferrer"><code>ApiGatewayController.getOwnerDetails</code></a> for the aggregated owner response. Accessed 18 November 2026. ApiGatewayController.java, copyright 2002–2021 the original author or authors. [Apache License 2.0](../../apache-2.0.txt).
+**[5]** Spring PetClinic Microservices contributors, *Spring PetClinic Microservices*, commit `e8b747ab522721076cacb5cf688eb8a54ba8c5c9`, <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayController.java#L54-L66" target="_blank" rel="noopener noreferrer"><code>ApiGatewayController.getOwnerDetails</code></a> for the aggregated owner response. Accessed 18 November 2026. <a href="https://github.com/spring-petclinic/spring-petclinic-microservices/blob/e8b747ab522721076cacb5cf688eb8a54ba8c5c9/spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/web/VisitResource.java#L56-L65" target="_blank" rel="noopener noreferrer"><code>VisitResource.create</code></a> for visit booking. Accessed 18 December 2026. ApiGatewayController.java and VisitResource.java, copyright 2002–2021 the original author or authors. [Apache License 2.0](../../apache-2.0.txt).
 
 <a id="ref-6"></a>
 **[6]** Martin Fowler, "[Monolith First](https://martinfowler.com/bliki/MonolithFirst.html)," 3 June 2015. Accessed 17 November 2026.

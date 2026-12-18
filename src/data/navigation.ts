@@ -16,7 +16,7 @@ export const chapterGroups: ChapterGroup[] = [
   {
     title: 'Foundations',
     slug: 'foundations',
-    description: 'The Spring PetClinic application helps a veterinary clinic keep track of owners, pets and visits. The recording below shows a receptionist booking a visit for our cat Leo.',
+    description: 'The Spring PetClinic application helps a veterinary clinic keep track of owners, pets and visits. The recording below shows a receptionist booking a visit for Leo, the cat we introduced on the home page.',
     chapters: [
       {
         slug: 'what-is-software-architecture',

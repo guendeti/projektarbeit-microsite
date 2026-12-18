@@ -4,40 +4,40 @@ title: 'Modular Monolith'
 description: "Compare two reminder designs to see how module interfaces hide implementation details in a single deployable system."
 ---
 
-As the veterinary clinic grows, the staff would like to introduce a new feature. To reduce the number of missed appointments, the application should automatically send pet owners a text message the day before each visit.
+As the pet clinic grows, the staff would like to introduce a new feature. To reduce the number of missed appointments, the application should automatically send pet owners a text message the day before each visit.
 
-Implementing this feature might seem straightforward. The application already stores the owner’s phone number, so why not simply read it from the owner record?
+Implementing this reminder feature might seem straightforward. Since the application already stores the owner’s phone number, the developers could simply retrieve it from the owner record. But what happens when an owner asks the clinic to send reminders to a different number?
 
-But what happens when an owner asks the clinic to send reminders to a different number?
+Ideally, the reminder functionality should only need to know how to request the appropriate phone number, not how that number is stored or selected. This would allow the developers to change the way contact details are managed without having to modify the reminder code.
 
-This is where a **modular monolith** can be particularly useful. It allows developers to divide an application into modules with clearly defined responsibilities and interfaces while continuing to deploy the entire application as a single unit.
+This is where a **modular monolith** can be particularly useful. It allows developers to organise the system’s functionality into modules with clearly defined responsibilities and interfaces, reducing dependencies between them while continuing to deploy them together as a single application.
 
 ## TL;DR
 
-A modular monolith consists of modules that communicate through defined interfaces. Each module can hide its internal implementation details from the others. In our example, the reminder module can request the appropriate contact details without knowing how the owner module stores or selects them.
+A modular monolith consists of modules that communicate through defined interfaces while being deployed together as a single unit. Each module can hide its internal implementation details from the others. In our pet clinic example, the reminder module simply asks the owner module for a particular phone number, without needing to know how that number is stored or selected.
 
 ## What makes a useful module boundary?
 
-Let’s consider two possible ways of implementing the reminder feature. In both cases, the application needs to determine which phone number should receive the reminder. The difference lies in which module is responsible for making that decision.
+Let’s consider two possible ways of implementing the reminder feature. In both cases, the application needs to determine which phone number the reminder should be sent to. The difference lies in which module is responsible for making that decision.
 
-As you compare the two designs below, consider what would need to change if the clinic introduced a separate phone number specifically for appointment reminders.
+As you compare the two designs in <a href="#reminder-designs" data-caption-ref>the reminder diagram</a>, consider which modules would need to be modified so pet owners could provide a separate phone number for appointment reminders.
 
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="reminder-designs">
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Two reminder designs">
 <img src="../../diagrams/modular-reminder-designs.svg" width="860" height="306" alt="Two possible reminder designs. On the left, the reminder gets an owner record and reads its contact fields. On the right, the reminder asks the owner module for contact details, and the owner module reads them from storage." />
 </div>
-<figcaption>Two designs for a hypothetical reminder feature. If the clinic moves the phone number, which design lets the reminder code stay as it is?</figcaption>
+<figcaption>Two designs for a hypothetical reminder feature. Which design allows the clinic to introduce a separate phone number for appointment reminders without changing the reminder code?</figcaption>
 </figure>
 
 In the design on the left, the reminder module accesses the owner record directly and reads the phone number from a particular field. If the structure of that record changes, the developers may also need to update the reminder code.
 
-In the design on the right, the reminder module simply provides an owner ID and asks the owner module for the appropriate contact details. The owner module can decide whether to return the primary phone number or a separate number reserved for reminders.
+In the design on the right, the reminder module simply provides an owner ID and asks the owner module for the appropriate contact details. The owner module can then decide whether to return the primary phone number or a separate number reserved for reminders.
 
 This is an example of **information hiding**. The owner module keeps the details of how contact information is stored and selected within its own boundary. As long as its interface remains compatible, the reminder module can continue working without modification. <sup><a href="#ref-1">[1]</a></sup>
 
-We can describe this interface from two different perspectives. The owner module offers an operation that other modules can use, which makes it part of its **provided interface**. The reminder module relies on that operation to perform its own work, making it part of its **required interface**. <sup><a href="#ref-2">[2]</a></sup>
+When looking at the interfaces between modules, we can distinguish between provided and required interfaces. The owner module offers an operation that allows other modules to request contact details. This is part of its **provided interface**. The reminder module, on the other hand, depends on this operation to send reminders, making it part of its **required interface**. <sup><a href="#ref-2">[2]</a></sup>
 
-Since both modules run within the same application, the reminder module can request the contact details through an ordinary Java method call.
+By clearly defining how modules interact, developers can change the internal implementation of one module without necessarily having to modify the others.
 
 <aside class="chapter-fun-fact" aria-label="Modular monolith analogy">
   <img src="../../clinic/leo.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
@@ -50,9 +50,9 @@ Since both modules run within the same application, the reminder module can requ
   </div>
 </aside>
 
-This is a proposed extension to the Spring PetClinic application. The runnable booking examples remain unchanged.
+To make our hypothetical reminder feature more concrete, let’s look at what the interface between the two modules could look like in Java. Since both modules run within the same application, the reminder module can request the contact details through an ordinary Java method call.
 
-What might such an interface look like in Java? The following **proposed interface** shows how the owner module could provide the contact details required by the reminder module.
+<p class="code-source"><span><strong>ReminderContacts.java</strong><small>Proposed interface</small></span></p>
 
 ```java
 public interface ReminderContacts {
@@ -60,34 +60,38 @@ public interface ReminderContacts {
 }
 ```
 
-If an owner chooses a different phone number for appointment reminders, the owner module can adjust how it selects that number. The reminder module continues to call the same method without needing access to the entire owner record.
+If an owner chooses a different phone number for appointment reminders, the owner module can simply adjust how it selects that number. This allows the reminder module to continue calling the same method without needing access to the entire owner record.
 
 ## Module boundaries in the Spring PetClinic application
 
-Having explored a hypothetical reminder feature, let’s look at how the original Spring PetClinic application is actually organised.
+Having explored the benefits of clearly defined module boundaries in our hypothetical reminder feature, let’s see to what extent the original Spring PetClinic application already follows these ideas.
 
-The `owner` package contains the functionality related to owners, pets and visits, while the `vet` package handles the vet directory. Neither package directly imports classes from the other, although both rely on the shared `Person` class in the `model` package. <sup><a href="#ref-3">[3]</a></sup>
+The `owner` package contains the functionality related to owners, pets and visits, while the `vet` package handles the vet directory. Although both packages use the shared `Person` class from the `model` package, they do not directly import classes from each other. <sup><a href="#ref-3">[3]</a></sup> In <a href="#petclinic-package-structure" data-caption-ref>the package diagram</a>, you can see the dependencies between the four packages. Note that all four packages belong to the same application.
 
-In the diagram below, each arrow indicates that one package uses code from another. All four packages belong to the same application.
-
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="petclinic-package-structure">
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Modular monolith diagram">
 <img src="../../diagrams/modular-structure.svg" width="960" height="470" alt="Four packages in the original Spring PetClinic. Arrows from owner and vet point to model. There are no imports between owner and vet, or between system and the other three packages." />
 </div>
-<figcaption>Imports between the four packages directly below the main application package. Each arrow points to the package whose code is used. Own diagram based on the original Spring PetClinic code. <sup><a href="#ref-3">[3]</a></sup></figcaption>
+<figcaption>Package structure of the original Spring PetClinic application. The arrows indicate direct dependencies between packages. <sup><a href="#ref-3">[3]</a></sup></figcaption>
 </figure>
 
-The package structure gives us a starting point for defining module boundaries. However, the way other parts of the application can interact with a module also depends on which classes and methods it exposes. <sup><a href="#ref-1">[1]</a></sup>
+The existing package structure gives us a good starting point for defining module boundaries. However, organising code into separate packages is not enough to ensure clear boundaries between them. We also need to define which classes and methods can be accessed from outside a package and which should remain internal. <sup><a href="#ref-1">[1]</a></sup>
 
-For example, `VisitController` is package-private, while `OwnerRepository` is public and allows other parts of the application to retrieve and save owner records. <sup><a href="#ref-3">[3]</a></sup>
+For example, `VisitController` is package-private, meaning that it cannot be accessed directly from other packages. `OwnerRepository`, on the other hand, is public and allows other parts of the application to retrieve and save owner records. <sup><a href="#ref-3">[3]</a></sup>
 
-Returning to our reminder example, the reminder module only needs access to the appropriate contact details. Providing a dedicated operation for this purpose allows the owner module to retain control over how those details are retrieved and stored.
+Does grouping related classes into packages already make an application a modular monolith?
+
+A package gives us a way to organise code and restrict access to certain classes. However, developers still need to decide which functionality a module should make available to other modules and which implementation details it should keep to itself.
+
+In our reminder example, both `OwnerRepository` and `ReminderContacts` could be public interfaces. The difference is how much the reminder module needs to know about the owner module to do its job.
 
 ### Enforcing module boundaries
 
-Defining module boundaries is one thing. How can we make sure that developers continue to respect them as the application grows?
+Defining module boundaries is one thing, but how can we make sure that developers continue to respect them as the application grows?
 
-In our refactored version of the Spring PetClinic application, we use **Spring Modulith** to verify the module structure through automated tests. Our implementation introduces an additional `visits` module alongside the four packages shown in the original application. <sup><a href="#ref-2">[2]</a></sup>
+One way to check whether developers respect these boundaries is through automated tests. In our refactored version of the Spring PetClinic application, we use **Spring Modulith** to examine the module structure.
+
+You may notice that the following test lists five modules, although the previous diagram showed only four. The diagram represents the original application. In our refactored version, we've added a separate `visits` module containing the booking implementations we'll explore in the application architecture section. <sup><a href="#ref-2">[2]</a></sup>
 
 <p class="code-source"><span><strong>ModularityTests.java</strong><small>Our tests · Lines 29–40</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/ModularityTests.java#L29-L40" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: ModularityTests.java lines 29 to 40 (opens in a new tab)">View on GitHub</a></p>
 
@@ -106,26 +110,26 @@ void verifiesModularStructure() {
 }
 ```
 
-The first test checks that Spring Modulith identifies the expected modules. The second calls `verify()` to detect structural violations, such as circular dependencies between modules.
+The first test checks that Spring Modulith identifies the expected modules. The second calls `verify()` to detect structural violations, such as circular dependencies between modules. If such a violation is introduced, the test fails.
 
-These tests can help enforce architectural boundaries. However, deciding whether the reminder module should receive an entire owner record or just a phone number remains the responsibility of the developers designing the interface.
-
-## When is a modular monolith a good choice?
-
-A modular monolith is particularly useful when an application has grown to the point where developers need clearer boundaries between features, but the team still benefits from deploying and operating a single application.
-
-In our clinic example, the developers can change how contact details are stored without having to modify the reminder module. Both modules, however, are still deployed together.
-
-What if the clinic eventually needs to scale the booking functionality independently or release changes to it without deploying the rest of the application? These are two reasons to consider the architecture we’ll explore next, [microservices](../microservices/). <sup><a href="#ref-4">[4]</a></sup>
+While these tests can help enforce architectural boundaries, they cannot tell us whether an interface is well designed. In our reminder example, for instance, it is still up to the developers to decide whether the reminder module should receive an entire owner record or just the phone number it needs.
 
 <aside class="chapter-fun-fact" aria-labelledby="shopify-monolith-example">
   <img src="../../clinic/dog.svg" width="867" height="578" alt="" loading="lazy" decoding="async" />
   <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="shopify-monolith-example">A real-world example: Shopify</strong><br />
-    When one module relies on another module’s private code, even a small change to that code can break both modules. To catch these dependencies early, Shopify’s engineers built a tool called Packwerk. It checked the Ruby code in Shopify’s monolith and flagged references to private classes during code review, giving developers a chance to fix the problem before merging their changes. <sup><a href="#ref-5">[5]</a></sup></p>
-    <p>In our Java example, a similar tool could warn us if the reminder module used an internal class from the owner module to look up a phone number. We could then switch to the public <code>phoneNumberFor()</code> method we introduced earlier.</p>
+    When one module relies on another module’s private code, even a small change to that code can break both modules. To catch these dependencies early, Shopify’s engineers built a tool called Packwerk. It checked the code in Shopify’s monolith and flagged references to private classes during code review, giving developers a chance to fix the problem before merging their changes. <sup><a href="#ref-5">[5]</a></sup></p>
+    <p>A similar tool could warn us if the reminder module used an internal class from the owner module to look up a phone number. We could then switch to the public <code>phoneNumberFor()</code> method we introduced earlier.</p>
   </div>
 </aside>
+
+## When is a modular monolith a good choice?
+
+A modular monolith is particularly useful when an application has grown to the point where developers need clearer boundaries between features, but the team still benefits from deploying and operating a single application.
+
+In our reminder example, the developers can change how contact details are stored without having to modify the reminder module. However, these changes still require deploying the entire application.
+
+What if the clinic eventually needs to scale the booking functionality independently or release changes to it without deploying the rest of the application? These are two reasons to consider the architecture we’ll explore next, [microservices](../microservices/). <sup><a href="#ref-4">[4]</a></sup>
 
 ## References
 

@@ -48,18 +48,22 @@ Separating responsibilities into layers also raises the question of how those la
 
 In a strictly layered architecture, each layer can only call the layer directly below it. For example, the presentation layer would access the database through the business layer. Other variations allow individual layers to be bypassed for specific tasks.
 
-In the diagram below, follow the solid arrows from the controller to the booking service and finally to the repository. Each arrow represents a dependency in the source code.
+In <a href="#layered-dependencies" data-caption-ref>the dependency diagram</a>, follow the solid arrows from the controller to the booking service and finally to the repository. Each arrow represents a dependency in the source code.
 
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="layered-dependencies">
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Layered architecture diagram">
 <img src="../../diagrams/layered-dependencies.svg" width="960" height="320" alt="For booking, LayeredVisitController uses VisitService, which uses OwnerRepository. For form display the controller also depends on OwnerRepository and passes it to VisitFormModel." />
 </div>
-<figcaption>Our <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/layered" target="_blank" rel="noopener noreferrer">PetClinic Layered variant</a> uses three logical layers in one application. The dashed arrow skips the service because the controller also supplies the repository when preparing the form. <sup><a href="#ref-1">[1]</a></sup></figcaption>
+<figcaption>Our <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/layered" target="_blank" rel="noopener noreferrer">Layered Architecture implementation</a> uses three logical layers in one application. The dashed arrow skips the service because the controller also supplies the repository when preparing the form. <sup><a href="#ref-1">[1]</a></sup></figcaption>
 </figure>
 
 You may have noticed an additional dashed arrow connecting the controller directly to the repository. Why does the controller still need access to the data access layer?
 
-When displaying the booking form, the controller needs information about the selected owner and pet. In our implementation, it passes the repository to a shared helper called `VisitFormModel`, which retrieves that information. Preparing the form therefore bypasses the service layer, while submitting a valid booking goes through the service.
+You may have noticed the dashed arrow connecting the controller directly to the data access layer. Why does the controller still need access to the repository if we've introduced a service layer?
+
+When displaying the booking form, the controller needs information about the selected owner and pet. It passes the repository to a shared helper called `VisitFormModel`, which retrieves that information.
+
+Our implementation therefore uses a relaxed form of Layered Architecture. Preparing the form can bypass the business layer, while submitting a valid booking goes through `VisitService`.
 
 ## Refactoring the booking into a service layer
 
@@ -130,7 +134,7 @@ Both the web <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467
 
 ## Can the file import reuse all the validation rules?
 
-Moving the booking logic into a service would allow a file importer to reuse the date and ownership checks. However, there is one important detail to consider.
+What happens if an appointment in the file has a valid date and refers to the correct pet, but the description is missing?
 
 When the receptionist submits the web form, Spring uses `@Valid` to check that the description contains text and does not exceed 255 characters. Calling `bookVisit()` directly from a file importer would bypass this particular validation step. <sup><a href="#ref-2">[2]</a></sup>
 
@@ -167,9 +171,9 @@ The `verifyNoInteractions()` call confirms that the service rejected the invalid
 
 Although we can test the date rule without starting a database, the booking service still depends on `OwnerRepository`. This Spring Data JPA interface lets the service load and save owner records without writing its own database queries. The service also works with the `Owner` and `Visit` classes, which are mapped to database tables. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
 
-Imagine the clinic decides to store visits independently of owner records. The line `owners.save(owner)` gives us an indication of which assumption in the current implementation would need to be reconsidered.
+Suppose the clinic decides to store visits independently of owner records. The date rule stays the same, but the service currently saves a visit by calling `owners.save(owner)`. The developers would therefore have to change the booking service as well.
 
-For the veterinary clinic, introducing a service layer already provides a useful improvement. Both the web form and a future file importer could share the same booking operation.
+Moving the booking rules into a service gives the developers a single place to maintain and test them. The service still needs to know how a visit is stored, though.
 
 But could we take this separation a step further? What if the booking logic could operate without knowing anything about Spring Data or the way visits are stored?
 

@@ -27,7 +27,7 @@ The Playwright suite checks navigation, links, assets, the sitemap, interactive 
 
 ### Verify the Java excerpts
 
-The chapters compare the official Spring Boot 4.2.0 baseline (`3be767b4d6ebde5e331302c546d31a3e6884737c`) with [our booking variants](https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3). Clean and Hexagonal use the same implementation.
+The chapters compare the original Spring PetClinic application on Spring Boot 4.2.0 (`3be767b4d6ebde5e331302c546d31a3e6884737c`) with [our booking variants](https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3). Clean and Hexagonal use the same implementation.
 
 Run `npm run verify:code` with the PetClinic fork checked out at `../spring-petclinic`. The check needs the two Git revisions above and the matching working files. It fetches the community gateway example from GitHub over HTTPS.
 

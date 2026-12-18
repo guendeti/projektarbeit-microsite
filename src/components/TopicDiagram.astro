@@ -15,7 +15,7 @@ const labels: Partial<Record<TopicDiagram, string>> = {
 };
 const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   monolith: 'Owners, Visits and Vets within one deployable application.',
-  modular: 'One deployment contains two modules. Owners and Visits share one module, and Vets has its own.',
+  modular: 'Owners, Visits and Vets are three separate modules within one deployment.',
   microservices: 'Owners, Visits and Vets can be deployed separately. Visits sends an HTTP request to Owners to check pet ownership.',
   scs: 'Owners, Visits and Vets are three web applications. Each contains its own user interface, logic and data.',
 };
@@ -27,8 +27,7 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   )}
   {kind === 'modular' && (
     <div class="boundary">
-      <div class="module"><span data-team="Owners">Owners</span><span data-team="Visits">Visits</span></div>
-      <div class="module"><span data-team="Vets">Vets</span></div>
+      {teams.map(team => <div class="module"><span data-team={team}>{team}</span></div>)}
     </div>
   )}
   {kind === 'microservices' && (
@@ -56,10 +55,10 @@ const systemDiagrams: Partial<Record<TopicDiagram, string>> = {
   )}
   {kind === 'hexagonal' && <><span></span><div class="hexagon"></div><span></span></>}
   {kind === 'onion' && (
-    <svg class="onion-icon" viewBox="0 0 94 68" stroke="currentColor" aria-hidden="true">
-      <ellipse cx="47" cy="34" rx="46" ry="33" fill="var(--diagram-infrastructure)" stroke-width="2" />
-      <ellipse cx="47" cy="34" rx="35" ry="23" fill="var(--diagram-application)" />
-      <ellipse cx="47" cy="34" rx="22" ry="13" fill="var(--diagram-core)" />
+    <svg class="onion-icon" viewBox="0 0 68 68" stroke="currentColor" aria-hidden="true">
+      <circle cx="34" cy="34" r="33" fill="var(--diagram-infrastructure)" stroke-width="2" />
+      <circle cx="34" cy="34" r="23" fill="var(--diagram-application)" />
+      <circle cx="34" cy="34" r="13" fill="var(--diagram-core)" />
     </svg>
   )}
 </div>

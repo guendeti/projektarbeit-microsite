@@ -6,7 +6,7 @@ description: "Follow the same booking through input and output ports, with web, 
 
 A receptionist books a vaccination through a web form. A developer wants to test the same booking operation using a few lines of Java. Later, the clinic might decide to accept appointments imported from a file.
 
-Although these interactions take place in different ways, they all require the application to perform the same task. Should the booking logic have to change every time we introduce a new way of accessing it?
+In the [Clean Architecture chapter](../clean-architecture/), we examined the direction of the dependencies in the booking code. Let’s now look at the same implementation from a different perspective. How can the web controller, an automated test and a future file importer all use the same booking logic?
 
 **Hexagonal Architecture**, also known as **Ports and Adapters**, provides an approach to separating the application’s core functionality from the technologies used to interact with it. <sup><a href="#ref-1">[1]</a></sup>
 
@@ -51,36 +51,32 @@ Want to know more about hexagons? [Watch CGP Grey’s *Hexagons are the Bestagon
 
 ## Applying Hexagonal Architecture to the Spring PetClinic application
 
-If you’ve already explored the [Clean Architecture chapter](../clean-architecture/), some of the following classes and interfaces will look familiar. We’re deliberately using the same implementation to examine a different aspect of its architecture.
+In the previous chapter, we examined why the `BookVisitInteractor` can store a visit without depending directly on `JpaVisitStore`.
 
-In Clean Architecture, we focused on the direction of dependencies. In Hexagonal Architecture, we’ll focus on the interactions that take place across the boundary of the application.
+Let's now look at the same implementation from a different perspective. Does a receptionist actually need to submit a web form for the booking logic to run? And do we need a database to find out whether that logic works?
 
-The `BookVisitUseCase` interface represents the driving port through which a booking can be requested. The `VisitStore` interface represents the driven port through which the application verifies ownership and records a visit.
-
-Start by following the upper path in the diagram below. The web controller initiates a booking, and the application uses a JPA adapter to store the visit.
-
-Then follow the lower path. An automated test initiates the same booking operation, but this time the application uses an in-memory adapter.
+<a href="#hexagonal-paths" data-caption-ref>The diagram below</a> shows two ways of using the same booking core. In the first, a web controller requests a booking and a JPA adapter stores the visit. In the second, an automated test requests a booking and an in-memory adapter records the result.
 
 Which parts of the implementation have changed, and which have remained the same?
 
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="hexagonal-paths">
 <div class="diagram-scroll surface" tabindex="0" role="region" aria-label="Ports and adapters diagram">
 <img src="../../diagrams/hexagonal-ports.svg" width="1000" height="600" alt="A hexagon contains the application. On the left, the web controller and a test drive the port BookVisitUseCase. On the right, a JPA adapter and an in-memory adapter implement the port VisitStore." />
 </div>
-<figcaption>Our view of Cockburn’s ports and adapters in the <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean" target="_blank" rel="noopener noreferrer">PetClinic Clean variant</a>. <sup><a href="#ref-1">[1]</a></sup> The upper pair runs the web booking. The lower pair runs a test. Solid arrows show which port the callers use. Dashed arrows point from each storage adapter to the interface it implements. <a href="../../diagrams/hexagonal-ports.svg">Open the full diagram</a>.</figcaption>
+<figcaption>Our view of Cockburn’s ports and adapters in the <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean" target="_blank" rel="noopener noreferrer">Clean Architecture implementation</a>. <sup><a href="#ref-1">[1]</a></sup> The upper pair runs the web booking. The lower pair runs a test. Solid arrows show which port the callers use. Dashed arrows point from each storage adapter to the interface it implements. <a href="../../diagrams/hexagonal-ports.svg">Open the full diagram</a>.</figcaption>
 </figure>
 
 Both paths use the same booking logic. What changes is the way the operation is initiated and the way the application accesses stored information.
 
 Notice that the dashed arrows on the right point towards the `VisitStore` interface. Both storage adapters implement an interface defined by the booking core, illustrating the principle of dependency inversion introduced in the Clean Architecture chapter. <sup><a href="#ref-3">[3]</a></sup>
 
-The diagram covers submitting a booking. Opening the form or showing it again after an error also needs the owner and pet for display. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper for that lookup. This part of the web adapter still depends on the repository.
+<a href="#hexagonal-paths" data-caption-ref>The ports and adapters diagram</a> covers submitting a booking. Opening the form or showing it again after an error also needs the owner and pet for display. The controller passes `OwnerRepository` to the shared `VisitFormModel` helper for that lookup. This part of the web adapter still depends on the repository.
 
 ### The booking port
 
 What information does a caller actually need to provide when requesting a booking?
 
-The following interface defines the entire contract for initiating a visit booking. Notice that the caller only needs to supply the booking details. There is no requirement to construct an HTTP request or establish a database connection.
+The following interface defines how another part of the application can request a booking. Notice that the caller only needs to supply the booking details. There is no requirement to construct an HTTP request or establish a database connection.
 
 <p class="code-source"><span><strong>BookVisitUseCase.java</strong><small>Our refactoring · Lines 20–24</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/clean/core/BookVisitUseCase.java#L20-L24" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: BookVisitUseCase.java lines 20 to 24 (opens in a new tab)">View on GitHub</a></p>
 
@@ -119,7 +115,7 @@ void booksVisitForTomorrow() {
 }
 ```
 
-The first test verifies that a valid booking adds a visit to the store. The <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L54-L66" target="_blank" rel="noopener noreferrer">rejection tests</a> examine what happens when the requested date is invalid or the selected pet belongs to another owner. In both cases, the store stays empty.
+The test shown here verifies that a valid booking adds a visit to the store. The <a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L54-L66" target="_blank" rel="noopener noreferrer">rejection tests</a> examine what happens when the requested date is invalid or the selected pet belongs to another owner. In both cases, the store stays empty.
 
 A [separate mock test](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/clean/BookVisitInteractorTests.java#L68-L75) verifies that the interactor rejects today’s date before making any calls to the store.
 
@@ -163,6 +159,8 @@ The existing date rule would reject every historical visit. Although both featur
 In this situation, the developers might introduce a separate operation with its own validation rules. The decision to introduce a new port or operation should therefore be guided by the purpose of the interaction. <sup><a href="#ref-1">[1]</a></sup>
 
 ## How does Hexagonal Architecture relate to Clean Architecture?
+
+Hexagonal Architecture defines how the application connects to the outside world through ports and adapters, without prescribing how the code inside the core must be organised. A dedicated domain layer is useful when the business rules justify it. In this example, a use case and its ports form the core.
 
 Throughout these two chapters, we’ve examined the same implementation of the booking process from different perspectives.
 

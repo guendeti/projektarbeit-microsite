@@ -4,136 +4,200 @@ title: 'System vs. application architecture'
 description: "See how system deployment and dependencies within application code answer different architectural questions."
 ---
 
-Imagine you’re working on the booking feature of a veterinary clinic application. During a code review, a colleague tells you, “I’ve moved the date check into a service so we can use it for file imports too.”
+During a code review for the booking feature of the pet clinic, a colleague tells you, “I’ve moved the date check into a service so we can use it for file imports too.”
 
-What exactly has changed? Has your colleague created another application that the clinic now needs to deploy, or simply moved some code into a different class?
+What exactly has changed? Has your colleague created another application that the pet clinic now needs to deploy, or simply moved some code into a different class?
 
-Both interpretations are possible. To understand the difference, we need to look at the software from two perspectives. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+Well, the term *service* can refer to both. It can describe an independently deployable software unit, as in a microservices architecture, or it can refer to a part of an application, such as a service class that provides functionality to other parts of the code.
+
+To understand why these two changes have different consequences, we need to look at software architecture from two perspectives. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
 
 ## TL;DR
 
-System architecture describes how a software system is divided into applications and services and how they communicate. Application architecture describes how the code inside an individual application is organised. A change to one can leave the other entirely untouched.
+System architecture describes how a software system is divided into applications and services and how they communicate. Application architecture describes how the code inside an individual application is organised. Changing how an application’s code is structured does not necessarily change how the overall system is organised, and vice versa.
 
 ## The C4 model
 
-Think about how you use an online map. When planning a journey between two cities, you probably start by looking at the roads connecting them. Once you reach your destination, you zoom in to find a particular street or building.
+In the previous chapter, we learned how abstraction helps us focus on the details that matter. But how can we apply this idea when visualising software architecture?
 
-We can explore software in a similar way. Depending on what we want to understand, we may need an overview of the entire system or a closer look at a particular part of its implementation.
+It depends on what we want to understand. If we simply want to show how a receptionist interacts with the Spring PetClinic application, we don’t need to know anything about its internal structure. A developer investigating a booking failure, on the other hand, might need to see how the web application communicates with its database. And if we want to find out where the booking date is checked, we need to take a closer look at the code.
 
-Simon Brown’s **C4 model** provides a way to describe software architecture at four different levels of detail. Each level brings a different aspect of the software into focus. <sup><a href="#ref-3">[3]</a></sup>
+This is where the **C4 model**, developed by Simon Brown, comes in. It provides a way to visualise the same software system at four different levels of detail: system context, containers, components and code. <sup><a href="#ref-3">[3]</a></sup>
+
+Let’s take a look at what each of these levels can tell us about the Spring PetClinic application.
 
 ### System context
 
-At the highest level, we look at the software system as a whole. Who uses it, and which other systems does it interact with? For the Spring PetClinic application, we might start by showing the clinic staff and the application they use to manage owners, pets and visits.
+At the highest level, we look at the software system as a whole. Who uses it, and which other systems does it interact with? In our example, the receptionist uses the Spring PetClinic application to manage owners, pets and visits. At this level, we’re interested in how people interact with the system rather than how the system works internally.
+
+<figure class="architecture-figure c4-zoom" id="c4-system-context">
+  <div class="c4-flow c4-context surface">
+    <div class="c4-node c4-person surface">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="6" r="3"/>
+        <path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/>
+      </svg>
+      <span><strong>Receptionist</strong><small>Person</small></span>
+    </div>
+    <p class="c4-relation">Books Leo’s visit <span class="c4-arrow" aria-hidden="true"></span></p>
+    <div class="c4-node surface surface-accent c4-focus">
+      <strong>The Spring PetClinic system</strong><small>Software system</small>
+    </div>
+  </div>
+  <figcaption>The receptionist uses the Spring PetClinic application to book Leo’s visit. <sup><a href="#ref-3">[3]</a></sup></figcaption>
+</figure>
 
 ### Containers
 
-Zooming in, we can see the applications and data stores that make up the system. For example, the Spring PetClinic system can consist of a web application and a separate database. In the C4 model, the term container refers to an application or data store and does not necessarily mean a Docker container.
+Let’s now take a closer look at what’s inside the blue box. At this level, we can see the applications and data stores that make up the system. In the C4 model, these are called **containers**.
+
+<a href="#c4-containers" data-caption-ref>The container diagram</a> shows a configuration in which the Spring PetClinic application uses a separate PostgreSQL database. Note that the local demo uses an embedded H2 database instead. In either case, the booking functionality remains part of the web application. <sup><a href="#ref-3">[3]</a></sup>
+
+<figure class="architecture-figure c4-zoom" id="c4-containers">
+  <div class="c4-scope surface surface-neutral">
+    <strong>Inside the Spring PetClinic system</strong>
+    <div class="c4-flow">
+      <div class="c4-node surface surface-accent c4-focus">
+        <strong>Clinic web application</strong><small>Spring Boot container</small>
+      </div>
+      <p class="c4-relation">Reads records and saves visits <span class="c4-arrow" aria-hidden="true"></span></p>
+      <div class="c4-node surface">
+        <strong>Clinic database</strong><small>PostgreSQL data store</small>
+      </div>
+    </div>
+  </div>
+  <figcaption>The dashed outline represents the boundary of the Spring PetClinic system, which contains the web application and the database.</figcaption>
+</figure>
 
 ### Components
 
-Looking inside the web application, we can identify groups of related functionality. One component might handle visit bookings, while another manages owner information.
+Zooming in further, we can look inside the web application. Here, we can identify groups of related functionality, which we call **components**. One component might handle visit bookings, another might manage owner and pet records, and a third might provide the vet directory.
+
+<figure class="architecture-figure c4-zoom" id="c4-components">
+  <div class="c4-scope surface surface-neutral">
+    <strong>Inside the clinic web application</strong>
+    <div class="c4-components">
+      <div class="c4-node surface">
+        <strong>Owner management</strong><small>Manages owner and pet records</small>
+      </div>
+      <div class="c4-node surface surface-accent c4-focus">
+        <strong>Visit booking</strong><small>Handles booking requests</small>
+      </div>
+      <div class="c4-node surface">
+        <strong>Vet directory</strong><small>Lists vets and their specialties</small>
+      </div>
+    </div>
+  </div>
+  <figcaption>Three components within the clinic web application, with visit booking highlighted in blue.</figcaption>
+</figure>
 
 ### Code
 
-Finally, we can examine the classes, interfaces and methods that implement a component. For example, we could look at the `VisitController` class to find out how the Spring PetClinic application processes a booking request.
+At the final level of the C4 model, we can see how these components are implemented in code. For example, we could examine the `VisitController` class to find out how the Spring PetClinic application processes a booking request.
 
-Throughout this site, we’ll use two broader perspectives to explore these levels. **System architecture** focuses on the system as a whole, its applications and their connections. **Application architecture** takes us inside an individual application to examine its components and code.
+<figure class="architecture-figure c4-zoom" id="c4-code">
+  <div class="c4-scope surface surface-neutral">
+    <strong>Inside visit booking</strong>
+    <div class="c4-flow">
+      <div class="c4-node surface">
+        <strong><code>VisitController</code></strong><small>Checks whether the visit date is later than today</small>
+      </div>
+      <p class="c4-relation">Saves through <span class="c4-arrow" aria-hidden="true"></span></p>
+      <div class="c4-node surface">
+        <strong><code>OwnerRepository</code></strong><small>Repository interface used by the controller</small>
+      </div>
+    </div>
+  </div>
+  <figcaption>In the booking code, the controller checks the visit date and uses the repository to save the owner record along with the new visit.</figcaption>
+</figure>
+
+So how do these four levels relate to system architecture and application architecture?
+
+When discussing **system architecture**, we'll often find the system context and container diagrams particularly useful. They help us understand which applications and data stores make up a system and how they interact.
+
+When discussing **application architecture**, we'll usually need to look further inside an application. Component and code diagrams can help us understand how responsibilities are distributed and how the different parts of the code depend on one another.
+
+Which level we choose ultimately depends on the question we want to answer.
 
 ## System architecture
 
-Let’s start by looking at the software that needs to be running for a receptionist to book a visit.
+Let’s start by looking at the software that needs to be running so that a receptionist is able to book a visit.
 
-In the Spring PetClinic application, managing owners and booking visits are both part of the same web application. When the receptionist selects a pet, the application can retrieve the owner’s information and record the visit within that same application.
+In the original Spring PetClinic application, managing owners and booking visits are part of the same web application. This means that when the receptionist selects a pet, the application can retrieve the owner’s information and record the visit within that same application.
 
-Now imagine that we move owner management and visit booking into two separate services, called Owners and Visits. Before accepting a booking, Visits might need to ask Owners whether the selected pet belongs to the specified owner.
+But what if we divided this into two separate applications, one for managing owners and their pets and another for booking visits? Whenever a receptionist books a visit, the booking application would need to check if the selected pet belongs to the specified owner. Since this information is managed by another application, the two applications would need a way to communicate.
 
-This gives the two teams more freedom to release changes independently. However, the booking process may now depend on a network connection. What happens if Owners is unavailable or takes too long to respond?
+This is a trade-off because if we separate the two applications, developers can release changes to one without having to deploy the other. The downside is that the booking process may now depend on a network connection. So if the application responsible for managing owners is unavailable or takes too long to respond, the booking application may be unable to verify the pet’s ownership and therefore cannot confirm the visit.
 
-Decisions about how to divide a system into applications and services, how they communicate and how they are deployed are questions of system architecture. <sup><a href="#ref-1">[1]</a></sup>
+These types of decisions and the different ways of organising a software system will be discussed in more detail in the section on [system architecture](../../topics/system-architecture/). <sup><a href="#ref-1">[1]</a></sup>
 
 ## Application architecture
 
-Now let’s zoom in on the application responsible for booking visits. Regardless of whether it runs on its own or as part of a larger system, the developers still need to decide how to organise its code.
+So far, we’ve looked at how the pet clinic’s software can be divided into separate applications. Now let’s zoom in and see how the booking functionality is organised within the code.
 
 In the original Spring PetClinic application, the `VisitController` receives the booking request and checks whether the selected date is in the future.
 
-Suppose the clinic now wants to import appointments from a file. The imported appointments need to follow the same date rule as appointments entered through the web form.
+Let’s consider another possibility. The pet clinic might eventually want to introduce a feature that allows receptionists to import appointments from a file. Naturally, these appointments need to follow the same date rule as appointments entered through the web form.
 
-Rather than implementing the check a second time, the developers could move it into a class called `VisitService`. Both the web controller and the file importer could then use the same booking logic.
+Rather than implementing the same check twice, the developers could move the check into a separate class called `VisitService`. This way, both the web controller and the file importer could use the same booking logic.
 
-Although we’ve introduced a service, the clinic still has only one application to deploy. What has changed is the way responsibilities and dependencies are organised within that application. This is a question of application architecture. <sup><a href="#ref-2">[2]</a></sup>
+Note that this doesn’t mean that we now have another application. Although we’ve introduced a service class, the booking functionality is still part of the same application. All we have changed is how responsibilities and dependencies are organised within the code.
+
+We will discuss such decisions and the different ways of organising application code later on in the section on [application architecture](../../topics/application-architecture/). <sup><a href="#ref-2">[2]</a></sup>
 
 ## How the two perspectives relate
 
-Once we distinguish between these two perspectives, it becomes easier to see how they can be combined.
+Does choosing a particular system architecture also determine how we need to organise the code within each application? Not necessarily. The two perspectives address different architectural concerns and can therefore be combined in various ways.
 
-For example, a team could organise a monolithic application using Clean Architecture. Another team could use Layered Architecture inside each of its microservices. Both teams have made decisions about how their systems are deployed as well as how their application code is structured. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
+For example, a team could organise a monolithic application using [Clean Architecture](../clean-architecture/). Another team could use [Layered Architecture](../layered-architecture/) inside each of its [microservices](../microservices/). Both teams have made decisions about how their systems are deployed as well as how their application code is structured. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-4">[4]</a></sup>
 
-The two decisions can also change independently. Moving a date check from a controller into a service class doesn’t require a new deployment unit. Similarly, moving an existing booking component into a separate application doesn’t necessarily change where its date rule is implemented.
+Changes at one architectural level do not necessarily require changes at the other. As we’ve seen, moving the date check from a controller into a service class does not require a separate application. Similarly, moving the booking functionality into a separate application does not necessarily change how the booking rules are implemented.
 
-When you’re unsure which perspective a particular decision belongs to, the following questions can help.
+Now, how do we know whether a particular decision concerns system architecture or application architecture? The questions in <a href="#architecture-perspectives" data-caption-ref>the table</a> can help us distinguish between the two.
 
 <div class="table-scroll">
 
-| Question | Architectural view |
-| --- | --- |
-| Which functions belong in the same application or in separate services? | System architecture |
-| How do applications communicate with one another? | System architecture |
-| How are responsibilities divided within an application? | Application architecture |
-| How do different parts of the code depend on one another? | Application architecture |
+<table id="architecture-perspectives">
+  <caption><span>Typical questions for determining whether a decision concerns system or application architecture.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">Question</th>
+      <th scope="col">Architectural view</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Which functions belong in the same application or in separate services?</th>
+      <td>System architecture</td>
+    </tr>
+    <tr>
+      <th scope="row">How do applications communicate with one another?</th>
+      <td>System architecture</td>
+    </tr>
+    <tr>
+      <th scope="row">Which parts of the system can be deployed independently?</th>
+      <td>System architecture</td>
+    </tr>
+    <tr>
+      <th scope="row">How are responsibilities divided within an application?</th>
+      <td>Application architecture</td>
+    </tr>
+    <tr>
+      <th scope="row">How do different parts of the code depend on one another?</th>
+      <td>Application architecture</td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
-## Applying the C4 model to the Spring PetClinic application
+Let’s return to our colleague’s original statement: “I’ve moved the date check into a service so we can use it for file imports too.”
 
-Let’s bring these ideas together by looking at the Spring PetClinic application at different levels of detail.
+We now know that the term *service* can refer to different things. Moving the date check into a separate class changes the application architecture, while moving the entire booking functionality into a separately deployed service also affects the system architecture.
 
-Starting with the outermost box, you’ll find the Spring PetClinic system. Inside it are the web application and the database. If you look further inside the web application, you’ll find the component responsible for visit bookings and, finally, the Java class that handles the original booking request.
+Understanding this distinction helps us identify the architectural decisions we need to make and the consequences they may have.
 
-The diagram shows a configuration in which the Spring PetClinic application uses a [separate PostgreSQL database](../monolith/#what-one-release-boundary-means). The local demo uses an embedded H2 database instead. In both configurations, the booking component remains part of the web application. <sup><a href="#ref-3">[3]</a></sup>
-
-The nested boxes show where each part of the software belongs. But what actually happens when a receptionist submits a booking? Follow the example below to see the calls between the different parts of the application.
-
-<figure class="architecture-figure">
-<div class="c4-boundary surface" role="group" aria-label="Spring PetClinic structure">
-  <strong>Spring PetClinic</strong>
-  <small>Software system</small>
-  <div class="c4-containers">
-    <div class="c4-boundary c4-application surface surface-accent">
-      <strong>Clinic web application</strong>
-      <small>Container</small>
-      <div class="c4-boundary surface">
-        <strong>Visit booking</strong>
-        <small>Component</small>
-        <a href="../monolith/#how-the-application-records-a-visit">Find <code>VisitController</code> in the original booking</a>
-        <small>Code</small>
-      </div>
-    </div>
-    <div class="c4-boundary surface">
-      <strong>Data store</strong>
-      <small>Container</small>
-      <p>The web application reads owner and pet records from this store and writes new visits to it.</p>
-    </div>
-  </div>
-</div>
-<section class="architecture-detail surface surface-paper">
-  <h3>Follow a booking at runtime</h3>
-  <p>In our Clean and Hexagonal Architecture example, the web controller receives the booking request and passes it to the booking operation. The booking operation then uses a persistence adapter to access the stored data. Follow the arrows to see the order in which these calls take place.</p>
-  <div class="architecture-flow surface surface-accent" role="group" aria-label="Application view: the web controller calls the booking operation, which calls the persistence adapter.">
-    <span class="flow-node surface">Web controller</span>
-    <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
-    <span class="flow-node surface">Booking operation</span>
-    <span class="flow-connection" aria-hidden="true">Calls <span>→</span></span>
-    <span class="flow-node surface">Persistence adapter</span>
-  </div>
-</section>
-<figcaption>Our simplified view of the Spring PetClinic application uses Simon Brown’s C4 levels. <sup><a href="#ref-3">[3]</a></sup> Moving the date check into a booking class changes the calls inside the web application. The connection to the data store can stay exactly where it is. The <a href="../clean-architecture/#where-the-boundary-falls-in-spring-petclinic">Clean example</a> compares those calls with dependencies in the source code.</figcaption>
-</figure>
-
-Returning to our colleague’s original statement, moving the date check into a service class changes the application architecture. Moving the entire booking functionality into a separately deployed service also changes the system architecture.
-
-With that distinction in mind, we can now explore the different ways a software system can be organised, starting with the monolith.
+With that in mind, we can now explore the different ways a software system can be organised.
 
 ## References
 
@@ -144,7 +208,7 @@ With that distinction in mind, we can now explore the different ways a software 
 **[2]** Martin Fowler, "[Presentation Domain Data Layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html)," 26 August 2015, discussion of responsibilities, dependency direction and logical layers versus physical tiers. Accessed 3 November 2026.
 
 <a id="ref-3"></a>
-**[3]** Simon Brown, *The C4 model*, "[Abstractions](https://c4model.com/abstractions)," overview of software systems, containers, components and code. Accessed 3 November 2026.
+**[3]** Simon Brown, *The C4 model*, [Diagrams](https://c4model.com/diagrams) and [System context diagram](https://c4model.com/diagrams/system-context). Accessed 18 December 2026.
 
 <a id="ref-4"></a>
 **[4]** Robert C. Martin, "[The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)," 13 August 2012, introduction and section "The Dependency Rule." Accessed 3 November 2026.

@@ -4,11 +4,11 @@ title: 'Onion Architecture'
 description: "See how the PetOwner domain model makes booking decisions and how outer adapters depend on its repository interface."
 ---
 
-Imagine a receptionist booking a vaccination for tomorrow. The requested date is valid, but the receptionist accidentally selects a pet belonging to a different owner.
+Suppose a receptionist wants to book a vaccination for tomorrow. The date is valid, but the pet ID submitted with the booking belongs to a different owner.
 
-Which part of the application should be responsible for detecting this mistake?
+In our Clean Architecture implementation, `BookVisitInteractor` asks the store whether the selected pet belongs to the specified owner. But what if we already had an object representing the owner and their pets?
 
-One possibility is to let a booking service retrieve the necessary information and perform the check. Another is to represent the owner as an object that already knows which pets belong to them and can make that decision itself.
+We could let the booking service look through the owner’s pets and decide whether to accept the booking. Another possibility would be to give the owner object itself the responsibility for making that decision.
 
 **Onion Architecture**, introduced by Jeffrey Palermo, places the domain model at the centre of the application. The surrounding layers coordinate the application’s operations and provide access to external technologies. <sup><a href="#ref-1">[1]</a></sup>
 
@@ -22,7 +22,7 @@ Onion Architecture places the domain model and its business rules at the centre 
 
 The name Onion Architecture comes from the way the architecture is typically illustrated. Much like the layers of an onion, the different parts of the application are arranged around a central core. <sup><a href="#ref-1">[1]</a></sup>
 
-Starting at the centre of the diagram, we can distinguish between the following responsibilities in our implementation.
+Starting at the centre of <a href="#onion-dependencies" data-caption-ref>the Onion Architecture diagram</a>, we can distinguish between the following responsibilities in our implementation.
 
 ### The domain model
 
@@ -34,16 +34,16 @@ The application layer coordinates the steps required to complete an operation. W
 
 ### The outer layer
 
-The outer layer contains the technical components that allow the application to interact with its surroundings. In our example, these include the web controller, the database adapter and the tests.
+The outer layer contains the technical components that allow the application to interact with its surroundings. In our example, these include the web controller and the database adapter. Tests can also access the inner layers directly without going through these components.
 
-<figure class="architecture-figure">
+<figure class="architecture-figure" id="onion-dependencies">
   <div class="diagram-scroll surface" id="onion-build-views" tabindex="0" role="region" aria-label="Complete Onion Architecture diagram">
-    <img src="../../diagrams/onion-architecture.svg" width="760" height="565" alt="PetOwner and its repository interface are in the centre. The application service uses the domain, the controller uses the service, the JPA adapter implements the repository interface, and the tests exercise the domain directly." />
+    <img src="../../diagrams/onion-architecture.svg" width="760" height="690" alt="PetOwner and its repository interface are in the centre. The application service uses the domain, the controller uses the service, the JPA adapter implements the repository interface, and the tests exercise the domain directly." />
   </div>
-  <figcaption>Our <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion" target="_blank" rel="noopener noreferrer">PetClinic Onion variant</a> places the repository interface beside the domain model. Both designs keep the database implementation outside. <sup><a href="#ref-1">[1]</a></sup></figcaption>
+  <figcaption>Our <a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3/src/main/java/org/springframework/samples/petclinic/visits/onion" target="_blank" rel="noopener noreferrer">Onion Architecture implementation</a> places the repository interface beside the domain model. The application service surrounds the domain, and the database adapter sits in the outer ring. Arrows show selected source code dependencies. <sup><a href="#ref-1">[1]</a></sup></figcaption>
 </figure>
 
-The arrows in the diagram represent dependencies in the source code. Code in an outer layer may depend on code further inside the application.
+The arrows in <a href="#onion-dependencies" data-caption-ref>the Onion Architecture diagram</a> represent dependencies in the source code. Code in an outer layer may depend on code further inside the application.
 
 For example, follow the arrow from `PetOwnerTests` directly to `PetOwner`. The test can interact with the domain model without going through the application service. Similarly, the `JpaPetOwnerRepository` depends on an interface defined within the inner part of the application.
 
@@ -61,11 +61,13 @@ In Palermo’s description, repository interfaces typically sit in the ring arou
 
 ## How the domain decides whether to accept a visit
 
-To understand what a domain model looks like in practice, consider what we actually need to know about a pet owner when processing a booking.
+The Spring PetClinic application already has an `Owner` class containing information such as the owner's name, address, telephone number and registered pets.
 
-The original owner record contains information such as the owner’s name, address and telephone number. However, none of these details are required to determine whether a particular pet belongs to that owner.
+Which of these details do we actually need to decide whether an owner can book a visit for a particular pet?
 
-For the purpose of booking a visit, our `PetOwner` class therefore contains only the owner’s identifier and the identifiers of their pets.
+For the rules in our example, we need to identify the owner and know which pets belong to them. We don't need their address or telephone number.
+
+Our `PetOwner` class therefore contains the owner's ID and the IDs of their registered pets. With this information, it can decide whether to accept a booking without having to retrieve any additional records.
 
 As you examine the following code, look at how the `bookVisit()` method uses this information to decide whether the visit can be accepted.
 
@@ -171,7 +173,7 @@ When an accepted visit needs to be saved, the adapter performs the corresponding
 
 The ownership check and the save do not share a single transaction. For example, the pet’s owner could change between the check and the attempt to save the visit. The domain test below tells us which bookings the model accepts. Checking that a visit was actually saved requires exercising the mapping against a database.
 
-The diagram follows the booking operation. To open the form or show it again after an error, `OnionVisitController` also passes the Spring Data repository to the shared form helper.
+<a href="#onion-dependencies" data-caption-ref>The Onion Architecture diagram</a> follows the booking operation. To open the form or show it again after an error, `OnionVisitController` also passes the Spring Data repository to the shared form helper.
 
 <a id="testing-the-centre-on-its-own"></a>
 
@@ -215,15 +217,15 @@ All three scenarios can be tested directly on the domain object without starting
 
 ## How does Onion Architecture compare with Clean and Hexagonal Architecture?
 
-All three approaches share the idea of keeping the business rules independent of external technologies. The differences become easier to understand when we examine how we’ve implemented the booking process. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
+In our [Clean Architecture implementation](../clean-architecture/), the `BookVisitInteractor` checks the requested date and asks the store whether the selected pet belongs to the owner.
 
-In our [Clean Architecture implementation](../clean-architecture/), the `BookVisitInteractor` checks the requested date and asks the storage interface whether the selected pet belongs to the specified owner.
+In our Onion Architecture implementation, the application service first retrieves a `PetOwner` and then asks that object to book the visit. The domain object checks both the date and the pet's ownership before returning a `NewVisit`.
 
-In our Onion Architecture implementation, the application service first retrieves a `PetOwner` object. The domain object then uses its own information to determine whether the booking is valid.
+Could we also introduce a `PetOwner` domain object in our Clean Architecture implementation? Yes. Clean Architecture also allows business rules to be expressed in domain entities. <sup><a href="#ref-3">[3]</a></sup>
 
-This also affects how we write our tests. In the [Clean and Hexagonal implementation](../hexagonal-architecture/), we can test the complete booking operation using an in-memory storage adapter. In the Onion implementation, we can test the booking rules directly on the domain object.
+The difference we're examining here is how we've chosen to organise the booking logic in our two implementations. Onion Architecture makes the central role of the domain model particularly explicit, while [Hexagonal Architecture](../hexagonal-architecture/) leaves the internal organisation of the application core open. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
-These differences reflect the design decisions made in our implementations. Clean Architecture also allows business rules to be placed in domain entities. <sup><a href="#ref-3">[3]</a></sup> Our Clean interactor reads `LocalDate.now()` itself, while the Onion service passes today’s date to the domain object. Either implementation could use a configurable clock to make date-related tests independent of the system date.
+Another difference in our implementations is how they obtain today’s date. Our Clean interactor retrieves it directly, while the Onion application service passes it to the domain object. This allows us to provide a fixed date when testing the Onion domain model. We could also make the Clean implementation independent of the system date by introducing a configurable clock.
 
 ## When is Onion Architecture a good choice?
 

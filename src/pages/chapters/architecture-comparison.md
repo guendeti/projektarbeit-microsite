@@ -22,12 +22,12 @@ Suppose the veterinary clinic decides to change its booking policy. From now on,
 
 Before making any changes, a developer needs to answer a simple question. Where is the existing date rule implemented?
 
-Follow the booking process in each of the four implementations below. The highlighted class indicates where the date check takes place.
+Follow the booking process in each of the four implementations in <a href="#booking-decision-map" data-caption-ref>the booking diagram</a>. The highlighted class indicates where the date check takes place.
 
-<figure class="decision-map">
+<figure class="decision-map" id="booking-decision-map">
   <figcaption>The highlighted class checks the date in each implementation. Storage calls are omitted.</figcaption>
   <ol>
-    <li><a href="../monolith/#how-the-application-records-a-visit">Original</a><div><mark>VisitController</mark></div></li>
+    <li><a href="../monolith/#how-the-application-records-a-visit">Original Spring PetClinic</a><div><mark>VisitController</mark></div></li>
     <li><a href="../layered-architecture/">Layered</a><div><span>Controller</span><mark>VisitService</mark></div></li>
     <li><a href="../clean-architecture/">Clean / Hexagonal</a><div><span>Controller</span><mark>BookVisitInteractor</mark></div></li>
     <li><a href="../onion-architecture/">Onion</a><div><span>Controller</span><span>VisitBookingService</span><mark>PetOwner</mark></div></li>
@@ -36,17 +36,48 @@ Follow the booking process in each of the four implementations below. The highli
 
 Although all four implementations currently reject a visit scheduled for today, the responsibility for making that decision moves from the controller to a service, a use case or a domain object.
 
-The following table compares how each implementation verifies ownership, interacts with storage and allows the booking logic to be tested without a database.
+In the original Spring PetClinic application, `VisitController` handles the booking form, checks the date and uses `OwnerRepository` to save the updated owner record. As long as the form is the only place where the date rule is needed, keeping these responsibilities together can be a reasonable choice. <sup><a href="#ref-1">[1]</a></sup>
 
-<div class="table-scroll" data-scroll-label="Booking responsibilities and tests">
+<a href="#booking-implementation-comparison" data-caption-ref>The implementation comparison</a> shows how each implementation verifies ownership, interacts with storage and allows the booking logic to be tested without a database.
 
-| Implementation | Who checks ownership? | How does storage enter the code? | Test without a database |
-| --- | --- | --- | --- |
-| Original | Controller looks up the pet on the owner | Controller calls `OwnerRepository` | Test how the controller handles an invalid date using a mock repository |
-| Layered | Service looks up the pet on the owner | Service calls `OwnerRepository` | Call the service with a mock |
-| Clean / Hexagonal | Interactor asks `VisitStore` | A JPA adapter implements the core’s port | Supply an in-memory store |
-| Onion | `PetOwner` checks its pet IDs | Application service uses `PetOwnerRepository` | Give the owner a fixed date and pet IDs |
-
+<div class="table-scroll responsive-comparison" data-scroll-label="Booking responsibilities and tests">
+  <table role="table" id="booking-implementation-comparison">
+    <caption><span>The table compares ownership checks, storage dependencies and isolated tests. Clean and Hexagonal describe the same booking implementation.</span></caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Implementation</th>
+        <th scope="col" role="columnheader">Who checks ownership?</th>
+        <th scope="col" role="columnheader">How does storage enter the code?</th>
+        <th scope="col" role="columnheader">Test without a database</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <th scope="row" role="rowheader">Original Spring PetClinic</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Who checks ownership?</span>Controller looks up the pet on the owner</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">How does storage enter the code?</span>Controller calls <code>OwnerRepository</code></td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Test without a database</span>Test how the controller handles an invalid date using a mock repository</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Layered</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Who checks ownership?</span>Service looks up the pet on the owner</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">How does storage enter the code?</span>Service calls <code>OwnerRepository</code></td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Test without a database</span>Call the service with a mock</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Clean / Hexagonal</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Who checks ownership?</span>Interactor asks <code>VisitStore</code></td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">How does storage enter the code?</span>A JPA adapter implements the core’s port</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Test without a database</span>Supply an in-memory store</td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Onion</th>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Who checks ownership?</span><code>PetOwner</code> checks its pet IDs</td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">How does storage enter the code?</span>Application service uses <code>PetOwnerRepository</code></td>
+        <td role="cell"><span class="comparison-label" aria-hidden="true">Test without a database</span>Give the owner a fixed date and pet IDs</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 
 ## Following the same booking through the code
@@ -58,7 +89,8 @@ In the first scenario, the receptionist attempts to book a visit for today. In t
 As you compare the implementations, pay attention to when the application retrieves the owner record and which part of the code decides whether the visit can be saved.
 
 <div class="table-scroll responsive-comparison" data-scroll-label="Booking outcomes by implementation">
-  <table role="table" aria-labelledby="following-the-same-booking-through-the-code">
+  <table role="table" id="booking-rule-comparison">
+    <caption><span>These examples compare the date rule and what happens when a future booking is valid. Clean and Hexagonal share the same use case.</span></caption>
     <thead role="rowgroup">
       <tr role="row">
         <th scope="col" role="columnheader">Implementation</th>
@@ -109,9 +141,9 @@ The layered service depends directly on the existing Spring Data repository. In 
 
 In each case, a successful booking eventually reaches the database. What changes is which parts of the source code need to know about the database technology.
 
-The starting point of a test matters too. In the Onion variant, a **domain test** can construct an owner and supply a fixed value for today. Calling the full **application service** for the same date still requires an owner lookup.
+When comparing the tests, it helps to ask which part of the booking process we’re testing. In the Onion implementation, we can create a `PetOwner` in a **domain test** and pass a fixed date to `bookVisit()`. If we call the **application service** instead, it first retrieves the owner, even if the date is invalid.
 
-In the layered and Clean variants, an invalid date stops the service or interactor before its first lookup. In all three web variants, however, showing the form again after an error can still require the controller to load the owner and pet details.
+In the layered and Clean Architecture implementations, an invalid date stops the service or interactor before its first lookup. In all three web variants, however, showing the form again after an error can still require the controller to load the owner and pet details.
 
 The description constraints remain on the form object. A caller that invokes a booking method directly must arrange that validation if it needs the same feedback as the receptionist.
 
@@ -177,7 +209,7 @@ if (date == null || !date.isAfter(today)) {
 }
 ```
 
-The caller supplies today. A test can fix the reference date without changing the system clock.
+The application service passes today’s date to `PetOwner`. In a test, we can supply a fixed date without changing the system clock.
 
 </section>
 
@@ -206,11 +238,15 @@ Using the Clean and Onion implementations, try to answer the following questions
 
 ## How do we verify that the implementations behave consistently?
 
-Refactoring an application involves more than moving code between classes. We also need to verify that the operations continue to behave as intended.
+In the previous exercise, we considered how the implementations would need to change if the clinic introduced a new booking policy. Let's now return to the existing implementations, where a visit scheduled for tomorrow is still valid.
 
-To compare the three refactored implementations, we’ve introduced a shared set of automated tests. Each implementation is tested using the same booking scenarios and sample data. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+We've seen that the three refactored implementations check the date and pet ownership in different places. How can we verify that they all reject the same invalid bookings?
 
-For example, consider a visit scheduled for tomorrow where the selected pet belongs to a different owner. In the sample database, pet 2 belongs to owner 2. The following test attempts to book that pet for owner 1.
+To compare them, we've introduced a shared set of automated tests. Each implementation is tested using the same booking scenarios and sample data. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+
+For example, suppose the receptionist selects a valid date but chooses a pet that belongs to another owner. In the sample database, pet 2 belongs to owner 2. The following test attempts to book that pet for owner 1.
+
+By choosing tomorrow as the booking date, we can focus on the ownership check without also violating the date rule.
 
 <p class="code-source"><span><strong>VisitBookingVariantsTests.java</strong><small>Our tests · Lines 143–147</small></span><a href="https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L143-L147" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub: VisitBookingVariantsTests.java lines 143 to 147 (opens in a new tab)">View on GitHub</a></p>
 
@@ -222,7 +258,7 @@ void rejectsPetOfAnotherOwner(String name) {
 }
 ```
 
-The [shared rejection check](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L84-L108) verifies the exact exception type. It then flushes pending writes, clears the persistence context and checks that the rows in H2 remain unchanged. Since several ownership errors can produce the same exception type, the choice of test data matters.
+The [shared rejection check](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L84-L108) verifies that the expected exception is thrown. It then checks the database to ensure that no visit was accidentally saved. This is important because throwing an exception alone does not necessarily prove that the stored data has remained unchanged.
 
 [A successful booking](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/VisitBookingVariantsTests.java#L110-L123) must add exactly one visit with the expected pet, date and description.
 
@@ -232,7 +268,9 @@ The [shared rejection check](https://github.com/guendeti/spring-petclinic/blob/8
 
 Testing a service directly does not necessarily tell us how the application behaves when a receptionist submits a form. The web framework also processes the submitted values, applies validation constraints and determines how errors are displayed.
 
-To examine the complete request, we use [`BookingRequestTests`](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/BookingRequestTests.java). These tests submit requests through `MockMvc` and subsequently inspect the records stored in the H2 database outside an enclosing test transaction. They distinguish an omitted date parameter from an empty field and check that rejected requests leave no matching row.
+To examine the complete booking request, we use [`BookingRequestTests`](https://github.com/guendeti/spring-petclinic/blob/8d28f467305d46061274c7817688c0651de54cb3/src/test/java/org/springframework/samples/petclinic/visits/BookingRequestTests.java). These tests simulate HTTP requests using Spring’s `MockMvc` and then inspect the records stored in the H2 database. This allows us to verify how the application responds to an invalid request and whether any data was saved.
+
+The tests also distinguish between requests in which the date field is empty and requests in which the date parameter is omitted entirely.
 
 To run the tests in our Spring Boot 4.2.0 fork, use `./mvnw -Dtest=BookingRequestTests test` or, on Windows, `.\mvnw.cmd -Dtest=BookingRequestTests test`.
 
@@ -248,13 +286,13 @@ Answering this question would require an explicit policy for concurrent updates 
 
 Having compared the different implementations, which architecture would we actually choose for the veterinary clinic?
 
-With a single booking form and a relatively simple date rule, the original controller may already be sufficient, provided that the date validation is improved. Introducing additional interfaces and adapters would increase the amount of code the developers need to maintain without necessarily solving an immediate problem.
+If the receptionist only uses one booking form and the date rule remains simple, keeping the check in `VisitController` may be sufficient. We would still need to address the missing date, but we could do so directly in the controller. Introducing additional interfaces and adapters would give the developers more code to maintain.
 
-However, the answer changes as the requirements evolve.
+Let’s consider how our decision might change as the clinic introduces new requirements.
 
 ### The clinic introduces a file import
 
-A layered service would allow the web form and the file importer to share the same booking operation. As long as both entry points can work with the existing `Visit` model, this provides a relatively straightforward solution. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
+A layered service gives the web form and the file importer one booking operation to call. Developers can find and change the shared rule in `VisitService` and test it without submitting an HTTP request. As long as both entry points can work with the existing `Visit` model, this keeps the refactoring small. The gain is in how developers navigate, maintain and test the code. The service still saves through the same repository, so the extra layer gives no inherent improvement in runtime performance. <sup><a href="#ref-2">[2]</a></sup> <sup><a href="#ref-3">[3]</a></sup>
 
 ### The booking logic needs to be independent of storage
 
@@ -268,15 +306,31 @@ These examples illustrate why the choice of architecture depends on the requirem
 
 <a id="choosing-on-both-levels"></a>
 
+### Choosing what to separate
+
+Throughout these examples, we've separated different responsibilities for different reasons.
+
+When we considered introducing a file import, we wanted to use the same booking rules in two places. Moving them into `VisitService` would allow both the web controller and the file importer to request a booking.
+
+In the Clean and Hexagonal Architecture chapters, we went a step further. By introducing `VisitStore`, we could change how visits were stored without changing the booking logic. We could even run the same booking operation using an in-memory store.
+
+In the Onion Architecture chapter, we examined which decisions the owner object could make itself. Once a `PetOwner` knows which pets belong to it, it can decide whether to accept a booking without retrieving any further information.
+
+Would we need all of these changes simply to support a file import? Probably not. In that case, a shared service may already give the clinic everything it needs.
+
 ## Combining system and application architecture
 
-At the beginning of this site, we distinguished between [system architecture](../scs-and-isa/#comparing-the-system-architectures) and application architecture. We can now bring these two perspectives together.
+At the beginning of this site, we asked two questions. What happens if the owner records are temporarily unavailable? And where would the developers need to make a change if the clinic introduced a new booking rule?
 
-A small veterinary clinic could operate a [modular monolith](../modular-monolith/) while using a layered architecture internally. The developers would benefit from clearly defined module boundaries and reusable booking logic while continuing to deploy a single application.
+We can now see why answering these questions requires us to look at different parts of the architecture.
 
-A larger organisation might decide to operate Visits as an independently deployable service and organise its internal code using Clean Architecture. The booking rules could then be tested with an [in-memory adapter](../hexagonal-architecture/#a-second-driven-adapter-memory-instead-of-a-database), while the service communicates with other systems through defined interfaces.
+Whether a receptionist can continue booking visits during an outage depends on [how the applications communicate](../scs-and-isa/#comparing-the-system-architectures) and which information is available to them. Where the developers need to change the booking rule depends on how the code inside the application is organised.
 
-The same Clean Architecture implementation could also be used within a monolith. Choosing how to deploy an application does not automatically determine how its internal code should be organised.
+A small veterinary clinic could use a [modular monolith](../modular-monolith/) and organise its booking functionality into layers. The developers could maintain the booking rules in `VisitService` while continuing to deploy the entire application as a single unit.
+
+Another clinic might decide to operate Visits independently and use Clean Architecture within that service. The booking logic could still be tested using an [in-memory store](../hexagonal-architecture/#a-second-driven-adapter-memory-instead-of-a-database), regardless of whether Visits checks ownership by contacting Owners or by consulting a local copy.
+
+The same Clean Architecture implementation could also be used within a monolith. Choosing how to deploy the software does not automatically determine how the code inside it should be organised.
 
 ## Trying the variants yourself
 
@@ -290,12 +344,33 @@ On `http://localhost:8080`, open one of the following paths to book a visit for 
 
 <div class="table-scroll">
 
-| Version | Path for Leo's booking form |
-| --- | --- |
-| Original | `/owners/1/pets/1/visits/new` |
-| Layered | `/layered/owners/1/pets/1/visits/new` |
-| Clean and Hexagonal | `/clean/owners/1/pets/1/visits/new` |
-| Onion | `/onion/owners/1/pets/1/visits/new` |
+<table id="local-booking-routes">
+  <caption><span>Use these paths to open Leo’s booking form in each implementation when running PetClinic locally.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">Version</th>
+      <th scope="col">Path for Leo's booking form</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Original Spring PetClinic</th>
+      <td><code>/owners/1/pets/1/visits/new</code></td>
+    </tr>
+    <tr>
+      <th scope="row">Layered</th>
+      <td><code>/layered/owners/1/pets/1/visits/new</code></td>
+    </tr>
+    <tr>
+      <th scope="row">Clean and Hexagonal</th>
+      <td><code>/clean/owners/1/pets/1/visits/new</code></td>
+    </tr>
+    <tr>
+      <th scope="row">Onion</th>
+      <td><code>/onion/owners/1/pets/1/visits/new</code></td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
@@ -315,6 +390,8 @@ How would you design the system?
 - What should happen when the owner records are unavailable?
 - Which disadvantages would you accept, and why?
 
+There is no single correct solution to this challenge. The following examples illustrate two possible designs, depending on the clinic’s requirements.
+
 <details class="architecture-detail surface surface-paper">
   <summary class="disclosure-control">If the clinic requires a fresh ownership check</summary>
   <p>Deploy Visits separately. Keep the date rule in a Clean use case and test it with an in-memory store. Save a pending request during the outage and check with Owners before confirming. Staff can keep taking requests, but a receptionist must follow up if ownership changed. If immediate confirmation matters more, ask how old the ownership data may be.</p>
@@ -327,7 +404,7 @@ How would you design the system?
 
 ## Bringing it all together
 
-We started with a receptionist booking a visit for a pet. What appeared to be a simple operation involving a few clicks led us to questions about deployment, communication, business rules, data consistency and testing.
+We started with a receptionist booking a visit for Leo. What appeared to be a simple operation involving a few clicks led us to questions about deployment, communication, business rules, data consistency and testing.
 
 Throughout these chapters, we’ve seen how different architectural decisions influence the way software is developed, operated and changed over time.
 

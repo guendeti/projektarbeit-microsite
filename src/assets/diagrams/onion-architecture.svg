@@ -1,4 +1,4 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="760" height="565" viewBox="0 0 760 565" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="690" viewBox="0 0 760 690" role="img" aria-labelledby="title desc">
   <title id="title">Onion Architecture in the Visit booking</title>
   <desc id="desc">The domain is in the centre, surrounded by the application and then web, infrastructure and tests. The controller uses VisitBookingService. The service uses the domain model and its repository interface. The JPA adapter implements the interface. PetOwnerTests exercises the domain directly.</desc>
   <defs>
@@ -6,33 +6,33 @@
       <path d="M0 0 L10 5 L0 10 Z" fill="var(--color-ink)"/>
     </marker>
   </defs>
-  <rect width="760" height="565" fill="var(--color-surface)"/>
+  <rect width="760" height="690" fill="var(--color-surface)"/>
   <g stroke="var(--color-ink)" stroke-width="1.5">
-    <ellipse cx="380" cy="281" rx="355" ry="257" fill="var(--diagram-infrastructure)"/>
-    <ellipse id="application-view" cx="380" cy="281" rx="270" ry="177" fill="var(--diagram-application)"/>
-    <ellipse id="domain-view" cx="380" cy="281" rx="173" ry="101" fill="var(--diagram-core)"/>
+    <circle cx="380" cy="330" r="310" fill="var(--diagram-infrastructure)"/>
+    <circle id="application-view" cx="380" cy="330" r="228" fill="var(--diagram-application)"/>
+    <circle id="domain-view" cx="380" cy="330" r="135" fill="var(--diagram-core)"/>
   </g>
 
   <g fill="none" stroke="var(--color-ink)" stroke-width="2" marker-end="url(#arrow)">
-    <path d="M380 84 V143"/>
-    <path d="M380 170 V223"/>
-    <path d="M380 480 V346"/>
-    <path d="M147 408 V261 Q147 244 164 244 H327"/>
+    <path d="M380 92 V152"/>
+    <path d="M380 177 V299"/>
+    <path d="M380 580 V402"/>
+    <path d="M143 217 V309 H330"/>
   </g>
 
   <g font-family="var(--font-diagram)" text-anchor="middle" fill="var(--color-ink)" font-size="17">
-    <text x="380" y="55" font-weight="bold">Web, infrastructure and tests</text>
-    <text x="380" y="77">OnionVisitController</text>
-    <text x="464" y="145" font-weight="bold">Application</text>
-    <text x="380" y="164">VisitBookingService</text>
-    <text x="450" y="222" font-weight="bold">Domain</text>
-    <text x="380" y="250">PetOwner</text>
-    <text x="380" y="278">NewVisit</text>
-    <text x="380" y="315">PetOwnerRepository</text>
-    <text x="380" y="335" font-size="15">Repository interface</text>
-    <text x="380" y="502">JpaPetOwnerRepository</text>
-    <text x="147" y="429" font-size="15">PetOwnerTests</text>
-    <text x="399" y="412" text-anchor="start" font-size="15">implements</text>
-    <text x="380" y="552" font-size="15">Arrows show selected source code dependencies.</text>
+    <text x="380" y="61" font-weight="bold">Web, infrastructure and tests</text>
+    <text x="380" y="85">OnionVisitController</text>
+    <text x="444" y="151" font-weight="bold">Application</text>
+    <text x="380" y="171">VisitBookingService</text>
+    <text x="433" y="254" font-weight="bold">Domain</text>
+    <text x="380" y="315">PetOwner</text>
+    <text x="380" y="343">NewVisit</text>
+    <text x="380" y="373">PetOwnerRepository</text>
+    <text x="380" y="394" font-size="15">Repository interface</text>
+    <text x="380" y="603">JpaPetOwnerRepository</text>
+    <text x="143" y="208" font-size="13">PetOwnerTests</text>
+    <text x="398" y="507" text-anchor="start" font-size="15">implements</text>
+    <text x="380" y="670" font-size="15">Arrows show selected source code dependencies.</text>
   </g>
 </svg>

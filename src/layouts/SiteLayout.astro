@@ -40,6 +40,56 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </body>
 </html>
 
+<script>
+  const captions = document.querySelectorAll<HTMLElement>(
+    '.page-content figure:not(.chapter-fun-fact) > figcaption, .page-content table > caption',
+  );
+  const counts = { Figure: 0, Table: 0, Video: 0 };
+  const labels = new Map<string, string>();
+
+  for (const caption of captions) {
+    if (caption.closest('[hidden]')) continue;
+    const target = caption.parentElement!;
+    const type = target.tagName === 'TABLE' ? 'Table' : target.querySelector('video') ? 'Video' : 'Figure';
+    const label = `${type} ${++counts[type]}`;
+    labels.set(target.id, label);
+
+    const prefix = document.createElement('strong');
+    prefix.className = 'caption-number';
+    prefix.textContent = `${label}. `;
+    const text = type === 'Table' ? caption.querySelector(':scope > span') ?? caption : caption;
+    text.prepend(prefix);
+  }
+
+  for (const reference of document.querySelectorAll<HTMLAnchorElement>('.page-content a[data-caption-ref]')) {
+    const label = labels.get(reference.hash.slice(1));
+    if (label) reference.textContent = label;
+  }
+
+  const ids = new Set(Array.from(document.querySelectorAll('[id]'), element => element.id));
+
+  for (const heading of document.querySelectorAll<HTMLElement>('.page-content :is(h1, h2, h3, h4, h5, h6)')) {
+    const label = heading.textContent?.trim();
+    if (!label || heading.closest('a')) continue;
+
+    if (!heading.id) {
+      const slug = label.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+      let id = slug;
+      for (let number = 2; ids.has(id); number++) id = `${slug}-${number}`;
+      heading.id = id;
+      ids.add(id);
+    }
+
+    const anchor = document.createElement('a');
+    anchor.className = 'heading-anchor';
+    anchor.href = `#${encodeURIComponent(heading.id)}`;
+    anchor.setAttribute('aria-label', `Link to ${label}`);
+    anchor.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 13 4-4m-6 7-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></svg>';
+    heading.append(' ', anchor);
+  }
+</script>
+
 <style>
   .page-layout {
     display: grid;

@@ -16,14 +16,14 @@ const isApplication = group.slug === 'application-architecture';
 const principles = group.chapters.find(chapter => chapter.slug === 'independent-systems-architecture');
 ---
 <SiteLayout title={title} description={group.description}>
-  <p>{group.description}</p>
+  {group.slug !== 'system-architecture' && <p>{group.description}</p>}
   {group.slug === 'foundations' && (
     <p>We’ll use this simple booking as a starting point to explore how software is organised and why the decisions developers make about its structure matter.</p>
-    <p>This site is intended for computer science students and software developers who want to understand how software architecture works in practice. Some familiarity with classes, methods and web applications will help you follow the code examples, but you can explore the architectural concepts without any prior knowledge of Spring or a local Java installation.</p>
+    <p>This site is intended for computer science students and software developers who want to understand how software architecture works in practice. Some familiarity with classes, methods and web applications will help you follow the code examples, but you can explore all the architectural concepts without prior knowledge of Spring or having to install anything locally.</p>
     <section class="booking-recording" aria-labelledby="booking-recording">
       <h2 id="booking-recording">Booking a visit</h2>
       <p>As you watch the recording, pay attention to which details the receptionist enters and which ones the application already knows. Try to identify what the application needs to check before it can save the visit.</p>
-      <figure>
+      <figure id="booking-video">
         <video class="surface" controls playsinline preload="none" width="1080" height="744" poster={`${base}/clinic/booking.jpg`} aria-labelledby="booking-recording" aria-describedby="booking-clip-caption">
           <source src={`${base}/clinic/booking.mp4`} type="video/mp4" />
           <track kind="captions" label="English" srclang="en" src={`${base}/clinic/booking.vtt`} />
@@ -31,57 +31,63 @@ const principles = group.chapters.find(chapter => chapter.slug === 'independent-
         </video>
         <figcaption id="booking-clip-caption">A receptionist books a visit in the Spring PetClinic application and checks that it appears in the pet’s visit history.</figcaption>
       </figure>
-      <p>The receptionist starts on George Franklin’s page and selects his cat, Leo. At this point, the application already knows which owner and pet the visit belongs to, as both are identified in the booking URL. The receptionist then enters the date and a short description.</p>
+      <p>The receptionist searches for George Franklin and selects his cat, Leo. When the booking form opens, the URL already contains the IDs of both George and Leo. The application uses these IDs to retrieve their records and check whether Leo belongs to George. The form already suggests tomorrow’s date, so the receptionist keeps it and enters a short description before saving the visit.</p>
       <p>In the following chapters, we’ll follow these four pieces of information through the application to understand where they are checked, how they are stored and which parts of the software are responsible for each step.</p>
       <h2 id="how-we-use-petclinic">How we use the Spring PetClinic application</h2>
       <p>The Spring PetClinic application is an open-source example of software for a veterinary clinic. Throughout this site, we use it to demonstrate how different architectural decisions affect the same booking process.</p>
       <p>Some examples come directly from the original application, while others extend or rework its implementation. To help you distinguish between them, we use the following labels.</p>
       <ul>
-        <li><strong>Original Spring PetClinic</strong> — Code from the <a href="https://github.com/spring-projects/spring-petclinic">official Spring PetClinic application</a>.</li>
-        <li><strong>Our refactoring</strong> — Changes we made to the original booking implementation in <a href="https://github.com/guendeti/spring-petclinic">our fork</a> to demonstrate a particular architectural approach.</li>
-        <li><strong>Our tests</strong> — Tests we wrote to examine the behaviour of these implementations.</li>
-        <li><strong>Proposed design</strong> — An architectural design that illustrates how the application could be organised.</li>
+        <li><strong>Original Spring PetClinic:</strong> Code from the <a href="https://github.com/spring-projects/spring-petclinic">official Spring PetClinic application</a>.</li>
+        <li><strong>Our refactoring:</strong> Changes we made to the original booking implementation in <a href="https://github.com/guendeti/spring-petclinic">our fork</a> to demonstrate a particular architectural approach.</li>
+        <li><strong>Our tests:</strong> Tests we wrote to examine the behaviour of these implementations.</li>
+        <li><strong>Proposed design:</strong> An architectural design that illustrates how the application could be organised.</li>
       </ul>
-      <p>We also look at the Spring PetClinic Microservices community project to see how an API gateway combines information from multiple services.</p>
+      <p>We also draw on examples from the Spring PetClinic Microservices community project where relevant.</p>
+      <p>Throughout the examples, we'll continue to use Leo and his owner to illustrate the booking process. Some of the proposed designs and automated tests use their own sample data, so the IDs of owners and pets may differ from those in the original application.</p>
       <p>You can follow all the examples directly on this site. If you’d like to experiment with the code yourself, the architecture comparison chapter explains <a href={base + '/chapters/architecture-comparison/#trying-the-variants-yourself'}>how to run the original booking process and all three refactored variants locally</a>.</p>
     </section>
     <section class="system-preview" aria-labelledby="system-preview">
       <h2 id="system-preview">What ships together?</h2>
-      <p>So far, we’ve looked at booking a visit from the receptionist’s perspective. But how is the software behind that process organised?</p>
-      <p>Imagine the clinic wants to change the way visits are booked. Would the developers have to release the entire application again, or could they update just the part responsible for visits?</p>
-      <p>Look for Visits, highlighted in blue, in the four designs below. In the first two, a single release includes all three parts of the clinic. In the other two, the Visits team can release a change independently.</p>
-      <ul class="diagram-key surface surface-paper" aria-label="Diagram key" role="list">
-        <li><span class="key-unit" aria-hidden="true"></span> Deployable unit</li>
-        <li><span class="key-module" aria-hidden="true"></span> Module boundary</li>
-        <li><span class="key-call" aria-hidden="true">←</span> HTTP request</li>
-      </ul>
-      <ul class="cards" role="list">
-        {systemExamples?.map(chapter => (
-          <li class="topic-link surface surface-paper">
-            <h3>{chapter.title}</h3>
-            {chapter.diagram && <TopicDiagram kind={chapter.diagram} />}
-          </li>
-        ))}
-      </ul>
-      <p>Even when teams can release their software independently, they still need to agree on how their systems work together. For example, if Visits receives two updates about a pet’s ownership, how can it tell which one is more recent?</p>
+      <p>In <a href="#booking-video" data-caption-ref>the booking video</a>, we saw how a receptionist books a visit. But how is the software behind that process organised?</p>
+      <p>What if the clinic wants to change the way visits are booked? Would the developers have to release the entire application again, or could they update just the part responsible for visits?</p>
+      <p><a href="#deployment-comparison" data-caption-ref>The deployment comparison</a> shows four ways of organising the clinic’s software, with Visits highlighted in blue. In a monolith or modular monolith, all three parts are deployed together, while microservices and self-contained systems allow the Visits team to release changes independently.</p>
+      <figure id="deployment-comparison" class="deployment-comparison">
+        <ul class="diagram-key surface surface-paper" aria-label="Diagram key" role="list">
+          <li><span class="key-unit" aria-hidden="true"></span> Deployable unit</li>
+          <li><span class="key-module" aria-hidden="true"></span> Module boundary</li>
+          <li><span class="key-call" aria-hidden="true">←</span> HTTP request</li>
+        </ul>
+        <ul class="cards" role="list">
+          {systemExamples?.map(chapter => (
+            <li class="topic-link surface surface-paper">
+              <h3>{chapter.title}</h3>
+              {chapter.diagram && <TopicDiagram kind={chapter.diagram} />}
+            </li>
+          ))}
+        </ul>
+        <figcaption>Deployment and module boundaries in four designs for the clinic’s software.</figcaption>
+      </figure>
+      <p>Even when teams can release their software independently, they still need to agree on how their systems work together. For example, how do Owners and Visits ensure that they refer to the same pet when exchanging information?</p>
       <p>We’ll explore this question in more detail in the chapter on <a href={base + '/chapters/independent-systems-architecture/'}>Independent Systems Architecture (ISA)</a>, which looks at what teams need to agree on and which decisions they can make independently.</p>
       <p>Before we explore these designs in more detail, let’s take a step back. What exactly is software architecture, and how does the architecture of an entire system differ from the architecture of an individual application?</p>
       <p>The two chapters below introduce these ideas and provide the foundation for the rest of the site.</p>
     </section>
   )}
   {group.slug === 'application-architecture' && (
-    <p>Consider the booking process in the Spring PetClinic application. When a receptionist submits a booking form, the application needs to check the requested date, verify that the selected pet belongs to the owner and save the visit.</p>
+    <p>To explore this question, let's return to the original Spring PetClinic application. We'll keep the application and its database together in the same setup throughout the following examples. This allows us to change how the booking code is organised without also changing how the software is deployed.</p>
+    <p>When a receptionist submits a booking form, the application needs to check the requested date, verify that the selected pet belongs to the owner and save the visit.</p>
     <p>But where should these responsibilities belong? Should the controller handle all of them, or should some of them be delegated to other parts of the application?</p>
-    <p>In this section, we’ll explore four architectural approaches to organising application code and examine how each approach affects dependencies, maintainability and testability.</p>
-    <p>To make these approaches easier to compare, we’ve taken the original booking functionality of the Spring PetClinic application and refactored it into three additional working implementations.</p>
-    <p>You may be wondering why there are four architectural approaches but only three new implementations. Clean Architecture and Hexagonal Architecture share several fundamental ideas, which allows us to examine the same implementation from two different perspectives.</p>
+    <p>To answer these questions, we've refactored the original booking functionality into three additional working implementations. We'll use them to explore four architectural approaches and examine how each affects dependencies, maintainability and testability.</p>
+    <p>You may be wondering why there are four approaches but only three new implementations. Clean Architecture and Hexagonal Architecture share several fundamental ideas, which allows us to examine the same implementation from two different perspectives.</p>
     <p>In the Clean Architecture chapter, we’ll focus on the direction of dependencies within the code. In the Hexagonal Architecture chapter, we’ll explore how the application interacts with its surroundings through ports and adapters.</p>
   )}
   {group.slug === 'system-architecture' && (
-    <p>Consider the Spring PetClinic application. Managing owners, booking visits and maintaining a directory of vets are all part of the clinic’s daily operations. But do these features need to be developed, deployed and operated together?</p>
-    <p>In this section, we’ll explore four different approaches to organising a software system and examine how each approach affects development, deployment and the availability of individual features.</p>
+    <p>When developing a software system, one of the first architectural questions is how to organise its functionality. Should all features be part of a single application, or would it make sense to distribute them across several independently deployable applications?</p>
+    <p>Consider the Spring PetClinic application. Managing owners, booking visits and maintaining a directory of vets are all part of the clinic’s daily operations. Does this mean that the features need to be developed, deployed and operated together?</p>
+    <p>In this section, we'll explore four ways of organising the software behind the pet clinic. We'll look at how each design affects development, deployment and the availability of individual features.</p>
+    <p>As we'll see, these approaches share several ideas. A modular monolith is still a monolith, for example, and a self-contained system can itself consist of several microservices.</p>
     <p>Throughout the following examples, we’ll use three names to refer to the different areas of the clinic’s software. <strong>Owners</strong> manages owner and pet records, <strong>Visits</strong> handles appointments and <strong>Vets</strong> provides the directory of veterinarians.</p>
-    <p>As you explore the four architectures below, keep two situations in mind. First, the team responsible for the vet directory needs more time to finish a feature. Can the booking team still release its changes? Second, the owner records become temporarily unavailable. Can the receptionist continue booking visits?</p>
+    <p>As you explore the four architectures below, keep two situations in mind. First, if the team responsible for the vet directory needs more time to finish a feature, can the booking team still release its changes? Second, if the part of the system responsible for managing owner records becomes temporarily unavailable, can the receptionist continue booking visits?</p>
   )}
   <nav class:list={['chapter-nav', { 'comparison-board': isApplication }]} aria-label={`${title} chapters`}>
     <ul class:list={['cards', { 'has-diagram-captions': group.slug === 'application-architecture' }]} role="list">
@@ -114,14 +120,10 @@ const principles = group.chapters.find(chapter => chapter.slug === 'independent-
   )}
   {principles && (
     <section aria-labelledby="independent-systems-architecture">
-      <h2 id="independent-systems-architecture">Independent Systems Architecture</h2>
+      <h2 id="independent-systems-architecture">Independent Systems Architecture (ISA)</h2>
       <p>Once a software system is divided into independently deployable parts, another question arises. How much freedom should individual development teams have, and which decisions still need to be made together?</p>
-      <p><strong>Independent Systems Architecture (ISA)</strong> provides a set of principles for designing and operating independent systems. These principles can be applied to both microservices and self-contained systems, which is why we explore them in a dedicated chapter.</p>
-      <p><a href={`${base}/chapters/${principles.slug}/`}>Explore the ISA principles</a></p>
+      <p>Microservices and self-contained systems can be released independently, but their teams still need to agree on how they communicate. For example, the Owners and Visits teams might agree on the format of an ownership update while choosing their storage technologies independently. The chapter on <a href={`${base}/chapters/${principles.slug}/`}>Independent Systems Architecture (ISA)</a> explores a set of principles that help teams understand which decisions they need to make together and which decisions they can make independently.</p>
     </section>
-  )}
-  {principles && (
-    <p><a href={`${base}/chapters/architecture-comparison/#choosing-on-both-levels`}>Compare release decisions with changes to the booking code</a></p>
   )}
   <a class="quiet-link" href={`${base}/#topic-map`}>Back to the overview</a>
 </SiteLayout>
@@ -134,11 +136,13 @@ const principles = group.chapters.find(chapter => chapter.slug === 'independent-
   .booking-code { margin-block: var(--space-8); }
   .booking-code li + li { margin-block-start: var(--space-2); }
 
-  .booking-recording {
-    margin-block: var(--space-6) var(--space-8);
+  .booking-recording,
+  .system-preview {
+    margin-block: var(--space-8);
   }
 
-  .booking-recording h2 { margin: 0 0 var(--space-3); }
+  .booking-recording h2,
+  .system-preview > h2 { margin: 0 0 var(--space-3); }
   .booking-recording figure { margin: 0; }
 
   .booking-recording video {
@@ -166,6 +170,8 @@ const principles = group.chapters.find(chapter => chapter.slug === 'independent-
   }
 
   .comparison-board .cards { margin: 0; }
+
+  .deployment-comparison { margin-inline: 0; }
 
   .diagram-key {
     display: flex;

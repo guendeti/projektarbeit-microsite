@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" role="img" aria-labelledby="clean-dependencies-title clean-dependencies-desc">
-  <title id="clean-dependencies-title">Clean variant: dependencies point into the core</title>
+  <title id="clean-dependencies-title">Clean Architecture implementation: dependencies point into the core</title>
   <desc id="clean-dependencies-desc">The core contains the input port BookVisitUseCase, the use case BookVisitInteractor and the output port VisitStore. The web adapter CleanVisitController uses the input port. BookVisitInteractor implements the input port and uses the output port. The persistence adapter JpaVisitStore implements the output port and uses OwnerRepository and the JPA entities. Every dependency that crosses the core boundary points into the core.</desc>
   <defs>
     <marker id="clean-dependencies-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -11,7 +11,7 @@
   </defs>
   <rect width="1000" height="580" fill="var(--color-surface)"/>
   <g font-family="var(--font-diagram)" fill="var(--color-ink)">
-    <text x="24" y="32" font-size="23" font-weight="bold">Clean variant: dependencies point into the core</text>
+    <text x="24" y="32" font-size="23" font-weight="bold">Clean Architecture implementation: dependencies point into the core</text>
 
     <rect x="25" y="140" width="230" height="80" rx="5" fill="var(--diagram-adapter)" stroke="var(--color-ink)" stroke-width="1.5"/>
     <text x="140" y="174" font-size="19" text-anchor="middle" font-weight="bold">CleanVisitController</text>

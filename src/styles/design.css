@@ -126,11 +126,18 @@
 
 /* Keep captions visually attached to their figure, including video and table credits. */
 figure:not(.chapter-fun-fact) > figcaption,
+.page-content table > caption,
 .chapter .diagram-credit {
+  font-family: var(--font-body);
   font-size: var(--text-small);
   font-style: italic;
   color: var(--color-text);
   line-height: 1.45;
+}
+
+.page-content :is(figcaption, caption) .caption-number {
+  font: inherit;
+  font-weight: 700;
 }
 
 figure:not(.chapter-fun-fact) > figcaption:last-child {

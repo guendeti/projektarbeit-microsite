@@ -18,7 +18,7 @@ Independent Systems Architecture encourages teams to agree on how their systems 
 
 ## Macro and micro architecture
 
-To understand the distinction between shared and local decisions, let’s return to the [ownership updates in our self-contained systems example](../scs-and-isa/#booking-a-visit-in-the-pet-clinic).
+To understand the distinction between shared and local decisions, let’s return to the [ownership updates in our self-contained systems example](../scs-and-isa/#keeping-the-booking-data-up-to-date).
 
 Suppose the Visits system receives two updates about the same pet. The first update contains version 8 of the pet record. Shortly afterwards, another message arrives containing version 7.
 
@@ -36,37 +36,87 @@ Decisions of this kind belong to the **micro architecture**. <sup><a href="#ref-
 
 ## The nine principles of Independent Systems Architecture
 
-Independent Systems Architecture defines nine principles that address different aspects of developing, deploying and operating independent systems.
+The Owners and Visits teams need to agree on how they exchange ownership updates. But do they also need to use the same database technology or release new versions of their applications at the same time?
 
-In the following table, each principle is accompanied by an example from the veterinary clinic. The terms **must** and **should** reflect the distinction made by the original authors between mandatory requirements and recommendations that allow for exceptions. <sup><a href="#ref-1">[1]</a></sup>
+The nine ISA principles address questions like these. In the [modular monolith](../modular-monolith/), we used the term *module* for a part of a single application. In the context of ISA, the Owners and Visits systems in our example each represent a module. <sup><a href="#ref-1">[1]</a></sup>
 
-<div class="table-scroll">
+In <a href="#isa-principles" data-caption-ref>the ISA principles table</a>, each principle is accompanied by an example from the veterinary clinic. The terms **must** and **should** reflect the distinction made by the original authors between mandatory requirements and recommendations that allow for exceptions. <sup><a href="#ref-1">[1]</a></sup>
 
-| ISA principle | Strength | Example in the pet clinic |
-| --- | --- | --- |
-| 1. Access modules through their interfaces. | Must | The Visits system receives published updates about pets without accessing the internal database tables of the Owners system. |
-| 2. Separate shared and local design decisions. | Must | Both teams agree on the fields included in an ownership update, while each team decides how to store that information internally. |
-| 3. Run modules separately. | Must | Owners, Visits and Vets run in separate processes and can be deployed independently. |
-| 4. Agree on a limited set of ways to communicate. | Must | The teams agree to use hyperlinks for navigation and a common messaging protocol for exchanging updates. |
-| 5. Agree on metadata. | Must | Each system understands the information used to identify the receptionist who is currently signed in. |
-| 6. Give each module its own continuous delivery pipeline. | Must | The Visits team can build, test and deploy a new version of the booking form independently. |
-| 7. Use common operating practices. | Should | Common approaches to logging and monitoring help the teams investigate failed ownership updates. |
-| 8. Apply shared standards at the interface. | Should | Both teams agree on the format of an ownership update, while remaining free to choose their own JSON libraries. |
-| 9. Design for failures and recovery. | Must | The Visits system can continue working with local records during an outage and recover from a crash without losing previously saved bookings. |
+<div class="table-scroll isa-principles" data-scroll-label="ISA principles and PetClinic examples">
+
+<table id="isa-principles">
+  <caption><span>Each ISA principle is paired with a PetClinic example. Must marks a requirement and Should marks a recommendation that allows for exceptions.</span></caption>
+  <thead>
+    <tr>
+      <th scope="col">ISA principle</th>
+      <th scope="col">Strength</th>
+      <th scope="col">Example in the pet clinic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">1. Access modules through their interfaces.</th>
+      <td>Must</td>
+      <td>The Visits system receives published updates about pets without accessing the internal database tables of the Owners system.</td>
+    </tr>
+    <tr>
+      <th scope="row">2. Separate shared and local design decisions.</th>
+      <td>Must</td>
+      <td>Both teams agree on the fields included in an ownership update, while each team decides how to store that information internally.</td>
+    </tr>
+    <tr>
+      <th scope="row">3. Run modules separately.</th>
+      <td>Must</td>
+      <td>Owners, Visits and Vets run in separate processes and can be deployed independently.</td>
+    </tr>
+    <tr>
+      <th scope="row">4. Agree on a limited set of ways to communicate.</th>
+      <td>Must</td>
+      <td>The teams agree to use hyperlinks for navigation and a common messaging protocol for exchanging updates.</td>
+    </tr>
+    <tr>
+      <th scope="row">5. Agree on metadata.</th>
+      <td>Must</td>
+      <td>Each system understands the information used to identify the receptionist who is currently signed in.</td>
+    </tr>
+    <tr>
+      <th scope="row">6. Give each module its own continuous delivery pipeline.</th>
+      <td>Must</td>
+      <td>The Visits team can build, test and deploy a new version of the booking form independently.</td>
+    </tr>
+    <tr>
+      <th scope="row">7. Use common operating practices.</th>
+      <td>Should</td>
+      <td>Common approaches to logging and monitoring help the teams investigate failed ownership updates.</td>
+    </tr>
+    <tr>
+      <th scope="row">8. Apply shared standards at the interface.</th>
+      <td>Should</td>
+      <td>Both teams agree on the format of an ownership update, while remaining free to choose their own JSON libraries.</td>
+    </tr>
+    <tr>
+      <th scope="row">9. Design modules to withstand failures and changes in their runtime environment.</th>
+      <td>Must</td>
+      <td>Visits can continue using its local records when Owners is unavailable, recover from a crash without losing saved bookings and run on a different host when necessary.</td>
+    </tr>
+  </tbody>
+</table>
 
 </div>
 
 <p class="diagram-credit">Table adapted from <a href="https://isa-principles.org/">Independent Systems Architecture</a> by the ISA contributors. We shortened the principles and added PetClinic examples. This table is licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
 
-To see how these principles influence everyday development decisions, let’s take a closer look at two examples from the table.
+To see how these principles influence everyday development decisions, let’s take a closer look at two examples from <a href="#isa-principles" data-caption-ref>the ISA principles table</a>.
 
 ### Independent deployment pipelines
 
-Principle 6 states that each module must have its own continuous delivery pipeline. In practice, this allows a team to build, test and release its software without having to wait for the release cycle of another team. <sup><a href="#ref-1">[1]</a></sup>
+Suppose the Visits team has finished implementing a change to the booking form, but a test for the vet directory is failing. If both teams rely on a single pipeline that runs all the tests before either application can be released, the booking team may still have to wait.
+
+Principle 6 states that each module must have its own continuous delivery pipeline. This allows each team to build, test and release its application independently. <sup><a href="#ref-1">[1]</a></sup>
 
 For example, before deploying a new version of the Visits system, the team could automatically test what happens when ownership updates arrive in the wrong order. The test could first deliver version 8 and then version 7, verifying that the system continues to use the information from version 8.
 
-If the test fails, the Visits team can stop its own release without preventing the Owners team from deploying an unrelated change.
+If the test fails, the Visits team can stop its own release without preventing the Vets team from deploying an unrelated change.
 
 ### Standardising interfaces
 
@@ -77,7 +127,7 @@ Principle 8 encourages teams to apply shared standards at the interfaces between
   <div class="chapter-speech-bubble surface surface-paper">
     <p><strong id="standardise-the-boundary">One container, three kinds of transport</strong><br />
     A shipping container can travel across the ocean on a ship, continue its journey by train and finally be delivered by truck. Although these vehicles operate in very different ways, they can all transport the same container because freight containers come in standard sizes. <sup><a href="#ref-2">[2]</a></sup></p>
-    <figure class="architecture-figure">
+    <figure class="architecture-figure" id="isa-transport-analogy">
       <img class="analogy-diagram" src="../../diagrams/intermodal-containers.svg" width="600" height="188" alt="A ship, a train and a truck each carry the same type of orange freight container." loading="lazy" decoding="async" />
       <figcaption>Our transport analogy for principle 8. The vehicle changes, but the container still fits. <sup><a href="#ref-2">[2]</a></sup></figcaption>
     </figure>
@@ -93,13 +143,13 @@ Agreeing on an interface therefore involves more than choosing a common message 
 
 ## From system architecture to application architecture
 
-Throughout this section, we’ve explored several ways of organising a software system. We’ve seen how the decision to deploy features together or separately affects the way teams work, how applications communicate and what happens when part of the system becomes unavailable.
+So far, we've looked at how the pet clinic's software can be divided into applications and services, how they communicate and which decisions their development teams need to make together.
 
-However, regardless of whether the clinic operates a single monolithic application, several microservices or a collection of self-contained systems, the developers still need to organise the code within each application.
+Let's assume that the clinic has decided to operate Visits independently. The Visits team now knows which information it receives from Owners and which functionality it needs to provide.
 
-Where should the booking rules belong? How should the application access the database? And how can developers test a business rule without starting the entire application?
+But how should the developers organise the code inside Visits? Where should they check the booking date? And how could they test that rule without having to run the entire application?
 
-In the [next section](../../topics/application-architecture/), we’ll explore these questions through **Layered, Clean, Hexagonal and Onion Architecture**, using the same booking process in the Spring PetClinic application.
+These questions bring us to application architecture. In the [next section](../../topics/application-architecture/), we'll explore **Layered, Clean, Hexagonal and Onion Architecture** using the booking functionality of the Spring PetClinic application.
 
 ## References
 

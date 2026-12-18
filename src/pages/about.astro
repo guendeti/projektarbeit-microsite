@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
+import { base, siteName } from '../data/navigation';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import zhawLogo from '../assets/zhaw-logo.jpg';
 ---
 <SiteLayout title="About this project" description="A ZHAW BSc Computer Science project on system and application architecture using Spring PetClinic.">
   <p>This microsite was developed in autumn 2026 as part of the BSc in Computer Science at the <a href="https://www.zhaw.ch/en/engineering">ZHAW School of Engineering</a>. Follow one visit through the Spring PetClinic application to see how deployment decisions affect availability and where a developer would change a booking rule.</p>
@@ -12,36 +11,45 @@ import zhawLogo from '../assets/zhaw-logo.jpg';
       <dt>Project supervisor</dt>
       <dd>Patrick Baumgartner</dd>
     </dl>
-    <Image src={zhawLogo} width={104} alt="ZHAW Zurich University of Applied Sciences" />
+    <div class="school-logo">
+      <img src={`${base}/soe.jpg`} width="717" height="414" alt="ZHAW School of Engineering" />
+    </div>
   </div>
   <h2>Source code and credits</h2>
   <p>The project adds three working booking variants and their tests to Spring PetClinic. The chapters use those variants to show where the date rule runs and how each design reaches storage.</p>
   <ul>
-    <li><a href="https://github.com/guendeti/projektarbeit-microsite">Microsite source and chapter files</a></li>
+    <li><a href="https://github.com/guendeti/projektarbeit-microsite">{siteName} on GitHub</a></li>
     <li><a href="https://github.com/spring-projects/spring-petclinic">Original Spring PetClinic</a>, distributed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</li>
     <li><a href="https://github.com/guendeti/spring-petclinic/tree/8d28f467305d46061274c7817688c0651de54cb3">PetClinic refactorings used in the chapters</a></li>
-    <li><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/tree/e8b747ab522721076cacb5cf688eb8a54ba8c5c9">Spring PetClinic Microservices (community gateway example)</a></li>
+    <li><a href="https://github.com/spring-petclinic/spring-petclinic-microservices/tree/e8b747ab522721076cacb5cf688eb8a54ba8c5c9">Spring PetClinic Microservices community project</a></li>
   </ul>
   <h2>Illustrations and examples</h2>
-  <p>The diagrams were drawn for this project. They include a view of Spring PetClinic based on Simon Brown’s C4 model and an illustration of Robert C. Martin’s Dependency Rule. Each chapter credits the sources behind its figures. The <a href="../chapters/independent-systems-architecture/#principles-for-independent-systems">ISA table</a> adapts the ISA contributors’ principles under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
-  <p>The clinic, animal and lunchbox illustrations were generated with Google’s Nano Banana 3 using original text prompts and no reference images. The clinic, bird, dog and Leo were vectorised with VTracer 1.0.0.</p>
-  <p>The booking video was recorded for this project using the original Spring PetClinic application. The ZHAW logo comes from the <a href="https://www.zhaw.ch/en/engineering/about-us/media">School of Engineering media page</a>.</p>
+  <p>The diagrams were drawn for this project. They include a view of Spring PetClinic based on Simon Brown’s C4 model and an illustration of Robert C. Martin’s Dependency Rule. Each chapter credits the sources behind its figures. The <a href="../chapters/independent-systems-architecture/#isa-principles">ISA table</a> adapts the ISA contributors’ principles under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+  <p>Some illustrations on this site were generated with Google’s Nano Banana 3 using original text prompts and no reference images. Some of these illustrations were also vectorised with VTracer 1.0.0.</p>
 </SiteLayout>
 
 <style>
   .project-team {
     display: grid;
-    grid-template-columns: minmax(0, max-content) 1fr;
-    align-items: center;
-    padding-inline-end: var(--space-4);
-    column-gap: var(--space-4);
+    gap: var(--space-8);
     margin-block: var(--space-6) var(--space-8);
   }
 
-  .project-team img {
-    justify-self: center;
-    width: clamp(4rem, 15vw, 6.5rem);
-    height: auto;
+  .school-logo {
+    /* Crop to x 80–637 and y 47–348 for a small white border. */
+    position: relative;
+    overflow: hidden;
+    inline-size: min(100%, calc(24rem * 557 / 717));
+    aspect-ratio: 557 / 301;
+  }
+
+  .school-logo img {
+    position: absolute;
+    inset-inline-start: calc(-100% * 80 / 557);
+    inset-block-start: calc(-100% * 47 / 301);
+    inline-size: calc(100% * 717 / 557);
+    max-inline-size: none;
+    block-size: auto;
   }
 
   dl, dd { margin: 0; }

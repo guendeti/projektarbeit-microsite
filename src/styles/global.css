@@ -40,6 +40,25 @@ h1 {
 h2 { font-size: var(--text-section); }
 h3 { font-size: var(--text-subsection); }
 
+.heading-anchor {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--color-accent-dark);
+  vertical-align: middle;
+}
+
+.heading-anchor svg { inline-size: 1rem; }
+
+@media (hover: hover) {
+  :is(h1, h2, h3, h4, h5, h6):not(:hover, :focus-within) > .heading-anchor {
+    opacity: 0;
+  }
+}
+
 p, li {
   overflow-wrap: anywhere;
 }
