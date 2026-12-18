@@ -1,8 +1,12 @@
 # Software Architecture Explained
 
-Follow one Spring PetClinic booking from deployment choices to the Java code that checks the date. The microsite illustrates Microservices and Self-contained Systems with browser simulations. The [PetClinic fork](https://github.com/guendeti/spring-petclinic#visit-booking-demo) provides three runnable variants. Clean and Hexagonal share one implementation.
+This interactive microsite helps computer science students and developers compare software architectures by following a single visit booking through Spring PetClinic.
 
 [Open the microsite](https://guendeti.github.io/projektarbeit-microsite/) · [Browse the sources](Sources.md)
+
+Browser simulations explore Microservices and Self-contained Systems. The [PetClinic fork](https://github.com/guendeti/spring-petclinic#visit-booking-demo) provides three runnable Java implementations covering Layered, Clean, Hexagonal and Onion Architecture.
+
+This site was developed in autumn 2026 as part of the BSc in Computer Science at the ZHAW School of Engineering. The site uses Astro, Markdown and TypeScript and is hosted on GitHub Pages.
 
 ## Run locally
 
